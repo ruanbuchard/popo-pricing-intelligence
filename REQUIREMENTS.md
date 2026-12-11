@@ -1,0 +1,82 @@
+# Requisitos
+
+Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados reais; **P2** = pode esperar.
+
+## Perfis e permissões
+
+| Ação | Administrador | Gestor financeiro | Vendedor |
+| --- | --- | --- | --- |
+| Gerenciar usuários e perfis | Sim | Não | Não |
+| Cadastrar e editar baterias e fornecedores | Sim | Sim | Não |
+| Ver e editar custos de aquisição e reposição | Sim | Sim | Não |
+| Editar despesas, tributos, condições de pagamento e faturamento | Sim | Sim | Não |
+| Ver preço de venda e desconto máximo permitido | Sim | Sim | Sim, sem ver custo, margem nem preço mínimo |
+| Simular desconto | Sim, sem limite | Sim, sem limite | Sim, até o limite configurado |
+| Ver painel financeiro e margens | Sim | Sim | Não |
+| Pedir análise ao analista de IA | Sim | Sim | Não |
+| Ver trilha de auditoria | Sim | Sim, somente leitura | Não |
+
+## Histórias de usuário (P0)
+
+| Código | Como | Quero | Para | Regras |
+| --- | --- | --- | --- | --- |
+| US01 | Qualquer usuário | Entrar com e-mail e senha | Acessar só o que meu perfil permite | RN-A01 a RN-A04 |
+| US02 | Administrador | Convidar usuários e definir o perfil de cada um | Controlar quem vê dados financeiros | RN-A01, RN-A05 |
+| US03 | Gestor | Cadastrar uma bateria com marca, modelo, amperagem e tipo | Ter a base de produtos | RN-Q01 |
+| US04 | Gestor | Registrar o custo de uma compra com fornecedor, data e componentes | Manter o histórico de custos | RN-C01 a RN-C04 |
+| US05 | Gestor | Registrar o custo de reposição atual | Comparar preço e custo de recompra | RN-C03 |
+| US06 | Gestor | Cadastrar despesas fixas mensais | Saber quanto a operação precisa cobrir | RN-D01, RN-D02 |
+| US07 | Gestor | Cadastrar despesas variáveis em % do preço | Incluí-las na margem de contribuição | RN-D03, RN-D04 |
+| US08 | Gestor | Cadastrar tributos sobre a venda com vigência e origem | Usar o percentual certo em cada data | RN-T01 a RN-T04 |
+| US09 | Gestor | Cadastrar condições de pagamento com modalidade, parcelas e taxa efetiva | Saber o custo de cada forma de pagamento | RN-P01 a RN-P03 |
+| US10 | Gestor | Informar faturamento realizado e previsto | Calcular o rateio das despesas fixas | RN-R01, RN-R02 |
+| US11 | Gestor | Definir margem desejada e limite de desconto do Vendedor | Gerar o preço-alvo e proteger a margem | RN-V01, RN-V02 |
+| US12 | Gestor | Ver preços de equilíbrio, preço-alvo, markup e margem com memória de cálculo | Entender e confiar no número | RN-Q03, FINANCIAL_METHODOLOGY |
+| US13 | Vendedor | Ver o preço e simular um desconto dentro do limite | Negociar sem dar prejuízo | RN-V01 a RN-V04 |
+| US14 | Gestor | Simular desconto, forma de pagamento e opção sem bateria usada | Ver a margem real de uma venda | RN-V03, RN-P02, RN-B04 |
+| US15 | Gestor | Ver painel com ranking de margem e alertas | Saber onde agir primeiro | RN-Q02, RN-Q03 |
+| US16 | Gestor | Pedir ao analista de IA uma explicação | Entender causas e riscos | RN-IA01 a RN-IA08 |
+| US17 | Gestor | Consultar quem alterou um custo ou parâmetro | Garantir rastreabilidade | RN-AU01 a RN-AU03 |
+| US18 | Qualquer usuário | Ver claramente quando os dados são fictícios | Não confundir demonstração com realidade | RN-Q04 |
+
+## Classificação do escopo funcional
+
+| # | Funcionalidade | Prioridade |
+| --- | --- | --- |
+| 1 | Autenticação e controle de acesso | P0 |
+| 2 | Cadastro de produtos e fornecedores | P0 |
+| 3 | Custos de aquisição com histórico | P0 |
+| 4 | Despesas fixas | P0 |
+| 5 | Despesas variáveis | P0 |
+| 6 | Parâmetros tributários | P0 |
+| 7 | Condições de pagamento | P0 |
+| 8 | Centros de custo e resultado | P1 (pré-cadastrados no MVP) |
+| 9 | Critérios documentados de rateio | P0 |
+| 10 | Histórico de faturamento | P0 |
+| 11 | Tratamento econômico da bateria usada | P1 (parâmetro simples no MVP) |
+| 12 a 16 | Markup, preços de equilíbrio, preço-alvo, margem de contribuição | P0 |
+| 17 | Simulação de descontos | P0 |
+| 18 | Simulação de condições de pagamento | P0 |
+| 19 | Dashboard financeiro | P0 |
+| 20 | Analista financeiro com OpenAI | P0 |
+| 21 | Importação controlada de planilhas | P1 |
+| 22 | Rastreabilidade e auditoria | P0 |
+
+## Requisitos não funcionais
+
+| Código | Requisito |
+| --- | --- |
+| RNF01 | Valores monetários com Decimal.js e `numeric` no PostgreSQL; nunca ponto flutuante |
+| RNF02 | Arredondamento só na exibição, meio para cima (FINANCIAL_METHODOLOGY.md) |
+| RNF03 | Cálculo determinístico, em código puro, sem IA |
+| RNF04 | Testes unitários para cada fórmula e caso extremo; testes de ponta a ponta nos fluxos principais |
+| RNF05 | Supabase Auth, RLS em todas as tabelas, menor privilégio, segredos só no servidor |
+| RNF06 | Auditoria que o usuário não consegue apagar |
+| RNF07 | Aplicação funcional com a IA indisponível |
+| RNF08 | Envio mínimo de dados à IA, sem dados pessoais (LGPD) |
+| RNF09 | Desenvolvimento, homologação e produção isolados |
+| RNF10 | Dependências travadas, Node.js fixado, build em Docker |
+| RNF11 | Interface em português, moeda e datas no formato brasileiro |
+| RNF12 | Telas principais em até 2 segundos com centenas de produtos |
+| RNF13 | Endpoint `/api/health` e logs sem dados sensíveis |
+| RNF14 | Monólito modular, TypeScript estrito, documentação e ADRs atualizados |

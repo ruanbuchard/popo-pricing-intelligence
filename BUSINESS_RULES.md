@@ -1,0 +1,108 @@
+# Regras de negócio
+
+Cada regra tem um código usado nos nomes dos testes automatizados. Regras marcadas "a confirmar com dados reais" funcionam com parâmetros fictícios no MVP.
+
+## Acesso (RN-A)
+
+| Código | Regra |
+| --- | --- |
+| RN-A01 | Todo acesso exige login; não há páginas internas públicas |
+| RN-A02 | O perfil é verificado no servidor e na RLS; esconder botões não é proteção |
+| RN-A03 | O Vendedor não lê custos, despesas, tributos nem margens. Recebe só o preço de venda, o desconto máximo permitido e se a simulação foi aprovada. O preço mínimo não é mostrado, porque permitiria deduzir o custo |
+| RN-A04 | Usuário desativado perde o acesso imediatamente |
+| RN-A05 | Só o Administrador altera perfis; sempre existe pelo menos um Administrador ativo |
+
+## Qualidade dos dados (RN-Q)
+
+| Código | Regra |
+| --- | --- |
+| RN-Q01 | Todo valor financeiro tem status (confirmada, estimada, pendente, fictícia), origem, data de referência e responsável |
+| RN-Q02 | Campo não informado fica vazio e pendente; ausência nunca vira zero |
+| RN-Q03 | O status de um preço é o pior status entre os dados usados (pendente < fictícia < estimada < confirmada). Com dado essencial pendente, o preço é "indicativo, dados insuficientes" e lista o que falta |
+| RN-Q04 | Com dado fictício na tela, aparece o aviso "Dados fictícios para demonstração" |
+| RN-Q05 | Essenciais para o preço: custo, tributos sobre a venda, despesas variáveis e condição de pagamento de referência. Para o preço operacional e o preço-alvo, também despesas fixas, faturamento previsto e margem desejada |
+
+## Custos (RN-C)
+
+| Código | Regra |
+| --- | --- |
+| RN-C01 | Custo de aquisição = preço na nota + frete + tributos não recuperáveis − descontos do fornecedor (tributos recuperáveis: a confirmar com o contador) |
+| RN-C02 | Custo histórico é imutável; correção gera novo registro ligado ao anterior |
+| RN-C03 | Custo de reposição é registrado separado, com data de cotação |
+| RN-C04 | A base de custo padrão é o último custo de aquisição; reposição é alternativa configurável |
+| RN-C05 | Custo de reposição maior que o custo usado gera alerta |
+
+## Despesas (RN-D)
+
+| Código | Regra |
+| --- | --- |
+| RN-D01 | Despesa fixa não muda com a quantidade vendida; registrada em reais por mês, por categoria e centro de custo |
+| RN-D02 | Despesas financeiras ficam em categoria própria e fora do preço |
+| RN-D03 | Despesa variável nasce de cada venda e é % do preço efetivamente cobrado |
+| RN-D04 | Taxas de cartão não são despesa variável: vêm só da condição de pagamento, para não duplicar |
+
+## Tributos (RN-T)
+
+| Código | Regra |
+| --- | --- |
+| RN-T01 | Nenhum regime ou alíquota pré-cadastrado; informados pelo Gestor com base no contador |
+| RN-T02 | Cada tributo sobre a venda é um componente com nome, % efetivo sobre o preço, vigência e origem |
+| RN-T03 | Tributos sobre o lucro ficam fora do markup do MVP (a confirmar com o contador) |
+| RN-T04 | Vigências do mesmo tributo não se sobrepõem |
+
+## Condições de pagamento (RN-P)
+
+| Código | Regra |
+| --- | --- |
+| RN-P01 | Cada condição tem modalidade, parcelas, taxa efetiva e vigência. A Popô recebe em 1 dia com as taxas embutidas; não há antecipação separada |
+| RN-P02 | O preço de tabela usa uma condição de referência; a simulação a substitui, sem somar |
+| RN-P03 | Sem custo de prazo no MVP; venda a prazo (boleto) entra como P1 |
+
+## Rateio (RN-R)
+
+| Código | Regra |
+| --- | --- |
+| RN-R01 | % de despesas fixas = despesas fixas de Baterias ÷ faturamento previsto de Baterias |
+| RN-R02 | Despesas comuns são atribuídas a Baterias por % documentado, com justificativa e vigência |
+| RN-R03 | O rateio é sempre estimativa e nunca entra na margem de contribuição |
+| RN-R04 | Faturamento previsto zero, vazio ou negativo impede o rateio |
+
+## Vendas e descontos (RN-V)
+
+| Código | Regra |
+| --- | --- |
+| RN-V01 | Desconto é % sobre o preço de tabela; um por venda, sem acumular |
+| RN-V02 | O Gestor define o limite de desconto do Vendedor, com vigência |
+| RN-V03 | Tributos, despesas variáveis e taxas são recalculados sobre o preço com desconto |
+| RN-V04 | Desconto abaixo do preço de equilíbrio da contribuição é bloqueado para o Vendedor e gera alerta para o Gestor |
+| RN-V05 | Desconto de 100% ou mais, ou negativo, é recusado |
+
+## Bateria usada (RN-B)
+
+| Código | Regra |
+| --- | --- |
+| RN-B01 | O efeito da bateria usada (sucata − abatimento) aparece em linha própria |
+| RN-B02 | No MVP, o preço oficial não considera esse efeito; a tela mostra a margem com e sem ele |
+| RN-B03 | Abatimento e sucata nunca são lançados também como desconto ou redução de custo |
+| RN-B04 | O preço de tabela pressupõe a entrega da bateria usada; a opção "sem bateria usada" soma um acréscimo configurável |
+
+## Analista de IA (RN-IA)
+
+| Código | Regra |
+| --- | --- |
+| RN-IA01 | A IA recebe só um resumo com resultados já calculados; não acessa o banco |
+| RN-IA02 | Resposta em esquema fixo (fatos, hipóteses, estimativas, recomendações, riscos, informações faltantes); fora do esquema é descartada |
+| RN-IA03 | Todo número citado pela IA tem de existir no resumo enviado |
+| RN-IA04 | A IA não altera preços nem registros, não executa SQL e não tem ferramentas |
+| RN-IA05 | Texto de cadastros ou importações é tratado como dado, nunca como instrução |
+| RN-IA06 | Nenhum dado pessoal vai para a IA |
+| RN-IA07 | Falha ou demora da IA gera mensagem amigável; o resto do sistema continua |
+| RN-IA08 | Cada análise registra data, usuário, modelo e resumo enviado |
+
+## Auditoria (RN-AU)
+
+| Código | Regra |
+| --- | --- |
+| RN-AU01 | Toda alteração em dados financeiros e perfis gera registro: quem, quando, tabela, valor anterior e novo |
+| RN-AU02 | Registros de auditoria não podem ser alterados nem apagados |
+| RN-AU03 | Dados financeiros não são apagados; são desativados ou encerrados por vigência |

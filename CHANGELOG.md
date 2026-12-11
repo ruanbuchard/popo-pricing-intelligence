@@ -1,0 +1,17 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
+
+## [Não publicado]
+
+### Adicionado
+
+- Projeto Next.js 16 com TypeScript, Tailwind e saída `standalone` para Docker.
+- Validação das variáveis de ambiente com Zod (`src/lib/env.ts`) e 5 testes.
+- Endpoint `/api/health` que informa ambiente, versão e configuração pendente.
+- Clientes Supabase para servidor e navegador com chave publicável.
+- Migration `perfis_e_auditoria`: perfis (admin, gestor, vendedor), RLS, proteção do último administrador e log de auditoria imutável.
+- 12 testes pgTAP das políticas de acesso.
+- Workflows do GitHub Actions: CI, deploy de homologação e deploy de produção com aprovação.
+- Dockerfile multi-estágio e `railway.json`.
+- Documentação de negócio, regras, metodologia financeira, dicionário de dados, arquitetura, segurança, roadmap, ADRs, runbook e guia de configuração.

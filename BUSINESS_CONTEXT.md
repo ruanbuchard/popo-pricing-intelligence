@@ -1,0 +1,38 @@
+# Contexto de negócio
+
+## A empresa
+
+A Popô Baterias é uma empresa familiar com 50 anos de mercado e cerca de 10 funcionários. Atua em comércio e serviços automotivos: venda de baterias automotivas e de motocicletas, elétrica automotiva, manutenção de motores de arranque e alternadores, troca de óleo, escapamentos e socorro de bateria.
+
+## O problema
+
+A empresa vende bem, mas não sabe com precisão quanto cada venda deixa de lucro.
+
+| Sintoma | Consequência provável |
+| --- | --- |
+| Preço definido por percentual empírico sobre o custo de compra | O percentual pode não cobrir tributos, taxas de cartão, comissões e a parte das despesas fixas |
+| Descontos de 7% a 10% sem medir o impacto | Um desconto sobre o preço consome uma fatia muito maior da margem |
+| Informações em papel e planilhas soltas | Dados incompletos, sem histórico e sem origem |
+| Custos operacionais desconhecidos | Ponto de equilíbrio desconhecido |
+| Rentabilidade por produto desconhecida | Esforço comercial pode estar nos itens menos lucrativos |
+
+**Exemplo (números ilustrativos).** Uma bateria de R$ 100 vendida com "50% em cima do custo" sai por R$ 150. O lucro bruto de R$ 50 é 50% do custo, mas só 33,3% do preço. Com 10% de desconto, o preço cai R$ 15 e o lucro bruto cai 30%, antes de tributos e taxas.
+
+## Objetivo
+
+Transformar informações financeiras descentralizadas em dados estruturados, indicadores confiáveis e recomendações gerenciais, começando pelas baterias.
+
+## Propósitos do projeto
+
+1. Portfólio profissional para entrevistas na área de inteligência artificial.
+2. Base para uma futura aplicação real da Popô Baterias.
+
+A primeira versão usa apenas dados fictícios. O levantamento de dados reais com o contador e os proprietários acontece depois do MVP.
+
+## Decisões de escopo (validadas em 11/12/2026)
+
+- MVP somente para baterias; serviços ficam para versões futuras.
+- Três perfis: Administrador, Gestor financeiro e Vendedor.
+- O preço de tabela pressupõe a entrega da bateria usada; sem ela, há acréscimo configurável.
+- A empresa recebe as vendas no cartão em 1 dia, com as taxas embutidas; não há antecipação separada.
+- Nenhum regime tributário, alíquota, custo ou despesa real é presumido.

@@ -1,0 +1,54 @@
+# Producao: so roda a partir de main e exige aprovacao manual no
+# environment "production" do GitHub. Migrations destrutivas precisam de
+# autorizacao explicita antes do merge (SECURITY.md e docs/RUNBOOK.md).
+name: Deploy producao
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Migrations, deploy e saude (producao)
+    needs: ci
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Bloqueia migrations destrutivas sem autorizacao
+        run: bash scripts/check-destructive-migrations.sh
+      - name: Mostra as migrations pendentes
+        run: |
+          npx supabase link --project-ref "$SUPABASE_PROJECT_ID"
+          npx supabase db push --remote --dry-run --password "$SUPABASE_DB_PASSWORD"
+      - name: Aplica as migrations
+        run: npx supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
+      - name: Publica na Railway
+        run: npx --yes @railway/cli@5.80.5 up --service "$RAILWAY_SERVICE" --environment production --ci
+      - name: Verificacao de saude
+        run: bash scripts/healthcheck.sh "$APP_URL/api/health"

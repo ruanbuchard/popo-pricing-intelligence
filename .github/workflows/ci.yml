@@ -1,0 +1,60 @@
+# Integracao continua: roda em todo Pull Request e e reutilizada pelos deploys.
+# Nenhum deploy acontece se algum destes passos falhar (ADR 0008).
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Lint, tipos, testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalacao reproduzivel (package-lock.json)
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Checagem de tipos
+        run: npm run typecheck
+      - name: Testes unitarios
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  database:
+    name: Migrations e politicas de seguranca (RLS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Sobe o Postgres local e aplica todas as migrations do zero
+        run: npx supabase db start
+      - name: Testes das politicas de RLS e regras do banco (pgTAP)
+        run: npx supabase test db
+      - name: Lint do banco
+        run: npx supabase db lint --level error
+
+  secrets:
+    name: Varredura de segredos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
