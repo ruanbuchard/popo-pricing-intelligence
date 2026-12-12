@@ -60,7 +60,7 @@ Uma vez só, para a conta:
    | Variable | `RAILWAY_PROJECT_ID` | Railway > projeto > Settings > General |
    | Variable | `SUPABASE_PROJECT_ID` | passo 1.2 do ambiente |
    | Variable | `RAILWAY_SERVICE` | nome do serviço no ambiente (passo 2.2) |
-   | Variable | `APP_URL` | passo 2.5 do ambiente |
+   | Variable | `APP_URL` | passo 2.4 do ambiente |
 
 4. Em **Settings > Rules > Rulesets**, proteja `main` e `develop`: exigir pull request e os checks `app`, `database` e `secrets` passando.
 
