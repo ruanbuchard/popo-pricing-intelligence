@@ -15,3 +15,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Workflows do GitHub Actions: CI, deploy de homologação e deploy de produção com aprovação.
 - Dockerfile multi-estágio e `railway.json`.
 - Documentação de negócio, regras, metodologia financeira, dicionário de dados, arquitetura, segurança, roadmap, ADRs, runbook e guia de configuração.
+
+### Alterado
+
+- Deploy na Railway passa a usar token de conta (`RAILWAY_API_TOKEN`) com `--project`, porque o token de projeto exige plano pago.
+- Guia de configuração da Railway reescrito com o caminho validado na prática.

@@ -24,4 +24,6 @@ COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/public ./public
 USER app
 EXPOSE 3000
-CMD ["node", "server.js"]
+# A Railway injeta a variavel PORT com um valor proprio, mas o dominio publico
+# foi configurado para a porta 3000. Fixamos a porta para os dois baterem.
+CMD ["sh", "-c", "PORT=3000 exec node server.js"]
