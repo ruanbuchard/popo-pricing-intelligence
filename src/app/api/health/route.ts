@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { versaoAplicacao } from "@/lib/versao";
 
 /**
  * Disponibilidade (liveness, AUD-03): o processo esta no ar e respondendo.
@@ -10,7 +11,7 @@ export async function GET() {
   return Response.json(
     {
       status: "ok",
-      versao: process.env.APP_VERSION ?? "dev",
+      versao: versaoAplicacao(),
       verificadoEm: new Date().toISOString(),
     },
     { headers: { "Cache-Control": "no-store" } },

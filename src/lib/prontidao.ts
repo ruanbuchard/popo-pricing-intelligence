@@ -1,4 +1,5 @@
 import { type EnvCheck, projetoSupabase } from "@/lib/env";
+import { versaoAplicacao } from "./versao";
 
 /**
  * Verificacao de prontidao (AUD-03): a aplicacao esta configurada e consegue
@@ -51,7 +52,7 @@ export async function verificarProntidao(
   agora: Date = new Date(),
 ): Promise<Prontidao> {
   const base = {
-    versao: process.env.APP_VERSION ?? "dev",
+    versao: versaoAplicacao(),
     verificadoEm: agora.toISOString(),
   };
   if (!envCheck.ok) {
