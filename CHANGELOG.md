@@ -4,6 +4,24 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Fase 04.1: auditoria técnica e financeira
+
+Corrigido:
+
+- AUD-01: variáveis `NEXT_PUBLIC_*` passadas ao build Docker como `ARG`; `scripts/verificar-bundle.sh` falha o build se achar chave secreta no resultado.
+- AUD-02: deploy de produção só a partir da `main` (job `guarda` também no disparo manual); homologação só a partir da `develop`.
+- AUD-03: `/api/health` (vivacidade) separado de `/api/ready` (prontidão, com teste do Supabase e tempo-limite de 3 s). A IA não afeta a prontidão.
+- AUD-04: motor recusa NaN, Infinity, `number`, datas inexistentes, despesas negativas e percentuais fora da faixa; limite de desconto ausente bloqueia o Vendedor; arredondamento comercial para cima nos preços mínimos.
+- AUD-05: `validadeMatematica` separada de `usoEmpresarial`; preço com dado estimado ou fictício nunca sai como definitivo.
+- AUD-07: variáveis opcionais vazias contam como ausentes.
+- AUD-08: proteção do último administrador cobre exclusão (inclusive em cascata), `truncate` e concorrência (migration nova); aplicação deixa de exigir `SUPABASE_SECRET_KEY`.
+- AUD-09: RN-P01 e outras regras não validadas registradas como hipóteses H-01 a H-08; README, ROADMAP e página inicial atualizados.
+- AUD-10: verificador de migrations ampliado; comentário não autoriza mais migration destrutiva (exige confirmação no disparo manual); CI impede alterar migration já versionada.
+
+Adicionado:
+
+- AUD-06: simulação da bateria usada (adicional sem devolução, benefício líquido, margem com e sem devolução).
+
 ### Adicionado (Fase 04)
 
 - Motor financeiro em `src/modules/pricing-engine` com Decimal.js: preços de equilíbrio, preço-alvo, markup, margens, desconto, ponto de equilíbrio, rateio, vigências, qualidade dos dados e memória de cálculo.
@@ -14,7 +32,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 - Projeto Next.js 16 com TypeScript, Tailwind e saída `standalone` para Docker.
 - Validação das variáveis de ambiente com Zod (`src/lib/env.ts`) e 5 testes.
-- Endpoint `/api/health` que informa ambiente, versão e configuração pendente.
+- Endpoint `/api/health` que informa ambiente, versão e configuração pendente (na Fase 04.1 dividido em `/api/health` e `/api/ready`).
 - Clientes Supabase para servidor e navegador com chave publicável.
 - Migration `perfis_e_auditoria`: perfis (admin, gestor, vendedor), RLS, proteção do último administrador e log de auditoria imutável.
 - 12 testes pgTAP das políticas de acesso.

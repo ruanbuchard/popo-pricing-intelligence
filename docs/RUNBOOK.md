@@ -4,8 +4,11 @@ O que fazer quando algo dá errado. Registre cada incidente no fim deste arquivo
 
 ## Verificar a saúde
 
-- Abra `APP_URL/api/health`. `200` com `"status":"ok"` indica aplicação no ar e configuração completa.
-- `503` com `configuracaoPendente` lista as variáveis ausentes ou inválidas no Railway.
+- `APP_URL/api/health` (vivacidade): `200` com `"status":"ok"` indica só que o processo está no ar.
+- `APP_URL/api/ready` (prontidão): `200` com `"status":"pronto"` indica configuração completa e Supabase respondendo. É o endereço que a Railway e o deploy verificam.
+- `503` em `/api/ready`: `configuracaoPendente` lista variáveis ausentes ou inválidas; `dependencias.supabase` diz se o banco está `indisponivel` ou com `tempo_esgotado`.
+- `avisos` em `/api/ready` não derrubam o sistema, mas devem ser resolvidos (ex.: apagar `SUPABASE_SECRET_KEY` do Railway).
+- `ia` aparece só como informação: com a IA fora do ar, o sistema continua `pronto`.
 - Logs: Railway > serviço `web` > **Deployments > View logs**.
 
 ## Deploy falhou
@@ -17,6 +20,17 @@ O que fazer quando algo dá errado. Registre cada incidente no fim deste arquivo
 | `db push` | Ver qual migration falhou no log. Cada migration roda numa transação: a que falhou não fica pela metade. Corrigir com uma **nova** migration. |
 | `railway up` | O deploy anterior continua no ar. Rodar o workflow de novo (**Actions > Re-run jobs**). |
 | Verificação de saúde | Conferir variáveis no Railway e logs. Se necessário, voltar a aplicação (abaixo). |
+
+## Migration destrutiva em produção
+
+O deploy de produção para se encontrar comando destrutivo numa migration pendente. Para liberar:
+
+1. Leia a migration e o resumo do job (lista das migrations pendentes e o que foi encontrado).
+2. Faça a cópia do banco (seção "Voltar o banco").
+3. Em **Actions > Deploy produção > Run workflow**, escolha a branch `main` e preencha `confirmar_destrutivas` com o nome exato do arquivo (vários separados por vírgula).
+4. Aprove o deploy em **Review deployments**.
+
+Só o proprietário faz esse disparo. Comentários dentro da migration não liberam nada.
 
 ## Voltar a aplicação para a versão anterior
 
@@ -46,7 +60,7 @@ Guarde as cópias fora do repositório. O plano gratuito do Supabase não oferec
 
 ## Último administrador
 
-O banco impede desativar ou rebaixar o último administrador ativo (erro `P0001`). Para trocar de administrador, promova o novo antes de rebaixar o antigo.
+O banco impede desativar, rebaixar ou apagar o último administrador ativo, inclusive quando o usuário é apagado em `auth.users` (exclusão em cascata), por `truncate` e por duas alterações simultâneas (erro `P0001`). Para trocar de administrador, promova o novo antes de rebaixar o antigo.
 
 ## Desligar a IA
 

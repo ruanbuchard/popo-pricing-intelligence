@@ -37,7 +37,7 @@ Percentual variável: **Var = T + V + G**.
 | Preço com desconto d | `Pd = Ptab × (1 − d)` |
 | Volume adicional para manter a contribuição | `ΔVol = MCtab / MCd − 1` |
 | Ponto de equilíbrio de Baterias | `PE = DF_baterias / MC%_média_ponderada` |
-| Preço sem bateria usada | `Ptab + acréscimo configurado` (RN-B04) |
+| Preço sem bateria usada | `Ptab + adicional A da categoria` (RN-B04, detalhes na seção "Bateria usada") |
 
 **Markup sobre o custo × margem sobre o preço.** Um percentual m sobre o custo equivale a uma margem bruta de m ÷ (1 + m) sobre o preço. Exemplo: 50% sobre o custo = 33,3% do preço.
 
@@ -58,6 +58,12 @@ Percentual variável: **Var = T + V + G**.
 | MC com desconto ≤ 0 | "Impossível compensar com volume" |
 | MC% média ≤ 0 | Ponto de equilíbrio inexistente, com explicação |
 | Dado essencial pendente | Preço indicativo com lista do que falta |
+| Valor que não é texto decimal (NaN, Infinity, número JavaScript, vírgula, notação científica) | Recusado com `VALOR_INVALIDO` |
+| Despesa negativa | Recusada com `DESPESA_NEGATIVA` |
+| Percentual fora de 0 ≤ p < 100% | Recusado com `PERCENTUAL_INVALIDO` |
+| Data inexistente (ex.: 31/02) | Recusada |
+| Limite de desconto do Vendedor não configurado | Qualquer desconto acima de zero é bloqueado (ausência de limite não é autorização) |
+| Custo que já abate a bateria usada e benefício B informado | Recusado com `BENEFICIO_DUPLICADO` |
 
 ## Precisão e arredondamento
 
@@ -66,6 +72,50 @@ Percentual variável: **Var = T + V + G**.
 - Sem arredondamento intermediário. Exibição em modo meio para cima (ROUND_HALF_UP): reais com 2 casas, percentuais com 2 casas, markup com 4 casas.
 - Totais calculados com valores completos e arredondados no fim; a soma das linhas exibidas pode diferir em 1 centavo, e o sistema avisa.
 - Preço "psicológico" (como R$ 489,90), se usado, aparece ao lado do preço calculado, nunca no lugar dele.
+- **Arredondamento de exibição** (`formatacao.ts`): meio para cima, só para mostrar. Nunca volta para o cálculo.
+- **Arredondamento comercial** (`precoComercialMinimo`): preços mínimos (equilíbrio e preço-alvo) são arredondados **para cima** ao centavo. Exemplo: custo R$ 99,996 gera Pec exato 117,6423…; a tela mostra R$ 117,64, mas o mínimo praticável é R$ 117,65, porque vender a 117,64 ficaria abaixo do equilíbrio.
+- **Valor cobrado** (`valorCobrado`): preço com desconto arredondado ao centavo (meio para cima). Margens do desconto são calculadas sobre o valor que de fato será cobrado.
+- **Fronteira do motor:** entradas chegam como texto decimal (`"100.00"`), nunca como `number`. Isso evita que um valor já tenha perdido precisão antes de chegar ao Decimal.js.
+
+## Validade matemática e uso empresarial
+
+São duas perguntas diferentes, respondidas separadamente:
+
+| Pergunta | Campo | Valores |
+| --- | --- | --- |
+| A conta pode ser feita? | `validadeMatematica` | `valido` / `invalido` |
+| O número pode ser usado como preço da empresa? | `usoEmpresarial` | `liberado` (só dados confirmados) / `somente_simulacao` (algum dado estimado ou fictício) / `bloqueado` (dado pendente ou inválido) |
+
+Por isso a `situacao` só é `definitivo` quando todos os dados usados estão confirmados. Com dado estimado ou fictício ela é `provisorio`, mesmo que a conta esteja correta. Os quatro status de qualidade (confirmada, estimada, pendente, fictícia) continuam os mesmos.
+
+## Base de custo
+
+Custo de aquisição e custo de reposição continuam bases distintas. O usuário escolhe a base (`selecionarBaseCusto`). Se a base escolhida estiver ausente, o motor devolve pendente; ele **não** usa a outra base no lugar.
+
+## Bateria usada (AUD-06)
+
+Regra comercial (dados fictícios):
+
+- O preço de tabela (Ptab) pressupõe que o cliente devolve a bateria usada.
+- Sem devolução, cobra-se um adicional **A**, configurado por categoria ou tamanho, com vigência.
+- **B** é o benefício econômico líquido da bateria usada para a empresa (o que ela vale depois de custos de manuseio), também configurado.
+- **VarA** são as despesas variáveis que incidem sobre o adicional (configuráveis; podem ser iguais ou diferentes de Var).
+
+| Cenário | Receita | Margem de contribuição |
+| --- | --- | --- |
+| Com devolução | `Pnova` | `Pnova·(1−Var) − C + B` |
+| Sem devolução | `Pnova + A` | `Pnova·(1−Var) − C + A·(1−VarA)` |
+
+`Pnova = Ptab·(1−d)`, arredondado ao valor cobrado. O motor mostra a diferença entre os cenários e o **adicional mínimo para compensar** a perda do benefício: `Amin = B / (1−VarA)`, arredondado para cima.
+
+Regras de proteção:
+
+- B entra só uma vez. Se o custo de aquisição já vier líquido do valor da sucata (`custoJaAbateBateriaUsada`), o motor recusa B (`BENEFICIO_DUPLICADO`).
+- **Hipótese H-07 (pendente de validação):** o desconto incide só sobre o preço da bateria nova e não reduz o adicional A.
+
+## Planejado: despesas variáveis em reais por unidade
+
+Hoje todas as despesas variáveis são percentuais do preço (T, V, G). Está **planejado, e não implementado**, aceitar também despesas variáveis fixas por unidade em reais (ex.: frete por bateria). A fórmula passaria a `P = (C + Dun) / (1 − Var)`. A decisão de quando implementar fica para depois da validação das hipóteses com o proprietário. O markup divisor e o rateio percentual atual continuam valendo.
 
 ## Garantias contra duplicação
 
@@ -110,8 +160,10 @@ O motor está em [`src/modules/pricing-engine`](src/modules/pricing-engine). É 
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `decimal.ts` | Decimal.js com 34 dígitos e ROUND_HALF_UP |
-| `qualidade.ts` | Status dos dados, regra do pior status, soma de componentes (um pendente deixa a soma pendente) |
+| `decimal.ts` | Decimal.js com 34 dígitos e ROUND_HALF_UP; `lerDecimal` (fronteira só texto decimal); arredondamento comercial e valor cobrado |
+| `erros.ts` | Códigos de erro do motor |
+| `bateriaUsada.ts` | Adicional sem devolução, benefício B e comparação com e sem devolução |
+| `qualidade.ts` | Status dos dados, regra do pior status, soma de componentes, uso empresarial e base de custo |
 | `precos.ts` | Pec, Peo, markup, preço-alvo, margens e memória de cálculo |
 | `desconto.ts` | Preço com desconto, perda de margem, volume adicional e bloqueio do Vendedor |
 | `equilibrio.ts` | MC% média ponderada e ponto de equilíbrio |

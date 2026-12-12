@@ -1,16 +1,23 @@
-import { type Decimal, type ValorDecimal, dec } from "./decimal";
-import type { ErroCalculo } from "./precos";
+import { type Decimal, lerDecimal } from "./decimal";
+import type { ErroCalculo } from "./erros";
 
 export interface ItemVendido {
-  receita: ValorDecimal;
-  margemContribuicao: ValorDecimal;
+  receita: string;
+  margemContribuicao: string;
 }
 
-/** MC% média ponderada pela receita: Σ MC ÷ Σ receita. */
+/** MC% média ponderada pela receita: Σ MC ÷ Σ receita. null se a receita total não for positiva. */
 export function margemMediaPonderada(itens: readonly ItemVendido[]): Decimal | null {
-  const receita = itens.reduce((s, i) => s.plus(dec(i.receita)), dec(0));
-  if (receita.lte(0)) return null;
-  const mc = itens.reduce((s, i) => s.plus(dec(i.margemContribuicao)), dec(0));
+  let receita: Decimal | null = null;
+  let mc: Decimal | null = null;
+  for (const i of itens) {
+    const r = lerDecimal(i.receita);
+    const m = lerDecimal(i.margemContribuicao);
+    if (!r.ok || !m.ok || r.valor.lt(0)) return null;
+    receita = receita === null ? r.valor : receita.plus(r.valor);
+    mc = mc === null ? m.valor : mc.plus(m.valor);
+  }
+  if (receita === null || mc === null || receita.lte(0)) return null;
   return mc.div(receita);
 }
 
@@ -21,20 +28,29 @@ export interface ResultadoEquilibrio {
 }
 
 /** Ponto de equilíbrio de Baterias: PE = DF ÷ MC% média ponderada. */
-export function pontoEquilibrio(despesasFixas: ValorDecimal, mcPercentualMedia: ValorDecimal): ResultadoEquilibrio {
-  const DF = dec(despesasFixas);
-  const mc = dec(mcPercentualMedia);
-  if (mc.lte(0)) {
+export function pontoEquilibrio(despesasFixas: string, mcPercentualMedia: string): ResultadoEquilibrio {
+  const DF = lerDecimal(despesasFixas);
+  const mc = lerDecimal(mcPercentualMedia);
+  const erros: ErroCalculo[] = [];
+  if (!DF.ok) erros.push({ codigo: "VALOR_INVALIDO", mensagem: `Despesas fixas: ${DF.motivo}.` });
+  if (!mc.ok) erros.push({ codigo: "VALOR_INVALIDO", mensagem: `Margem média: ${mc.motivo}.` });
+  if (!DF.ok || !mc.ok) return { erros, faturamentoEquilibrio: null };
+  if (DF.valor.lt(0)) {
+    return {
+      erros: [{ codigo: "DESPESA_NEGATIVA", mensagem: "Despesas fixas não podem ser negativas." }],
+      faturamentoEquilibrio: null,
+    };
+  }
+  if (mc.valor.lte(0) || mc.valor.gt(1)) {
     return {
       erros: [
         {
           codigo: "MARGEM_MEDIA_NAO_POSITIVA",
-          mensagem:
-            "A margem de contribuição média é zero ou negativa: nenhum faturamento cobre as despesas fixas.",
+          mensagem: "A margem de contribuição média precisa estar entre 0% e 100%: com margem zero ou negativa, nenhum faturamento cobre as despesas fixas.",
         },
       ],
       faturamentoEquilibrio: null,
     };
   }
-  return { erros: [], faturamentoEquilibrio: DF.div(mc) };
+  return { erros: [], faturamentoEquilibrio: DF.valor.div(mc.valor) };
 }
