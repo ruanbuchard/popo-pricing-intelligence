@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [0.2.0] - 2026-12-12
+
+Fases 04 e 04.1: motor financeiro e correções da auditoria.
+
 ### Fase 04.1: auditoria técnica e financeira
 
 Corrigido:
@@ -24,9 +28,15 @@ Adicionado:
 
 ### Adicionado (Fase 04)
 
+- Versão da aplicação lida do `package.json` e exibida em `/api/health` e `/api/ready`.
+
 - Motor financeiro em `src/modules/pricing-engine` com Decimal.js: preços de equilíbrio, preço-alvo, markup, margens, desconto, ponto de equilíbrio, rateio, vigências, qualidade dos dados e memória de cálculo.
 - 38 testes do motor cobrindo os casos CT-01 a CT-22.
 - Regra de lint que mantém o motor sem banco, rede, tela ou variáveis de ambiente.
+
+## [0.1.0] - 2026-12-12
+
+Fase 03: repositório, ambientes, CI/CD e base do banco. Primeira versão em produção.
 
 ### Adicionado
 
@@ -44,3 +54,7 @@ Adicionado:
 
 - Deploy na Railway passa a usar token de conta (`RAILWAY_API_TOKEN`) com `--project`, porque o token de projeto exige plano pago.
 - Guia de configuração da Railway reescrito com o caminho validado na prática.
+
+[Não publicado]: https://github.com/ruanbuchard/popo-pricing-intelligence/compare/v0.2.0...develop
+[0.2.0]: https://github.com/ruanbuchard/popo-pricing-intelligence/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/ruanbuchard/popo-pricing-intelligence/releases/tag/v0.1.0
