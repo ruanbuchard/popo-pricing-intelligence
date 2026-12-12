@@ -1,22 +1,19 @@
 import { connection } from "next/server";
-import { checkServerEnv } from "@/lib/env";
+import { versaoAplicacao } from "@/lib/versao";
 
 /**
- * Verificacao de saude usada pela Railway antes de liberar uma nova versao
- * e pelo pipeline depois do deploy. Nao expoe valores de configuracao.
+ * Disponibilidade (liveness, AUD-03): o processo esta no ar e respondendo.
+ * Nao consulta banco nem servicos externos, para nao reiniciar a aplicacao
+ * por causa de uma falha que nao e dela. Prontidao fica em /api/ready.
  */
 export async function GET() {
   await connection();
-  const env = checkServerEnv();
-  const body = {
-    status: env.ok ? "ok" : "erro",
-    ambiente: env.ok ? env.env.APP_ENV : "desconhecido",
-    versao: process.env.APP_VERSION ?? "dev",
-    verificadoEm: new Date().toISOString(),
-    ...(env.ok ? {} : { configuracaoPendente: env.missingOrInvalid }),
-  };
-  return Response.json(body, {
-    status: env.ok ? 200 : 503,
-    headers: { "Cache-Control": "no-store" },
-  });
+  return Response.json(
+    {
+      status: "ok",
+      versao: versaoAplicacao(),
+      verificadoEm: new Date().toISOString(),
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

@@ -10,7 +10,10 @@ Leia também [README.md](README.md), [BUSINESS_RULES.md](BUSINESS_RULES.md), [FI
 ## Dinheiro e cálculo
 
 - Todo cálculo financeiro usa `Decimal.js`. Nunca `number` para dinheiro ou percentual.
-- Arredondar (ROUND_HALF_UP, 2 casas) só na exibição.
+- Nas fronteiras (telas, banco, API), valores entram como texto decimal (`"10.50"`) e são lidos com `lerDecimal`, que recusa NaN, Infinity, vazio e expoente.
+- Arredondar (ROUND_HALF_UP, 2 casas) só na exibição. Preço praticado (mínimo, alvo) arredonda para cima até o centavo.
+- Preço calculado com dado estimado ou fictício nunca aparece como definitivo.
+- Regra comercial não confirmada é registrada como hipótese em BUSINESS_RULES.md.
 - O motor financeiro (`src/modules/pricing-engine`) é código puro: sem banco, rede ou tela.
 - Dado ausente nunca vira zero. Sinalize como `pendente`.
 - Não invente alíquotas, custos ou regime tributário. O MVP usa dados `ficticia`.
@@ -20,7 +23,8 @@ Leia também [README.md](README.md), [BUSINESS_RULES.md](BUSINESS_RULES.md), [FI
 
 - Mudanças só por migration em `supabase/migrations`. Nunca altere produção à mão.
 - Toda tabela nova em `public` tem RLS ligado, políticas por operação e teste pgTAP.
-- Nada de `drop`, `truncate` ou `delete from` sem a linha `-- autorizado-destrutivo: <nome> <data>` e autorização explícita do dono.
+- Migration destrutiva (drop, truncate, delete, update em massa, rename, troca de tipo) só vai para produção com confirmação explícita do proprietário, digitada ao disparar o deploy manual. Comentário no arquivo não autoriza nada.
+- Nunca altere uma migration já versionada: crie uma nova.
 - Não exclua registros de negócio: inative (`ativo = false`).
 
 ## Segurança

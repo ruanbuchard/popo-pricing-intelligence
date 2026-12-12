@@ -13,7 +13,7 @@ Navegador ──> Aplicação Next.js (Railway, Docker)
                 └─ Auditoria e qualidade de dados
               ──> Supabase: Auth + PostgreSQL com RLS
 
-GitHub Actions ──> testes ──> migrations (Supabase CLI) ──> deploy (Railway CLI) ──> /api/health
+GitHub Actions ──> testes ──> migrations (Supabase CLI) ──> deploy (Railway CLI) ──> /api/ready
 ```
 
 ## Módulos
@@ -38,7 +38,7 @@ Regra de dependência: telas chamam ações do servidor; ações chamam módulos
 
 ```text
 src/
-  app/                 telas e rotas (App Router); api/health
+  app/                 telas e rotas (App Router); api/health e api/ready
   modules/             um diretório por módulo
   lib/                 env.ts (variáveis validadas), supabase/ (clientes), decimal.ts
 supabase/
@@ -63,7 +63,9 @@ docs/adr/              decisões de arquitetura
 | Homologação | `develop` | Projeto Supabase próprio | Railway `staging` | Automática após o CI |
 | Produção | `main` | Outro projeto Supabase | Railway `production` | Com aprovação manual |
 
-O GitHub Actions é o único orquestrador: aplica migrations com `supabase db push --remote` e só depois publica com `railway up`. O autodeploy da Railway e a integração Git do Supabase ficam desligados para não haver caminhos concorrentes. A Railway só troca o tráfego quando `/api/health` responde 200 (`railway.json`), e o pipeline confere o mesmo endereço depois do deploy.
+O GitHub Actions é o único orquestrador: aplica migrations com `supabase db push --remote` e só depois publica com `railway up`. O autodeploy da Railway e a integração Git do Supabase ficam desligados para não haver caminhos concorrentes. A Railway só troca o tráfego quando `/api/ready` responde 200 (`railway.json`). Depois do deploy, o pipeline confere `/api/ready` e verifica se a aplicação aponta para o mesmo projeto Supabase que recebeu as migrations.
+
+**Disponibilidade e prontidão.** `/api/health` só diz que o processo está no ar, sem consultar nada. `/api/ready` valida a configuração e consulta o Supabase com tempo limite de 3 segundos. A OpenAI não entra na prontidão: sem IA, a parte financeira continua funcionando.
 
 ## Versões
 

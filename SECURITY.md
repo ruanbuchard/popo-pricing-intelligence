@@ -43,18 +43,19 @@ Detalhes técnicos:
 | `APP_ENV` | Railway | sim (não é segredo) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Railway | sim |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Railway | sim (protegida pelo RLS) |
-| `SUPABASE_SECRET_KEY` | Railway | **não**, só servidor |
 | `OPENAI_API_KEY` | Railway | **não**, só servidor |
 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `RAILWAY_API_TOKEN` | GitHub Environments | **não**, só CI |
 
 Regras:
 
 - Use as chaves novas do Supabase (`publishable` e `secret`). As chaves antigas `anon` e `service_role` estão sendo descontinuadas.
+- **Menor privilégio (Fase 04.1):** a aplicação publicada **não usa** `SUPABASE_SECRET_KEY`. Todo acesso passa pela publishable key, pela sessão do usuário e pelo RLS. Se a variável existir no Railway, `/api/ready` mostra um aviso (sem o valor) para que ela seja apagada. Quando alguma função administrativa precisar dela (ex.: convidar usuários pela tela), isso será decidido num ADR, restrito a uma rota de servidor e a administradores.
+- As variáveis `NEXT_PUBLIC_*` entram na imagem Docker no build (argumentos `ARG`), porque o Next.js as grava no JavaScript do navegador. Só elas entram. Depois do build, `scripts/verificar-bundle.sh` procura padrões de chave secreta (`sb_secret_`, `sk-`) no resultado e falha o build se achar algum.
 - Só variáveis com prefixo `NEXT_PUBLIC_` chegam ao navegador. Nenhum segredo pode ter esse prefixo.
 - Arquivos com chaves usam `import "server-only"`, então o build falha se alguém tentar importá-los em código de tela.
 - `.env.example` traz só nomes e exemplos falsos. `.env*` está no `.gitignore`.
 - O CI roda o **gitleaks** em todo pull request para barrar chaves por engano.
-- O endpoint `/api/health` informa nomes de variáveis ausentes, nunca valores.
+- `/api/health` só diz se o processo está vivo. `/api/ready` informa nomes de variáveis ausentes e se o Supabase responde (com tempo-limite de 3 s), nunca valores nem mensagens de erro detalhadas. A IA não faz parte da prontidão: o sistema financeiro funciona sem ela.
 - Se uma chave vazar: revogue no painel de origem, gere outra, atualize o cofre e registre no [RUNBOOK](docs/RUNBOOK.md).
 
 ## Autenticação
@@ -66,8 +67,10 @@ Regras:
 ## Migrations e produção
 
 - Só o GitHub Actions aplica migrations nos ambientes remotos. Ninguém roda `db push` à mão.
-- Produção exige aprovação manual no GitHub Environment `production`.
-- Antes de produção, `scripts/check-destructive-migrations.sh` bloqueia `drop`, `truncate`, `delete from` e `alter ... drop`, a menos que a migration traga a linha `-- autorizado-destrutivo: <nome> <data>`.
+- Produção exige aprovação manual no GitHub Environment `production` (**Required reviewers**, disponível no plano gratuito para repositório público).
+- O workflow de produção só roda a partir da `main`: o job `guarda` falha em qualquer outra branch, inclusive num disparo manual (`workflow_dispatch`), e o deploy tem `if: github.ref == 'refs/heads/main'`. Como segunda camada, o environment deve ter **Deployment branches** restrito a `main`.
+- Migrations já versionadas não podem ser alteradas: o CI (`scripts/check-migrations-imutaveis.sh`) falha se um pull request modificar ou apagar uma delas. Mudanças entram como migration nova.
+- `scripts/check-destructive-migrations.sh` procura comandos destrutivos (`drop`, `truncate`, `delete`, `update`, `rename`, mudança de tipo), de segurança (`disable row level security`, `drop policy`, `grant` a `anon`/`public`) e trechos que exigem revisão manual (SQL dinâmico, blocos `do`). Um comentário no arquivo **não** autoriza nada. Para publicar uma migration destrutiva em produção, o proprietário dispara o workflow manualmente informando o nome do arquivo em `confirmar_destrutivas` e depois aprova o deploy. A verificação é por padrões de texto, então não substitui a leitura humana da migration.
 - Toda migration roda antes em `--dry-run`.
 
 ## Inteligência artificial

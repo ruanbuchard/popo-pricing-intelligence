@@ -1,12 +1,22 @@
-# Producao: so roda a partir de main e exige aprovacao manual no
-# environment "production" do GitHub. Migrations destrutivas precisam de
-# autorizacao explicita antes do merge (SECURITY.md e docs/RUNBOOK.md).
+# Producao (AUD-02 e AUD-10).
+# - So publica a branch main. Qualquer outra branch e recusada, inclusive por
+#   execucao manual. A protecao definitiva e a regra "Deployment branches: main"
+#   do environment production no GitHub, que impede outra branch de ler os segredos.
+# - Exige aprovacao manual no environment "production" (Required reviewers).
+# - Migrations destrutivas so passam se o proprietario disparar o deploy
+#   manualmente e digitar o nome de cada arquivo em "confirmar_destrutivas".
+#   Comentario dentro da migration nao autoriza nada.
 name: Deploy producao
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      confirmar_destrutivas:
+        description: "Somente se houver migration destrutiva aprovada por voce: nomes dos arquivos, separados por virgula. Deixe vazio nos demais casos."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -16,12 +26,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  guarda:
+    name: Confere a branch (somente main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recusa qualquer branch diferente de main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Producao so publica a branch main. Recebido: $GITHUB_REF" >&2
+            exit 1
+          fi
+          echo "Branch main confirmada."
+
   ci:
+    needs: guarda
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    name: Migrations, deploy e saude (producao)
-    needs: ci
+    name: Migrations, deploy e prontidao (producao)
+    needs: [guarda, ci]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -34,6 +58,7 @@ jobs:
       RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
       RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
       APP_URL: ${{ vars.APP_URL }}
+      CONFIRMADAS: ${{ inputs.confirmar_destrutivas }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -41,15 +66,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Bloqueia migrations destrutivas sem autorizacao
-        run: bash scripts/check-destructive-migrations.sh
-      - name: Mostra as migrations pendentes
+      - name: Lista as migrations pendentes em producao
         run: |
           npx supabase link --project-ref "$SUPABASE_PROJECT_ID"
-          npx supabase db push --remote --dry-run --password "$SUPABASE_DB_PASSWORD"
+          npx supabase db push --remote --dry-run --password "$SUPABASE_DB_PASSWORD" 2>&1 | tee /tmp/dry-run.txt
+          grep -oE '[0-9]{14}_[A-Za-z0-9_.-]+\.sql' /tmp/dry-run.txt | sort -u > /tmp/pendentes.txt || true
+          {
+            echo "### Migrations pendentes em producao"
+            if [ -s /tmp/pendentes.txt ]; then sed 's/^/- /' /tmp/pendentes.txt; else echo "Nenhuma."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Bloqueia migrations destrutivas sem confirmacao do proprietario
+        run: |
+          [ -s /tmp/pendentes.txt ] || { echo "Nenhuma migration pendente."; exit 0; }
+          mapfile -t arquivos < <(sed 's#^#supabase/migrations/#' /tmp/pendentes.txt)
+          bash scripts/check-destructive-migrations.sh --confirmados "$CONFIRMADAS" "${arquivos[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Aplica as migrations
         run: npx supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
       - name: Publica na Railway
         run: npx --yes @railway/cli@5.80.5 up --project "$RAILWAY_PROJECT_ID" --service "$RAILWAY_SERVICE" --environment production --ci
-      - name: Verificacao de saude
-        run: bash scripts/healthcheck.sh "$APP_URL/api/health"
+      - name: Confere prontidao, ambiente e projeto Supabase
+        run: bash scripts/healthcheck.sh "$APP_URL" production "$SUPABASE_PROJECT_ID"

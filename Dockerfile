@@ -1,5 +1,11 @@
 # Imagem de producao da aplicacao Next.js (saida standalone).
-# Mesma imagem para homologacao e producao; o que muda sao as variaveis de ambiente.
+# A Railway gera uma imagem por ambiente (homologacao e producao).
+#
+# AUD-01: variaveis NEXT_PUBLIC_* sao embutidas no codigo do navegador durante o
+# build. Por isso sao declaradas como ARG: a Railway passa as variaveis do
+# ambiente que esta sendo publicado como argumentos de build. Somente as duas
+# variaveis publicas sao declaradas; segredos nunca entram como ARG, e o build
+# falha se algo parecido com uma chave secreta aparecer no codigo do navegador.
 FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -8,9 +14,13 @@ RUN npm ci
 FROM node:24-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN npm run build && sh scripts/verificar-bundle.sh
 
 FROM node:24-alpine AS runner
 WORKDIR /app
