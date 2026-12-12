@@ -27,23 +27,24 @@ Uma vez só, para a conta:
 
 > O plano gratuito permite dois projetos ativos e pausa projetos sem uso por uma semana. Para a demonstração, abra o sistema alguns dias antes.
 
-## 2. Railway (um serviço, dois ambientes)
+## 2. Railway (um projeto, dois ambientes)
 
-1. Em [railway.com](https://railway.com), **New Project > Empty Project**. Nome `popo-pricing-intelligence`.
-2. **Create > Empty Service**. Nome `web` (é o `RAILWAY_SERVICE`). **Não conecte o repositório do GitHub**: quem publica é o GitHub Actions.
-3. Renomeie o ambiente padrão para `production` e crie um ambiente `staging` (**Environments > New Environment**).
-4. Em cada ambiente, no serviço `web`, aba **Variables**, cadastre:
+1. Em [railway.com/new](https://railway.com/new), escolha **Empty Service**. A Railway cria o projeto com um serviço. Renomeie o serviço para `web` (clique no título do painel). **Não conecte o repositório do GitHub**: quem publica é o GitHub Actions.
+2. No topo, abra a lista de ambientes e crie `staging`. Se o ambiente novo vier vazio, crie nele um **Empty Service**. Cada ambiente precisa de um serviço; anote o nome de cada um (é o `RAILWAY_SERVICE` daquele ambiente).
+3. Em cada ambiente, no serviço, aba **Variables > Raw Editor**, cadastre:
 
    | Variável | Valor |
    | --- | --- |
    | `APP_ENV` | `staging` ou `production` |
-   | `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase do mesmo ambiente |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase > Integrations > Data API, sem o `/rest/v1/` final |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key do mesmo ambiente |
    | `SUPABASE_SECRET_KEY` | secret key do mesmo ambiente |
    | `AI_ENABLED` | `false` por enquanto |
 
-5. Em **Settings > Networking**, clique em **Generate Domain**. O endereço gerado é o `APP_URL` (ex.: `https://web-staging-xxxx.up.railway.app`).
-6. Em **Project Settings > Tokens**, crie um **project token** para cada ambiente. Cada um é o `RAILWAY_TOKEN` do ambiente correspondente.
+   "Service is offline" é normal até o primeiro deploy pelo GitHub.
+4. Em **Settings > Networking**, clique em **Generate Domain** (porta `3000`). O endereço gerado é o `APP_URL` do ambiente.
+5. Copie o **Project ID** em engrenagem do projeto > **General**.
+6. Em [railway.com/account/tokens](https://railway.com/account/tokens), crie um token de conta chamado `github`. Ele é o `RAILWAY_API_TOKEN` (o mesmo nos dois ambientes).
 
 ## 3. GitHub
 
@@ -55,9 +56,10 @@ Uma vez só, para a conta:
    | --- | --- | --- |
    | Secret | `SUPABASE_ACCESS_TOKEN` | passo 1.6 (o mesmo nos dois) |
    | Secret | `SUPABASE_DB_PASSWORD` | passo 1.1 do ambiente |
-   | Secret | `RAILWAY_TOKEN` | passo 2.6 do ambiente |
+   | Secret | `RAILWAY_API_TOKEN` | passo 2.6 (o mesmo nos dois) |
+   | Variable | `RAILWAY_PROJECT_ID` | Railway > projeto > Settings > General |
    | Variable | `SUPABASE_PROJECT_ID` | passo 1.2 do ambiente |
-   | Variable | `RAILWAY_SERVICE` | `web` |
+   | Variable | `RAILWAY_SERVICE` | nome do serviço no ambiente (passo 2.2) |
    | Variable | `APP_URL` | passo 2.5 do ambiente |
 
 4. Em **Settings > Rules > Rulesets**, proteja `main` e `develop`: exigir pull request e os checks `app`, `database` e `secrets` passando.

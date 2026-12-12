@@ -39,7 +39,7 @@ Guarde as cópias fora do repositório. O plano gratuito do Supabase não oferec
 
 ## Chave vazou
 
-1. Revogue a chave na origem (Supabase **API Keys** ou **Access Tokens**, Railway **Tokens**, OpenAI **API keys**).
+1. Revogue a chave na origem (Supabase **API Keys** ou **Access Tokens**, Railway **Account > Tokens**, OpenAI **API keys**).
 2. Gere outra e atualize o cofre (Railway Variables ou GitHub Environment).
 3. Rode o deploy de novo para a aplicação pegar o valor novo.
 4. Se a chave foi para o Git, apagar o commit não basta: ela já é pública. A revogação é o que resolve.

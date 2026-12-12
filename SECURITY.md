@@ -45,7 +45,7 @@ Detalhes técnicos:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Railway | sim (protegida pelo RLS) |
 | `SUPABASE_SECRET_KEY` | Railway | **não**, só servidor |
 | `OPENAI_API_KEY` | Railway | **não**, só servidor |
-| `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `RAILWAY_TOKEN` | GitHub Environments | **não**, só CI |
+| `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `RAILWAY_API_TOKEN` | GitHub Environments | **não**, só CI |
 
 Regras:
 
