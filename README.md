@@ -18,9 +18,9 @@ Plataforma de inteligência financeira para formação de preços e análise de 
 | 00 — Descoberta e planejamento | Concluída |
 | 01 — Requisitos e regras de negócio | Concluída |
 | 02 — Arquitetura e modelagem de dados | Concluída |
-| 03 — Ambientes e repositório | Concluída: homologação e produção no ar |
-| 04 — Motor financeiro | Concluída, em homologação |
-| 04.1 — Auditoria técnica e financeira | Em homologação |
+| 03 — Ambientes e repositório | Concluída, em produção (v0.1.0) |
+| 04 — Motor financeiro | Concluída, em produção (v0.2.0) |
+| 04.1 — Auditoria técnica e financeira | Concluída, em produção (v0.2.0) |
 | 05 a 09 | Planejadas (ver [ROADMAP.md](ROADMAP.md)) |
 
 ## Tecnologias

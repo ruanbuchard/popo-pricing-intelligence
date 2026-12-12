@@ -6,7 +6,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [0.2.0] - 2026-12-12
 
-Fases 04 e 04.1: motor financeiro e correções da auditoria.
+Fases 04 e 04.1: motor financeiro e correções da auditoria. Publicada em produção em 12/12/2026 (commit `3a10708`).
 
 ### Fase 04.1: auditoria técnica e financeira
 

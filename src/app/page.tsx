@@ -4,7 +4,7 @@ const fases = [
   { nome: "Fase 02 — Arquitetura e modelagem de dados", status: "Concluída" },
   { nome: "Fase 03 — Ambientes e repositório", status: "Concluída" },
   { nome: "Fase 04 — Motor financeiro", status: "Concluída" },
-  { nome: "Fase 04.1 — Auditoria técnica e financeira", status: "Em homologação" },
+  { nome: "Fase 04.1 — Auditoria técnica e financeira", status: "Concluída" },
 ];
 
 export default function Home() {
