@@ -30,12 +30,23 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Nenhum segredo no codigo gerado (AUD-01)
+        run: sh scripts/verificar-bundle.sh
 
   database:
     name: Migrations e politicas de seguranca (RLS)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Migrations ja versionadas nao mudam (AUD-10)
+        if: github.event_name == 'pull_request'
+        run: bash scripts/check-migrations-imutaveis.sh "origin/${{ github.base_ref }}"
+      - name: Testes do detector de migrations destrutivas (AUD-10)
+        run: bash scripts/testes/testar-check-migrations.sh
+      - name: Relatorio de migrations sensiveis
+        run: bash scripts/check-destructive-migrations.sh --relatorio | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc

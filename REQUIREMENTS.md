@@ -78,5 +78,5 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | RNF10 | Dependências travadas, Node.js fixado, build em Docker |
 | RNF11 | Interface em português, moeda e datas no formato brasileiro |
 | RNF12 | Telas principais em até 2 segundos com centenas de produtos |
-| RNF13 | Endpoint `/api/health` e logs sem dados sensíveis |
+| RNF13 | Endpoints `/api/health` (disponibilidade) e `/api/ready` (prontidão) e logs sem dados sensíveis |
 | RNF14 | Monólito modular, TypeScript estrito, documentação e ADRs atualizados |

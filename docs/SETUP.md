@@ -17,7 +17,7 @@ Para cada ambiente:
 
 1. Em [supabase.com/dashboard](https://supabase.com/dashboard), **New project**. Nome `popo-staging` (depois `popo-producao`), região São Paulo (`sa-east-1`). Gere uma senha forte de banco e guarde no seu gerenciador de senhas: ela é o `SUPABASE_DB_PASSWORD`.
 2. Em **Project Settings > General**, copie o **Project ID** (o `SUPABASE_PROJECT_ID`).
-3. Em **Project Settings > API Keys**, copie a **publishable key** e crie uma **secret key**.
+3. Em **Project Settings > API Keys**, copie a **publishable key**. A aplicação não precisa de secret key.
 4. A URL do projeto é `https://<Project ID>.supabase.co`.
 5. Em **Authentication > Sign In / Providers**, desligue **Allow new users to sign up**. Usuários entram só por convite (**Authentication > Users > Invite user**).
 
@@ -38,10 +38,9 @@ Uma vez só, para a conta:
    | `APP_ENV` | `staging` ou `production` |
    | `NEXT_PUBLIC_SUPABASE_URL` | Supabase > Integrations > Data API, sem o `/rest/v1/` final |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key do mesmo ambiente |
-   | `SUPABASE_SECRET_KEY` | secret key do mesmo ambiente |
    | `AI_ENABLED` | `false` por enquanto |
 
-   "Service is offline" é normal até o primeiro deploy pelo GitHub.
+   "Service is offline" é normal até o primeiro deploy pelo GitHub. Se existir `SUPABASE_SECRET_KEY` de uma versão anterior, apague-a: a aplicação não usa mais essa chave.
 4. Em **Settings > Networking**, clique em **Generate Domain** (porta `3000`). O endereço gerado é o `APP_URL` do ambiente.
 5. Copie o **Project ID** em engrenagem do projeto > **General**.
 6. Em [railway.com/account/tokens](https://railway.com/account/tokens), crie um token de conta chamado `github`. Ele é o `RAILWAY_API_TOKEN` (o mesmo nos dois ambientes).
@@ -67,7 +66,7 @@ Uma vez só, para a conta:
 ## 4. Primeiro deploy
 
 1. Faça um pull request qualquer para `develop` e confira o CI verde.
-2. Ao fazer merge, o workflow **Deploy homologação** aplica as migrations e publica. Abra `APP_URL/api/health`: deve responder `"status":"ok"`.
+2. Ao fazer merge, o workflow **Deploy homologação** aplica as migrations e publica. Abra `APP_URL/api/ready`: deve responder `"status":"pronto"` com o ambiente e o projeto Supabase corretos.
 3. Convide seu usuário no Supabase de homologação e, no **SQL Editor**, torne-o administrador:
 
    ```sql

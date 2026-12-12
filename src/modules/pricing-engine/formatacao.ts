@@ -1,6 +1,6 @@
 import { Decimal, type ValorDecimal, dec } from "./decimal";
 
-/** Arredonda meio para cima (ROUND_HALF_UP). Use só na exibição. */
+/** Arredonda meio para cima (ROUND_HALF_UP). Use só na EXIBIÇÃO; preços praticados usam `precoComercialMinimo`. */
 export function arredondar(valor: ValorDecimal, casas: number): string {
   return dec(valor).toFixed(casas, Decimal.ROUND_HALF_UP);
 }
@@ -12,12 +12,12 @@ function comSeparadores(fixo: string): string {
   return `${negativo ? "-" : ""}${milhar}${fracao ? `,${fracao}` : ""}`;
 }
 
-/** R$ com 2 casas, padrão brasileiro. Ex.: 120000 → "R$ 120.000,00". */
+/** R$ com 2 casas, padrão brasileiro. Ex.: "120000" → "R$ 120.000,00". */
 export function formatarMoeda(valor: ValorDecimal): string {
   return `R$ ${comSeparadores(arredondar(valor, 2))}`;
 }
 
-/** Fração para percentual com 2 casas. Ex.: 0,25 → "25,00%". */
+/** Fração para percentual com 2 casas. Ex.: "0.25" → "25,00%". */
 export function formatarPercentual(fracao: ValorDecimal): string {
   return `${comSeparadores(arredondar(dec(fracao).times(100), 2))}%`;
 }

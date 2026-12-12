@@ -20,6 +20,7 @@ Plataforma de inteligência financeira para formação de preços e análise de 
 | 02 — Arquitetura e modelagem de dados | Concluída |
 | 03 — Ambientes e repositório | Concluída: homologação e produção no ar |
 | 04 — Motor financeiro | Concluída, em homologação |
+| 04.1 — Auditoria técnica e financeira | Em homologação |
 | 05 a 09 | Planejadas (ver [ROADMAP.md](ROADMAP.md)) |
 
 ## Tecnologias
