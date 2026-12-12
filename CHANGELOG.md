@@ -4,6 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Adicionado (Fase 04)
+
+- Motor financeiro em `src/modules/pricing-engine` com Decimal.js: preços de equilíbrio, preço-alvo, markup, margens, desconto, ponto de equilíbrio, rateio, vigências, qualidade dos dados e memória de cálculo.
+- 38 testes do motor cobrindo os casos CT-01 a CT-22.
+- Regra de lint que mantém o motor sem banco, rede, tela ou variáveis de ambiente.
+
 ### Adicionado
 
 - Projeto Next.js 16 com TypeScript, Tailwind e saída `standalone` para Docker.

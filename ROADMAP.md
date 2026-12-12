@@ -7,8 +7,8 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 00 | Diagnóstico e plano | Concluída |
 | 01 | Requisitos, regras de negócio e metodologia financeira | Concluída |
 | 02 | Arquitetura, modelo de dados e ADRs | Concluída |
-| 03 | Repositório, ambientes, CI/CD, base do banco (perfis e auditoria) | Em andamento |
-| 04 | Motor financeiro (Decimal.js) com os 22 casos de teste | Planejada |
+| 03 | Repositório, ambientes, CI/CD, base do banco (perfis e auditoria) | Concluída |
+| 04 | Motor financeiro (Decimal.js) com os 22 casos de teste | Concluída (em homologação) |
 | 05 | Cadastros, custos e parâmetros com vigência e qualidade de dados | Planejada |
 | 06 | Formação de preço, simulações e tabela do vendedor | Planejada |
 | 07 | Painel de rentabilidade e ponto de equilíbrio | Planejada |

@@ -103,3 +103,22 @@ Entradas CT-REF: C = R$ 100,00; T = 10%; V = 3%; G = 2% (Var = 15%); F = 15%; L 
 | CT-20 | Arredondamento de 0,125 | 0,13 |
 | CT-21 | Mesmas entradas duas vezes | Resultados idênticos |
 | CT-22 | Custo confirmado e tributo fictício | Status do preço: fictícia |
+
+## Implementação
+
+O motor está em [`src/modules/pricing-engine`](src/modules/pricing-engine). É código puro: uma regra de lint impede que ele importe qualquer coisa além de `decimal.js` e dos próprios arquivos, ou que acesse rede e variáveis de ambiente.
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `decimal.ts` | Decimal.js com 34 dígitos e ROUND_HALF_UP |
+| `qualidade.ts` | Status dos dados, regra do pior status, soma de componentes (um pendente deixa a soma pendente) |
+| `precos.ts` | Pec, Peo, markup, preço-alvo, margens e memória de cálculo |
+| `desconto.ts` | Preço com desconto, perda de margem, volume adicional e bloqueio do Vendedor |
+| `equilibrio.ts` | MC% média ponderada e ponto de equilíbrio |
+| `rateio.ts` | Percentual de despesas fixas (F) |
+| `vigencia.ts` | Parâmetro vigente na data e recusa de vigências sobrepostas |
+| `formatacao.ts` | Arredondamento e formato brasileiro, só para exibição |
+
+Os 22 casos de referência estão em `motor.test.ts`, um bloco `it` por código (CT-01 a CT-22), mais casos de borda.
+
+**Interpretação do CT-15.** Com um dado essencial pendente, o motor não calcula o número que depende dele: devolve situação "indicativo", status "pendente" e a lista do que falta. Assim nenhum valor ausente vira zero (RN-Q02).
