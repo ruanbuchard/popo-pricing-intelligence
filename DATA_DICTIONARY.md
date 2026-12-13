@@ -40,7 +40,7 @@ Tabelas e colunas em português, sem acentos, com palavras separadas por sublinh
 | `faturamento` | Projetada | Faturamento mensal | `centro_custo_id`, `mes`, `tipo` (realizado, previsto), `valor` | Q |
 | `mix_vendas` | Projetada | Quantidade vendida por modelo | `produto_id`, `mes`, `quantidade` | Q |
 | `politicas_preco` | Projetada | Política de preço | `margem_desejada`, `desconto_maximo_vendedor`, `base_custo`, `condicao_pagamento_referencia_id` | Q, V |
-| `regras_bateria_usada` | Projetada | Bateria usada | `abatimento_cliente`, `valor_sucata`, `acrescimo_sem_bateria_usada` | Q, V |
+| `regras_bateria_usada` | Projetada (REV-06) | Regra por categoria ou tamanho | `categoria`, `adicional_sem_devolucao`, `beneficio_liquido`, `percentual_despesas_adicional`, `vigente_de`, `vigente_ate`, `status_qualidade`, `origem`, `registrado_por` | Q, V, A |
 | `calculos_preco` | Projetada | Retrato de cada cálculo | `produto_id`, `data_calculo`, `versao_motor`, `entradas`, `resultados`, `versoes_parametros`, `status_qualidade`, `itens_faltantes`, `definitivo`, `preco_tabela`, `desconto_maximo_vendedor` | — |
 | `tabela_precos_vendedor` | Projetada | O que o Vendedor vê | `produto_id`, `codigo`, `marca`, `modelo`, `preco_tabela`, `preco_sem_bateria_usada`, `desconto_maximo_vendedor`, `status_qualidade`, `definitivo` | — |
 | `analises_ia` | Projetada | Histórico do analista de IA | `usuario_id`, `modelo`, `resumo_enviado`, `resposta`, `status`, `verificacao_numeros` | — |
@@ -49,6 +49,7 @@ Tabelas e colunas em português, sem acentos, com palavras separadas por sublinh
 
 - Taxas entre 0 e menos que 1; valores em reais não negativos; custo unitário > 0 quando preenchido.
 - Sem vigências sobrepostas para o mesmo item.
-- Uma única política de preço e uma única regra de bateria usada vigentes em cada data.
+- Uma única política de preço vigente em cada data.
+- Uma única regra de bateria usada vigente por **categoria** em cada data, garantida por restrição de exclusão no banco (vale também para gravações simultâneas). Categorias diferentes podem ter regras vigentes ao mesmo tempo (REV-06).
 - `custos_aquisicao` e `log_auditoria` não aceitam alteração nem exclusão.
 - Status pendente obrigatório quando o valor estiver vazio.

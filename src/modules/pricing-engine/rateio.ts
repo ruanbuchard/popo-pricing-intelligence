@@ -12,6 +12,7 @@ export interface ResultadoRateio {
  * F = despesas fixas de Baterias ÷ faturamento previsto de Baterias.
  * Faturamento zero, vazio ou negativo impede o rateio (RN-R04).
  * Despesa negativa ou valor inválido é erro, não dado ausente (AUD-04).
+ * REV-01: o resultado nunca é "confirmada", porque depende de uma previsão.
  */
 export function calcularPercentualFixo(despesasFixas: Dado, faturamentoPrevisto: Dado): ResultadoRateio {
   const df = lerDado(despesasFixas);
@@ -36,8 +37,15 @@ export function calcularPercentualFixo(despesasFixas: Dado, faturamentoPrevisto:
     });
     return { percentual: dadoPendente("Rateio acima de 100%"), erros };
   }
+  // REV-01: o faturamento é uma previsão. O rateio é sempre, no máximo,
+  // "estimada", mesmo com despesas e previsão confirmadas. Fictícia e
+  // pendente continuam como estão (são piores que estimada).
   return {
-    percentual: { valor: F.toString(), status: piorStatus([despesasFixas.status, faturamentoPrevisto.status]) },
+    percentual: {
+      valor: F.toString(),
+      status: piorStatus([despesasFixas.status, faturamentoPrevisto.status, "estimada"]),
+      motivo: "Rateio pelo faturamento previsto: é uma estimativa.",
+    },
     erros,
   };
 }

@@ -10,11 +10,22 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 03 | Repositório, ambientes, CI/CD, base do banco (perfis e auditoria) | Concluída |
 | 04 | Motor financeiro (Decimal.js) com os 22 casos de teste | Concluída, em produção (v0.2.0) |
 | 04.1 | Correções da auditoria técnica e financeira (AUD-01 a AUD-10) | Concluída, em produção (v0.2.0) |
+| 04.2 | Encerramento da auditoria: REV-01 a REV-03 no motor | Em homologação |
 | 05 | Cadastros, custos e parâmetros com vigência e qualidade de dados | Planejada |
 | 06 | Formação de preço, simulações e tabela do vendedor | Planejada |
 | 07 | Painel de rentabilidade e ponto de equilíbrio | Planejada |
 | 08 | Analista de IA (OpenAI Responses API) | Planejada |
 | 09 | Testes ponta a ponta (Playwright), homologação e publicação | Planejada |
+
+## Critérios obrigatórios da Fase 05
+
+Definidos na revisão independente de 13/12/2026 e detalhados em [REQUIREMENTS.md](REQUIREMENTS.md#critérios-obrigatórios-da-fase-05-revisão-independente-13122026):
+
+- **REV-04:** precisão decimal do PostgreSQL ao motor, sem `number`, com camada de transformação e teste de integração.
+- **REV-05:** prontidão com consulta somente de leitura às tabelas financeiras e conferência da versão após o deploy.
+- **REV-06:** regras de bateria usada por categoria, com vigência sem sobreposição garantida pelo banco.
+
+A partir da Fase 05 a prioridade é entregar funcionalidades que o usuário vê. A integração com a OpenAI é essencial e não sai do escopo para dar lugar a funções administrativas secundárias.
 
 ## Plano de corte
 

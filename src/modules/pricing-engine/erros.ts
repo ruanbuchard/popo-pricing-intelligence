@@ -7,7 +7,8 @@ export type CodigoErro =
   | "SOMA_EXCEDE_100"
   | "DESCONTO_INVALIDO"
   | "MARGEM_MEDIA_NAO_POSITIVA"
-  | "BENEFICIO_DUPLICADO";
+  | "BENEFICIO_DUPLICADO"
+  | "PRECO_COBRADO_INVALIDO";
 
 export interface ErroCalculo {
   codigo: CodigoErro;

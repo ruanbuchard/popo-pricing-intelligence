@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Encerramento da auditoria (REV-01 a REV-03)
+
+- REV-01: rateio pelo faturamento previsto sai no máximo como "estimada", mesmo com dados confirmados.
+- REV-02: qualidade padronizada (`Qualidade`) em `calcularPrecos`, `simularDesconto` e `simularBateriaUsada`, com qualidade por indicador. Dado ausente bloqueia só o que depende dele. Campo omitido e campo pendente contam igual no pior status. `simularDesconto` e `simularBateriaUsada` recebem os dados financeiros como `Dado` (com status), não mais como texto solto.
+- REV-03: desconto que leva o valor cobrado a R$ 0,00 é recusado (`PRECO_COBRADO_INVALIDO`); limite do Vendedor conferido sobre o valor cobrado; `descontoEfetivo` no resultado.
+- Motor na versão 1.2.0. 22 testes novos (130 no total).
+- REV-04 a REV-06 registrados como critérios obrigatórios da Fase 05; decisões H-01, H-02, H-04 e H-07 registradas.
+
 ### Alterado
 
 - H-02 validada pelo proprietário: desconto só na bateria nova, adicional sem desconto. O motor passa a listar a regra em `regrasAplicadas`, não mais como hipótese.
