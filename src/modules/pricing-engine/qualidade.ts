@@ -1,4 +1,5 @@
 import { type Decimal, lerDecimal } from "./decimal";
+import type { ErroCalculo } from "./erros";
 
 /** Status de qualidade de um dado (RN-Q01). */
 export type StatusDado = "confirmada" | "estimada" | "ficticia" | "pendente";
@@ -57,6 +58,91 @@ export const ROTULOS_USO: Record<UsoEmpresarial, string> = {
     "Preço provisório: usa dados estimados ou fictícios. Serve para simulação, não como preço da empresa.",
   bloqueado: "Preço indicativo: dados insuficientes ou inválidos.",
 };
+
+export type Situacao = "definitivo" | "provisorio" | "indicativo";
+
+const SITUACAO: Record<UsoEmpresarial, Situacao> = {
+  liberado: "definitivo",
+  somente_simulacao: "provisorio",
+  bloqueado: "indicativo",
+};
+
+/**
+ * REV-02: qualidade de um resultado (ou de um indicador), no mesmo formato em
+ * todos os módulos do motor. Três perguntas separadas:
+ * - `validadeMatematica`: houve erro de conta ou de valor? ("invalida" se sim)
+ * - `status`: qual o pior status de qualidade entre os dados usados?
+ *   Dado ausente conta como "pendente" (RN-Q03).
+ * - `usoEmpresarial`: o número pode ser usado como preço da empresa?
+ * `calculado` diz se o número existe (sem erro e sem dado faltando).
+ */
+export interface Qualidade {
+  calculado: boolean;
+  status: StatusDado;
+  validadeMatematica: "valida" | "invalida";
+  usoEmpresarial: UsoEmpresarial;
+  situacao: Situacao;
+  rotulo: string;
+  faltantes: string[];
+}
+
+export function avaliarQualidade(
+  statusUsados: readonly StatusDado[],
+  faltantes: readonly string[],
+  invalido: boolean,
+): Qualidade {
+  const calculado = !invalido && faltantes.length === 0;
+  const uso = usoEmpresarial(statusUsados, calculado);
+  return {
+    calculado,
+    status: piorStatus(statusUsados),
+    validadeMatematica: invalido ? "invalida" : "valida",
+    usoEmpresarial: uso,
+    situacao: SITUACAO[uso],
+    rotulo: ROTULOS_USO[uso],
+    faltantes: [...faltantes],
+  };
+}
+
+/**
+ * Leitura padronizada de um campo financeiro (REV-02): devolve o valor, o
+ * status que entra no pior status (ausente = "pendente") e se é faltante ou
+ * inválido. Os módulos usam esta função para não divergir entre si.
+ */
+export interface Campo {
+  nome: string;
+  valor: Decimal | null;
+  status: StatusDado;
+  faltante: string | null;
+  invalido: boolean;
+}
+
+export function lerCampo(nome: string, dado: Dado | undefined, erros: ErroCalculo[]): Campo {
+  const l = lerDado(dado);
+  if (l.tipo === "ausente") {
+    return {
+      nome,
+      valor: null,
+      status: "pendente",
+      faltante: dado?.motivo ? `${nome} (${dado.motivo})` : nome,
+      invalido: false,
+    };
+  }
+  if (l.tipo === "invalido") {
+    erros.push({ codigo: "VALOR_INVALIDO", mensagem: `${nome}: ${l.motivo}.` });
+    return { nome, valor: null, status: dado!.status, faltante: null, invalido: true };
+  }
+  return { nome, valor: l.valor, status: dado!.status, faltante: null, invalido: false };
+}
+
+/** Qualidade de um indicador a partir dos campos de que ele depende. */
+export function qualidadeDosCampos(campos: readonly Campo[], erroExtra = false): Qualidade {
+  return avaliarQualidade(
+    campos.map((c) => c.status),
+    campos.flatMap((c) => (c.faltante ? [c.faltante] : [])),
+    erroExtra || campos.some((c) => c.invalido),
+  );
+}
 
 /**
  * Soma componentes (por exemplo, os tributos sobre a venda). Se algum

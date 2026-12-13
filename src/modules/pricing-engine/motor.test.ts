@@ -72,9 +72,9 @@ describe("Preços de referência (CT-01 a CT-05)", () => {
 describe("Descontos (CT-06 a CT-09, CT-13, CT-14)", () => {
   const Ptab = ref.precoAlvo!;
   const base = {
-    precoTabela: Ptab.toString(),
-    custo: "100",
-    percentualVariavel: "0.15",
+    precoTabela: conf(Ptab.toString()),
+    custo: conf("100"),
+    percentualVariavel: conf("0.15"),
     limiteVendedor: "0.50" as string | null,
   };
 
@@ -90,8 +90,8 @@ describe("Descontos (CT-06 a CT-09, CT-13, CT-14)", () => {
     const r = simularDesconto({
       ...base,
       desconto: "0.10",
-      percentualVariavel: "0.18", // 10% + 3% + 5%
-      percentualVariavelTabela: "0.15",
+      percentualVariavel: conf("0.18"), // 10% + 3% + 5%
+      percentualVariavelTabela: conf("0.15"),
     });
     expect(moeda(r.margemContribuicao)).toBe("R$ 23,00");
     expect(formatarPercentual(r.margemContribuicaoPercentual!)).toBe("15,33%");
@@ -111,7 +111,7 @@ describe("Descontos (CT-06 a CT-09, CT-13, CT-14)", () => {
   });
   it("CT-13: desconto de 0% mantém o preço de tabela", () => {
     // Preço de tabela comercial (em centavos), como será cadastrado.
-    const r = simularDesconto({ ...base, precoTabela: "166.67", desconto: "0" });
+    const r = simularDesconto({ ...base, precoTabela: conf("166.67"), desconto: "0" });
     expect(r.precoComDesconto!.toString()).toBe("166.67");
     expect(moeda(r.precoCobrado)).toBe("R$ 166,67");
     expect(r.volumeAdicional!.isZero()).toBe(true);
@@ -324,7 +324,7 @@ describe("AUD-04: validações nas fronteiras", () => {
 });
 
 describe("AUD-04: limite do Vendedor", () => {
-  const base = { precoTabela: "166.67", custo: "100", percentualVariavel: "0.15", desconto: "0.05" };
+  const base = { precoTabela: conf("166.67"), custo: conf("100"), percentualVariavel: conf("0.15"), desconto: "0.05" };
   it("sem limite configurado, o Vendedor não aplica desconto sozinho", () => {
     const r = simularDesconto({ ...base, limiteVendedor: null });
     expect(r.aprovadoParaVendedor).toBe(false);
@@ -358,10 +358,10 @@ describe("AUD-04: arredondamento de exibição × preço comercial", () => {
   });
   it("o desconto usa o preço efetivamente cobrado em centavos", () => {
     const r = simularDesconto({
-      precoTabela: "117.65",
+      precoTabela: conf("117.65"),
       desconto: "0.0001",
-      custo: "100",
-      percentualVariavel: "0.15",
+      custo: conf("100"),
+      percentualVariavel: conf("0.15"),
       limiteVendedor: "0.10",
     });
     // 117,65 × 0,9999 = 117,638235: cobra-se 117,64, abaixo do equilíbrio 117,647...
@@ -407,10 +407,10 @@ describe("Base de custo selecionável", () => {
 describe("AUD-06: bateria usada (dados fictícios)", () => {
   const fict = (valor: string): Dado => ({ valor, status: "ficticia" });
   const base: EntradasBateriaUsada = {
-    precoTabela: "166.67",
+    precoTabela: fict("166.67"),
     desconto: "0",
-    custo: "100",
-    percentualVariavel: "0.15",
+    custo: fict("100"),
+    percentualVariavel: fict("0.15"),
     adicionalSemDevolucao: fict("30.00"),
     percentualVariavelAdicional: fict("0.15"),
     beneficioLiquidoBateriaUsada: fict("8.00"),
@@ -469,5 +469,219 @@ describe("AUD-06: bateria usada (dados fictícios)", () => {
     expect(selecionarAdicional(tabela, "100Ah", "2026-12-12").valor).toBe("45.00");
     expect(selecionarAdicional(tabela, "100Ah", "2027-01-05").status).toBe("pendente");
     expect(selecionarAdicional(tabela, "150Ah", "2026-12-12").status).toBe("pendente");
+  });
+});
+
+describe("REV-01: rateio pelo faturamento previsto é estimativa", () => {
+  const est = (valor: string): Dado => ({ valor, status: "estimada" });
+  const fict = (valor: string): Dado => ({ valor, status: "ficticia" });
+  it("despesas e faturamento confirmados não promovem o rateio a confirmado", () => {
+    const { percentual } = calcularPercentualFixo(conf("15000"), conf("100000"));
+    expect(percentual.status).toBe("estimada");
+    expect(percentual.motivo).toMatch(/estimativa/);
+  });
+  it("dado fictício continua fictício", () => {
+    expect(calcularPercentualFixo(fict("15000"), conf("100000")).percentual.status).toBe("ficticia");
+    expect(calcularPercentualFixo(conf("15000"), fict("100000")).percentual.status).toBe("ficticia");
+  });
+  it("dado estimado continua estimado", () => {
+    expect(calcularPercentualFixo(est("15000"), conf("100000")).percentual.status).toBe("estimada");
+  });
+  it("dado pendente continua pendente e sem valor", () => {
+    const { percentual } = calcularPercentualFixo(dadoPendente(), conf("100000"));
+    expect(percentual.status).toBe("pendente");
+    expect(percentual.valor).toBeNull();
+  });
+  it("preço-alvo com rateio calculado nunca é definitivo, mas o equilíbrio da contribuição pode ser", () => {
+    const { percentual: F } = calcularPercentualFixo(conf("15000"), conf("100000"));
+    const r = calcularPrecos({ ...REF, despesasFixasRateadas: F });
+    expect(r.indicadores.contribuicao.situacao).toBe("definitivo");
+    expect(r.indicadores.operacional.situacao).toBe("provisorio");
+    expect(r.indicadores.alvo.situacao).toBe("provisorio");
+    expect(r.situacao).toBe("provisorio");
+    expect(moeda(r.precoAlvo)).toBe("R$ 166,67");
+  });
+});
+
+describe("REV-02: propagação da qualidade dos dados", () => {
+  it("F ausente bloqueia só Peo e preço-alvo; Pec continua liberado", () => {
+    const r = calcularPrecos({ ...REF, despesasFixasRateadas: undefined });
+    expect(r.indicadores.contribuicao.calculado).toBe(true);
+    expect(r.indicadores.contribuicao.usoEmpresarial).toBe("liberado");
+    expect(moeda(r.precoEquilibrioContribuicao)).toBe("R$ 117,65");
+    expect(r.indicadores.operacional.usoEmpresarial).toBe("bloqueado");
+    expect(r.indicadores.alvo.usoEmpresarial).toBe("bloqueado");
+    expect(r.precoEquilibrioOperacional).toBeNull();
+  });
+  it("L ausente bloqueia só o preço-alvo; Peo continua", () => {
+    const r = calcularPrecos({ ...REF, margemDesejada: undefined });
+    expect(moeda(r.precoEquilibrioOperacional)).toBe("R$ 142,86");
+    expect(r.indicadores.operacional.situacao).toBe("definitivo");
+    expect(r.indicadores.alvo.situacao).toBe("indicativo");
+    expect(r.indicadores.alvo.faltantes).toEqual(["Margem desejada"]);
+  });
+  it("pior status é o mesmo para campo omitido e campo pendente", () => {
+    const omitido = calcularPrecos({ ...REF, margemDesejada: undefined });
+    const pendente = calcularPrecos({ ...REF, margemDesejada: dadoPendente() });
+    expect(omitido.status).toBe("pendente");
+    expect(pendente.status).toBe("pendente");
+    expect(omitido.indicadores.alvo).toEqual(pendente.indicadores.alvo);
+  });
+  it("F inválido não impede o cálculo de Pec", () => {
+    const r = calcularPrecos({ ...REF, despesasFixasRateadas: conf("1.5") });
+    expect(r.erros[0]?.codigo).toBe("PERCENTUAL_INVALIDO");
+    expect(r.validadeMatematica).toBe("invalida");
+    expect(r.indicadores.contribuicao.validadeMatematica).toBe("valida");
+    expect(moeda(r.precoEquilibrioContribuicao)).toBe("R$ 117,65");
+    expect(r.indicadores.operacional.validadeMatematica).toBe("invalida");
+  });
+  it("erro em dado base invalida todos os indicadores", () => {
+    const r = calcularPrecos({ ...REF, custo: conf("0") });
+    expect(r.indicadores.contribuicao.calculado).toBe(false);
+    expect(r.indicadores.alvo.calculado).toBe(false);
+  });
+  it("desconto com custo fictício não é resultado definitivo", () => {
+    const r = simularDesconto({
+      precoTabela: conf("166.67"),
+      custo: { valor: "100", status: "ficticia" },
+      percentualVariavel: conf("0.15"),
+      desconto: "0.10",
+      limiteVendedor: "0.50",
+    });
+    expect(r.qualidade.status).toBe("ficticia");
+    expect(r.qualidade.usoEmpresarial).toBe("somente_simulacao");
+    expect(r.indicadores.venda.situacao).toBe("provisorio");
+  });
+  it("desconto com Var de tabela pendente calcula a venda e bloqueia só a comparação", () => {
+    const r = simularDesconto({
+      precoTabela: conf("166.67"),
+      custo: conf("100"),
+      percentualVariavel: conf("0.18"),
+      percentualVariavelTabela: dadoPendente(),
+      desconto: "0.10",
+      limiteVendedor: "0.50",
+    });
+    expect(moeda(r.margemContribuicao)).toBe("R$ 23,00");
+    expect(r.indicadores.venda.situacao).toBe("definitivo");
+    expect(r.perdaMargem).toBeNull();
+    expect(r.indicadores.comparacaoTabela.situacao).toBe("indicativo");
+  });
+  it("desconto com custo pendente não calcula e não aprova o Vendedor", () => {
+    const r = simularDesconto({
+      precoTabela: conf("166.67"),
+      custo: dadoPendente(),
+      percentualVariavel: conf("0.15"),
+      desconto: "0",
+      limiteVendedor: "0.50",
+    });
+    expect(r.precoCobrado).toBeNull();
+    expect(r.aprovadoParaVendedor).toBe(false);
+    expect(r.qualidade.faltantes).toContain("Custo");
+  });
+  const fictB = (valor: string): Dado => ({ valor, status: "ficticia" });
+  const baseB: EntradasBateriaUsada = {
+    precoTabela: conf("166.67"),
+    desconto: "0",
+    custo: conf("100"),
+    percentualVariavel: conf("0.15"),
+    adicionalSemDevolucao: fictB("30.00"),
+    percentualVariavelAdicional: fictB("0.15"),
+    beneficioLiquidoBateriaUsada: fictB("8.00"),
+    custoJaAbateBateriaUsada: false,
+  };
+  it("bateria usada: custo fictício entra no status (antes só os dados da usada contavam)", () => {
+    const r = simularBateriaUsada({ ...baseB, custo: fictB("100"), adicionalSemDevolucao: conf("30.00"), percentualVariavelAdicional: conf("0.15"), beneficioLiquidoBateriaUsada: conf("8.00") });
+    expect(r.status).toBe("ficticia");
+    expect(r.situacao).toBe("provisorio");
+  });
+  it("bateria usada: adicional ausente bloqueia só o cenário sem devolução", () => {
+    const r = simularBateriaUsada({ ...baseB, adicionalSemDevolucao: dadoPendente() });
+    expect(moeda(r.comDevolucao!.margemContribuicao)).toBe("R$ 49,67");
+    expect(r.semDevolucao).toBeNull();
+    expect(r.diferencaMargem).toBeNull();
+    expect(moeda(r.adicionalMinimoParaCompensar)).toBe("R$ 9,42");
+    expect(r.indicadores.comDevolucao.calculado).toBe(true);
+    expect(r.indicadores.semDevolucao.situacao).toBe("indicativo");
+    expect(r.situacao).toBe("indicativo");
+  });
+  it("bateria usada: dados fictícios nunca geram resultado definitivo", () => {
+    const r = simularBateriaUsada(baseB);
+    expect(r.indicadores.comDevolucao.situacao).toBe("provisorio");
+    expect(r.usoEmpresarial).toBe("somente_simulacao");
+  });
+});
+
+describe("REV-03: arredondamento e divisão por zero", () => {
+  const baseD = {
+    precoTabela: conf("10.00"),
+    custo: conf("5"),
+    percentualVariavel: conf("0.15"),
+    limiteVendedor: "0.50" as string | null,
+  };
+  it("desconto extremo que arredonda o preço para R$ 0,00 é recusado sem divisão por zero", () => {
+    const r = simularDesconto({ ...baseD, desconto: "0.9996" }); // 10 × 0,0004 = 0,004 → R$ 0,00
+    expect(r.erros.map((e) => e.codigo)).toContain("PRECO_COBRADO_INVALIDO");
+    expect(r.precoCobrado).toBeNull();
+    expect(r.margemContribuicaoPercentual).toBeNull();
+    expect(r.aprovadoParaVendedor).toBe(false);
+  });
+  it("desconto alto que ainda deixa centavos é calculado com valores finitos", () => {
+    const r = simularDesconto({ ...baseD, desconto: "0.999" }); // 0,01
+    expect(r.precoCobrado!.toString()).toBe("0.01");
+    expect(r.margemContribuicaoPercentual!.isFinite()).toBe(true);
+    expect(r.impossivelCompensar).toBe(true);
+    expect(r.volumeAdicional).toBeNull();
+  });
+  it("limite do Vendedor é conferido sobre o preço efetivamente cobrado", () => {
+    // 99,99 × 0,90 = 89,991 → cobra 89,99, o mesmo que o limite de 10% arredondado: permitido.
+    const noLimite = simularDesconto({ ...baseD, precoTabela: conf("99.99"), custo: conf("50"), desconto: "0.10", limiteVendedor: "0.10" });
+    expect(noLimite.precoCobrado!.toString()).toBe("89.99");
+    expect(noLimite.aprovadoParaVendedor).toBe(true);
+    // 10,05% cobra 89,94, abaixo de 89,99: bloqueado.
+    const acima = simularDesconto({ ...baseD, precoTabela: conf("99.99"), custo: conf("50"), desconto: "0.1005", limiteVendedor: "0.10" });
+    expect(acima.aprovadoParaVendedor).toBe(false);
+    expect(acima.descontoEfetivo!.gt("0.10")).toBe(true);
+  });
+  it("bateria usada: desconto que zera a bateria nova é recusado; o adicional mínimo continua", () => {
+    const r = simularBateriaUsada({
+      precoTabela: conf("10.00"),
+      desconto: "0.9996",
+      custo: conf("5"),
+      percentualVariavel: conf("0.15"),
+      adicionalSemDevolucao: conf("30.00"),
+      percentualVariavelAdicional: conf("0.15"),
+      beneficioLiquidoBateriaUsada: conf("8.00"),
+      custoJaAbateBateriaUsada: false,
+    });
+    expect(r.erros.map((e) => e.codigo)).toContain("PRECO_COBRADO_INVALIDO");
+    expect(r.comDevolucao).toBeNull();
+    expect(r.semDevolucao).toBeNull();
+    expect(moeda(r.adicionalMinimoParaCompensar)).toBe("R$ 9,42");
+  });
+  it("bateria usada: adicional zero com preço válido não divide por zero", () => {
+    const r = simularBateriaUsada({
+      precoTabela: conf("166.67"),
+      desconto: "0",
+      custo: conf("100"),
+      percentualVariavel: conf("0.15"),
+      adicionalSemDevolucao: conf("0"),
+      percentualVariavelAdicional: conf("0"),
+      beneficioLiquidoBateriaUsada: conf("0"),
+      custoJaAbateBateriaUsada: false,
+    });
+    expect(r.semDevolucao!.margemContribuicaoPercentual.isFinite()).toBe(true);
+    expect(r.adicionalMinimoParaCompensar!.isZero()).toBe(true);
+  });
+  it("nenhum indicador numérico do motor sai como NaN ou Infinity nos casos extremos", () => {
+    const casos = [
+      simularDesconto({ ...baseD, desconto: "0.9996" }),
+      simularDesconto({ ...baseD, desconto: "0.999" }),
+      simularDesconto({ ...baseD, percentualVariavel: conf("0.9999"), desconto: "0" }),
+    ];
+    for (const r of casos) {
+      for (const v of Object.values(r)) {
+        if (v instanceof Decimal) expect(v.isFinite()).toBe(true);
+      }
+    }
   });
 });

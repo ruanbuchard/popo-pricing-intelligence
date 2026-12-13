@@ -57,7 +57,8 @@ Percentual variável: **Var = T + V + G**.
 | Var ≥ 100% | Recusa todos os preços |
 | MC com desconto ≤ 0 | "Impossível compensar com volume" |
 | MC% média ≤ 0 | Ponto de equilíbrio inexistente, com explicação |
-| Dado essencial pendente | Preço indicativo com lista do que falta |
+| Dado essencial pendente | Indicadores que dependem dele ficam indicativos, com a lista do que falta; os demais continuam calculados (H-07) |
+| Desconto que leva o valor cobrado a R$ 0,00 | Recusado com `PRECO_COBRADO_INVALIDO` |
 | Valor que não é texto decimal (NaN, Infinity, número JavaScript, vírgula, notação científica) | Recusado com `VALOR_INVALIDO` |
 | Despesa negativa | Recusada com `DESPESA_NEGATIVA` |
 | Percentual fora de 0 ≤ p < 100% | Recusado com `PERCENTUAL_INVALIDO` |
@@ -75,6 +76,8 @@ Percentual variável: **Var = T + V + G**.
 - **Arredondamento de exibição** (`formatacao.ts`): meio para cima, só para mostrar. Nunca volta para o cálculo.
 - **Arredondamento comercial** (`precoComercialMinimo`): preços mínimos (equilíbrio e preço-alvo) são arredondados **para cima** ao centavo. Exemplo: custo R$ 99,996 gera Pec exato 117,6423…; a tela mostra R$ 117,64, mas o mínimo praticável é R$ 117,65, porque vender a 117,64 ficaria abaixo do equilíbrio.
 - **Valor cobrado** (`valorCobrado`): preço com desconto arredondado ao centavo (meio para cima). Margens do desconto são calculadas sobre o valor que de fato será cobrado.
+- **Preço cobrado zero (REV-03):** se o desconto levar o valor cobrado a R$ 0,00, o motor recusa (`PRECO_COBRADO_INVALIDO`) em vez de dividir por zero. O mesmo vale para a bateria nova na simulação da bateria usada.
+- **Limite do Vendedor sobre o valor cobrado (REV-03):** o motor compara o preço cobrado com o menor preço permitido pelo limite, arredondado da mesma forma (`valorCobrado(Ptab × (1 − limite))`). Assim o arredondamento nunca estende o limite. O desconto efetivo (`1 − cobrado ÷ Ptab`) aparece no resultado.
 - **Fronteira do motor:** entradas chegam como texto decimal (`"100.00"`), nunca como `number`. Isso evita que um valor já tenha perdido precisão antes de chegar ao Decimal.js.
 
 ## Validade matemática e uso empresarial
@@ -85,6 +88,23 @@ São duas perguntas diferentes, respondidas separadamente:
 | --- | --- | --- |
 | A conta pode ser feita? | `validadeMatematica` | `valido` / `invalido` |
 | O número pode ser usado como preço da empresa? | `usoEmpresarial` | `liberado` (só dados confirmados) / `somente_simulacao` (algum dado estimado ou fictício) / `bloqueado` (dado pendente ou inválido) |
+
+**Qualidade por indicador (REV-02, H-07).** Cada módulo do motor (`calcularPrecos`, `simularDesconto`, `simularBateriaUsada`) devolve a qualidade no mesmo formato (`Qualidade`: `calculado`, `status`, `validadeMatematica`, `usoEmpresarial`, `situacao`, `faltantes`), para o resultado inteiro e para cada indicador. Um dado ausente ou inválido bloqueia só os indicadores que dependem dele:
+
+| Módulo | Indicador | Depende de |
+| --- | --- | --- |
+| Preços | contribuição (Pec, mínimo) | C, T, V, G |
+| Preços | operacional (Peo) | C, T, V, G, F |
+| Preços | alvo (markup, preço-alvo, margens) | C, T, V, G, F, L |
+| Desconto | venda (cobrado, margem, equilíbrio) | Ptab, C, Var |
+| Desconto | comparação com a tabela (perda, volume) | Ptab, C, Var, Var de tabela |
+| Bateria usada | com devolução | Ptab, C, Var, B |
+| Bateria usada | sem devolução | Ptab, C, Var, A, VarA |
+| Bateria usada | adicional mínimo | B, VarA |
+
+Campo omitido e campo pendente contam igual: ambos entram como "pendente" no pior status.
+
+**Rateio é estimativa (REV-01).** F depende do faturamento **previsto**, então o resultado do rateio é no máximo "estimada", mesmo com despesas e previsão confirmadas. Consequência: Peo e preço-alvo nunca saem "definitivos" enquanto F vier do rateio; o Pec pode sair.
 
 Por isso a `situacao` só é `definitivo` quando todos os dados usados estão confirmados. Com dado estimado ou fictício ela é `provisorio`, mesmo que a conta esteja correta. Os quatro status de qualidade (confirmada, estimada, pendente, fictícia) continuam os mesmos.
 
