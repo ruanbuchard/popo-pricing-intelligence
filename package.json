@@ -14,7 +14,9 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:lint": "supabase db lint --level error"
+    "db:lint": "supabase db lint --level error",
+    "db:demo": "bash scripts/carregar-demo-local.sh",
+    "test:integracao": "POPO_INTEGRACAO_URL=http://127.0.0.1:54321 POPO_INTEGRACAO_CHAVE=$(supabase status -o env | grep '^PUBLISHABLE_KEY=' | cut -d= -f2- | tr -d '\\\"') vitest run src/modules/dados"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
