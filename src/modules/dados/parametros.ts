@@ -43,6 +43,32 @@ export function custoVigente(linhas: readonly Linha[], data: string, campo: stri
   return paraDadoSeguro(atual.custo_unitario, atual.status_dado, campo);
 }
 
+export interface Rateio {
+  despesasFixas: Dado;
+  faturamentoPrevisto: Dado;
+  percentual: Dado;
+}
+
+/** REV-01: rateio das despesas fixas operacionais pelo faturamento previsto (sempre estimado). */
+export function montarRateio(fixas: readonly Linha[], faturamento: readonly Linha[]): Rateio {
+  // RN-D02: despesas financeiras ficam fora do preço.
+  const operacionais = fixas.filter((l) => l.eh_financeira !== true);
+  const despesasFixas = somarComponentes(operacionais.map((l) => paraDadoSeguro(l.valor_mensal, l.status_dado, "Despesa fixa")), "despesas fixas");
+  const faturamentoPrevisto = faturamento[0]
+    ? paraDadoSeguro(faturamento[0].valor_mensal, faturamento[0].status_dado, "Faturamento previsto")
+    : dadoPendente("Faturamento previsto não cadastrado");
+  return { despesasFixas, faturamentoPrevisto, percentual: calcularPercentualFixo(despesasFixas, faturamentoPrevisto).percentual };
+}
+
+export async function carregarRateio(client: SupabaseClient, data: string): Promise<Rateio> {
+  const colsQ = ["id", "vigencia_inicio", "status_dado"];
+  const [fixas, faturamento] = await Promise.all([
+    ler(vigenteEm(client.from("despesas_fixas").select(selecionarComTexto(["valor_mensal"], [...colsQ, "eh_financeira"])), data)),
+    ler(vigenteEm(client.from("faturamento_previsto").select(selecionarComTexto(["valor_mensal"], colsQ)), data)),
+  ]);
+  return montarRateio(fixas, faturamento);
+}
+
 export interface ParametrosProduto {
   dataReferencia: string;
   baseCusto: BaseCusto | null;
@@ -113,11 +139,7 @@ export async function carregarParametrosProduto(
   const custoReposicao = custoVigente(reposicao, data, "Custo de reposição");
   const baseCusto = (politica?.base_custo as BaseCusto | undefined) ?? null;
 
-  // RN-D02: despesas financeiras ficam fora do preço.
-  const fixasOperacionais = fixas.filter((l) => l.eh_financeira !== true);
-  const totalFixas = somarComponentes(fixasOperacionais.map((l) => paraDadoSeguro(l.valor_mensal, l.status_dado, "Despesa fixa")), "despesas fixas");
-  const fat = faturamento[0] ? paraDadoSeguro(faturamento[0].valor_mensal, faturamento[0].status_dado, "Faturamento previsto") : dadoPendente("Faturamento previsto não cadastrado");
-  const rateio = calcularPercentualFixo(totalFixas, fat); // REV-01: no máximo "estimada"
+  const rateio = montarRateio(fixas, faturamento); // REV-01: no máximo "estimada"
 
   const condicao = condicoes[0]
     ? paraDadoSeguro(condicoes[0].taxa_efetiva, condicoes[0].status_dado, "Condição de pagamento")

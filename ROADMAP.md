@@ -11,7 +11,7 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 04 | Motor financeiro (Decimal.js) com os 22 casos de teste | Concluída, em produção (v0.2.0) |
 | 04.1 | Correções da auditoria técnica e financeira (AUD-01 a AUD-10) | Concluída, em produção (v0.2.0) |
 | 04.2 | Encerramento da auditoria: REV-01 a REV-03 no motor | Em homologação |
-| 05 | Cadastros, custos e parâmetros com vigência e qualidade de dados | Planejada |
+| 05 | Cadastros, custos e parâmetros com vigência e qualidade de dados | Em homologação (v0.3.0) |
 | 06 | Formação de preço, simulações e tabela do vendedor | Planejada |
 | 07 | Painel de rentabilidade e ponto de equilíbrio | Planejada |
 | 08 | Analista de IA (OpenAI Responses API) | Planejada |

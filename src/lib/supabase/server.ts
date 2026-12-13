@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getServerEnv } from "@/lib/env";
 
 /**
@@ -8,8 +9,13 @@ import { getServerEnv } from "@/lib/env";
  * Usa a chave publicavel: toda consulta passa pela RLS (Fase 02).
  */
 export async function createSupabaseServerClient() {
-  const env = getServerEnv();
+  // cookies() primeiro: marca a renderizacao como dinamica antes de ler a
+  // configuracao, para o build nao tentar pre-renderizar telas autenticadas.
+  // connection(): o cliente do Supabase le o relogio (validade do token), o que
+  // so pode acontecer no momento da requisicao, nunca na pre-renderizacao.
+  await connection();
   const cookieStore = await cookies();
+  const env = getServerEnv();
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
       getAll() {
