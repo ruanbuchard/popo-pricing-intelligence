@@ -34,5 +34,5 @@ A primeira versão usa apenas dados fictícios. O levantamento de dados reais co
 - MVP somente para baterias; serviços ficam para versões futuras.
 - Três perfis: Administrador, Gestor financeiro e Vendedor.
 - O preço de tabela pressupõe a entrega da bateria usada; sem ela, há acréscimo configurável.
-- Hipótese H-01 (não confirmada por documento): a empresa receberia as vendas no cartão em 1 dia, com as taxas embutidas e sem antecipação separada. Ver [BUSINESS_RULES.md](BUSINESS_RULES.md#hipóteses-pendentes-de-validação).
+- Hipótese H-01 (confirmada verbalmente pelo proprietário em 13/12/2026, ainda sem documento): a empresa recebe as vendas no cartão, inclusive parceladas, no dia seguinte, com as taxas descontadas e sem antecipação separada. Ver [BUSINESS_RULES.md](BUSINESS_RULES.md#hipóteses-pendentes-de-validação).
 - Nenhum regime tributário, alíquota, custo ou despesa real é presumido.

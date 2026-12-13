@@ -73,11 +73,14 @@ export interface ResultadoBateriaUsada {
   adicionalCompensaBeneficio: boolean | null;
   /** Menor adicional que compensa o benefício, arredondado para cima ao centavo. */
   adicionalMinimoParaCompensar: Decimal | null;
+  /** Hipoteses ainda nao validadas usadas no calculo (vazio quando nao ha). */
   hipoteses: string[];
+  /** Regras de negocio ja confirmadas pelo proprietario aplicadas no calculo. */
+  regrasAplicadas: string[];
 }
 
-export const HIPOTESE_DESCONTO_ADICIONAL =
-  "O desconto incide só sobre a bateria nova; o adicional pela não devolução não é reduzido (pendente de validação da empresa).";
+export const REGRA_DESCONTO_ADICIONAL =
+  "O desconto incide só sobre a bateria nova; o adicional pela não devolução não tem desconto (regra H-02, confirmada pelo proprietário em 13/12/2026).";
 
 export function simularBateriaUsada(e: EntradasBateriaUsada): ResultadoBateriaUsada {
   const r: ResultadoBateriaUsada = {
@@ -94,7 +97,8 @@ export function simularBateriaUsada(e: EntradasBateriaUsada): ResultadoBateriaUs
     diferencaMargem: null,
     adicionalCompensaBeneficio: null,
     adicionalMinimoParaCompensar: null,
-    hipoteses: [HIPOTESE_DESCONTO_ADICIONAL],
+    hipoteses: [],
+    regrasAplicadas: [REGRA_DESCONTO_ADICIONAL],
   };
 
   if (e.custoJaAbateBateriaUsada) {

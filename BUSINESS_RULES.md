@@ -113,11 +113,18 @@ Regras usadas no MVP que **ainda não são fatos da empresa**. Cada uma precisa 
 
 | Código | Hipótese | Onde aparece | Como validar |
 | --- | --- | --- | --- |
-| H-01 | Vendas no cartão são recebidas em 1 dia, com as taxas já embutidas e sem antecipação separada (mencionado pelo proprietário em 11/12/2026, sem documento) | RN-P01; taxa G por modalidade | Extrato e contrato da adquirente |
-| H-02 | O desconto incide só sobre a bateria nova; o adicional pela não devolução da usada não é reduzido | RN-B04; `bateriaUsada.ts` | Política comercial da Popô |
+| H-01 | Vendas no cartão, inclusive parceladas, são recebidas no dia seguinte, com as taxas já descontadas e sem antecipação separada. **Confirmada verbalmente pelo proprietário em 13/12/2026; falta o documento.** Hoje ninguém confere se o valor caiu na conta | RN-P01; taxa G por modalidade | Extrato e contrato da adquirente |
 | H-03 | O benefício líquido de receber a bateria usada é um valor em reais por bateria, parametrizável | `bateriaUsada.ts` | Preço de sucata e custo de manuseio reais |
 | H-04 | O adicional sem devolução varia por categoria ou tamanho da bateria | `selecionarAdicional` | Tabela comercial atual |
 | H-05 | As despesas variáveis são todas percentuais sobre o preço; despesas por unidade em reais ficam para depois | Metodologia, V | Levantamento de despesas reais |
 | H-06 | Um único percentual de rateio de despesas fixas (F) para todas as baterias | RN-R01 | Revisão com o proprietário |
 | H-07 | Com dado essencial ausente, o sistema não mostra número, só "indicativo" e a lista do que falta (interpretação do CT-15) | `precos.ts` | Confirmação do proprietário |
 | H-08 | Tributos recuperáveis e regime tributário: não presumidos; todos os percentuais do MVP são fictícios | RN-C01, T | Contador |
+
+### Hipóteses validadas
+
+| Código | Regra confirmada | Confirmação |
+| --- | --- | --- |
+| H-02 | O desconto vale só para a bateria nova. O adicional pela não devolução da bateria usada não tem desconto. Exemplo: cliente paga à vista e não devolve a usada: paga o preço da nova com desconto **mais** o adicional cheio | Proprietário, política comercial, 13/12/2026 |
+
+Observação ligada à H-01: como hoje ninguém confere o que cai na conta, a taxa efetiva real não está comprovada. Uma conferência do extrato contra as vendas (conciliação) fica registrada como sugestão para depois do MVP, fora do escopo atual.

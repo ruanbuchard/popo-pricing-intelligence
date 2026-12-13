@@ -428,13 +428,14 @@ describe("AUD-06: bateria usada (dados fictícios)", () => {
     expect(r.adicionalCompensaBeneficio).toBe(true);
     expect(r.status).toBe("ficticia");
   });
-  it("desconto incide só na bateria nova; o adicional não é reduzido (hipótese)", () => {
+  it("desconto incide só na bateria nova; o adicional não é reduzido (regra H-02)", () => {
     const r = simularBateriaUsada({ ...base, desconto: "0.10" });
     expect(moeda(r.precoBateriaNovaCobrado)).toBe("R$ 150,00");
     expect(moeda(r.semDevolucao!.receita)).toBe("R$ 180,00");
     expect(moeda(r.comDevolucao!.margemContribuicao)).toBe("R$ 35,50");
     expect(moeda(r.semDevolucao!.margemContribuicao)).toBe("R$ 53,00");
-    expect(r.hipoteses[0]).toMatch(/pendente de validação/);
+    expect(r.hipoteses).toEqual([]);
+    expect(r.regrasAplicadas[0]).toMatch(/H-02/);
   });
   it("considera as despesas que incidem sobre o adicional", () => {
     const semDespesa = simularBateriaUsada({ ...base, percentualVariavelAdicional: fict("0") });
