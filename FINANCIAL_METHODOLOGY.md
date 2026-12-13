@@ -111,7 +111,7 @@ Regra comercial (dados fictícios):
 Regras de proteção:
 
 - B entra só uma vez. Se o custo de aquisição já vier líquido do valor da sucata (`custoJaAbateBateriaUsada`), o motor recusa B (`BENEFICIO_DUPLICADO`).
-- **Hipótese H-07 (pendente de validação):** o desconto incide só sobre o preço da bateria nova e não reduz o adicional A.
+- **Regra validada (H-02, confirmada pelo proprietário em 13/12/2026):** o desconto incide só sobre o preço da bateria nova e não reduz o adicional A.
 
 ## Planejado: despesas variáveis em reais por unidade
 

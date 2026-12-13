@@ -4,6 +4,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Alterado
+
+- H-02 validada pelo proprietário: desconto só na bateria nova, adicional sem desconto. O motor passa a listar a regra em `regrasAplicadas`, não mais como hipótese.
+- H-01 confirmada verbalmente pelo proprietário (recebimento do cartão no dia seguinte, sem antecipação); falta o documento.
+
 ## [0.2.0] - 2026-12-12
 
 Fases 04 e 04.1: motor financeiro e correções da auditoria. Publicada em produção em 12/12/2026 (commit `3a10708`).
