@@ -15,7 +15,7 @@ import {
 export type { CodigoErro, ErroCalculo } from "./erros";
 
 /** Versão do motor, gravada na memória de cálculo de cada preço. */
-export const VERSAO_MOTOR = "1.2.0";
+export const VERSAO_MOTOR = "1.2.1";
 
 /** Entradas do cálculo de preço. Percentuais como fração em texto ("0.10" = 10%). */
 export interface EntradasPreco {

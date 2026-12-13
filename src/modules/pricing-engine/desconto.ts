@@ -1,4 +1,4 @@
-import { type Decimal, UM, lerDecimal, valorCobrado } from "./decimal";
+import { type Decimal, UM, lerDecimal, precoComercialMinimo, valorCobrado } from "./decimal";
 import type { ErroCalculo } from "./erros";
 import { margemContribuicao } from "./precos";
 import { type Campo, type Dado, type Qualidade, lerCampo, qualidadeDosCampos } from "./qualidade";
@@ -41,6 +41,12 @@ export interface ResultadoDesconto {
   impossivelCompensar: boolean;
   precoEquilibrio: Decimal | null;
   abaixoDoEquilibrio: boolean;
+  /**
+   * Item 13 (Fase 05): menor preço que o Vendedor pode cobrar sozinho,
+   * Ptab × (1 − limite) arredondado para CIMA. Assim o desconto efetivo nunca
+   * passa do limite. `null` quando o limite não está configurado.
+   */
+  precoMinimoVendedor: Decimal | null;
   /** true se o Vendedor pode aplicar sozinho (RN-V04, limite configurado e respeitado). */
   aprovadoParaVendedor: boolean;
   motivosBloqueio: string[];
@@ -98,6 +104,7 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
     erros,
     precoComDesconto: null,
     precoCobrado: null,
+    precoMinimoVendedor: null,
     descontoEfetivo: null,
     margemContribuicao: null,
     margemContribuicaoPercentual: null,
@@ -156,10 +163,13 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
       }
       if (limite === null) {
         if (!d.isZero()) r.motivosBloqueio.push("Limite de desconto do Vendedor não configurado: só o Gestor aprova.");
-      } else if (cobrado.lt(valorCobrado(Ptab.times(UM.minus(limite))))) {
-        // REV-03: compara o preço efetivamente cobrado com o menor preço permitido pelo limite,
-        // arredondado da mesma forma. Assim o arredondamento não "estica" o limite.
-        r.motivosBloqueio.push("Desconto acima do limite do Vendedor.");
+      } else {
+        // Item 13 (Fase 05): o limite é absoluto. O preço mínimo autorizado é arredondado
+        // para cima, então o desconto efetivo (1 − cobrado / Ptab) nunca ultrapassa o limite.
+        // Ex.: 10,06 com limite de 10% → 9,054 → mínimo 9,06.
+        const minimo = precoComercialMinimo(Ptab.times(UM.minus(limite)));
+        r.precoMinimoVendedor = minimo;
+        if (cobrado.lt(minimo)) r.motivosBloqueio.push("Desconto acima do limite do Vendedor.");
       }
       r.aprovadoParaVendedor = r.motivosBloqueio.length === 0;
     }

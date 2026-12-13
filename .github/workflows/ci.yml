@@ -59,6 +59,48 @@ jobs:
       - name: Lint do banco
         run: npx supabase db lint --level error
 
+  integracao:
+    name: Integracao com o Supabase local (REV-04, REV-06, RLS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Sobe Postgres, Auth e API locais (sem servicos desnecessarios)
+        run: npx supabase start -x studio,imgproxy,mailpit,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Carga de demonstracao local (idempotente; roda duas vezes de proposito)
+        run: |
+          bash scripts/carregar-demo-local.sh
+          bash scripts/carregar-demo-local.sh
+      - name: Testes de integracao (numeric -> texto -> Dado -> motor; RLS por perfil)
+        run: |
+          eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          POPO_INTEGRACAO_URL="$API_URL" POPO_INTEGRACAO_CHAVE="$PUBLISHABLE_KEY" npx vitest run src/modules/dados
+      - name: Build e inicio da aplicacao apontando para o Supabase local
+        run: |
+          eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          export APP_ENV=development NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY"
+          npm run build
+          nohup npx next start -p 3100 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3100/api/ready > /dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:3100/api/ready
+      - name: Navegador para os testes de interface
+        run: npx playwright install --with-deps chromium
+      - name: Testes de interface (login, permissoes, cadastros, vigencia, historico)
+        env:
+          E2E_URL: http://127.0.0.1:3100
+        run: npx playwright test --trace off
+      - name: Log da aplicacao em caso de falha
+        if: failure()
+        run: tail -100 /tmp/next.log || true
+      - name: REV-06 concorrencia (duas transacoes na mesma categoria)
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: bash scripts/testar-concorrencia-bateria-usada.sh
+
   secrets:
     name: Varredura de segredos
     runs-on: ubuntu-latest

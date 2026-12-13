@@ -63,6 +63,12 @@ Regras:
 - Supabase Auth com e-mail e senha.
 - Cadastro público **desligado** em staging e produção. Usuários entram por convite do administrador.
 - Sessão em cookies `httpOnly`, renovada no servidor pelo `@supabase/ssr`.
+- Fase 05: `src/proxy.ts` renova a sessão e manda para `/login` quem não tem sessão (checagem otimista). A autorização de verdade fica no servidor (`exigirUsuario`, que valida o token com `getUser()` e confere o perfil ativo no banco) e na RLS.
+- Usuário inativo ou sem perfil é desconectado no login e recebe mensagem clara. Senha errada recebe sempre a mesma mensagem, sem revelar se o e-mail existe.
+- Server Actions conferem o papel no servidor antes de gravar, validam a entrada com regras próprias e gravam com o cliente da sessão (chave publicável). A aplicação publicada não usa chave privilegiada.
+- O Vendedor não lê custos, despesas, margens, política de preços nem a auditoria: não há política de RLS para ele nessas tabelas, as telas mostram "Acesso restrito" e os testes de integração e de interface conferem consultas diretas.
+- `/api/ready` usa só a função `verificar_prontidao_banco()`, liberada para `anon`, que devolve `true` e nenhum dado (REV-05). Por ser um `grant` para `anon`, o detector de migrations sensíveis exige a confirmação do proprietário no deploy de produção.
+- Usuários de demonstração com senha conhecida (`supabase/demo/usuarios_locais.sql`) existem **só** no banco local. Em homologação, os usuários são criados pelo painel do Supabase com senhas fortes.
 
 ## Migrations e produção
 

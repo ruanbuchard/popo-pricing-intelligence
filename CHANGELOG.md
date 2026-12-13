@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Fase 05: cadastros, custos e parâmetros financeiros (versão 0.3.0, publicada só em homologação)
+
+- Login e logout com Supabase Auth, sessão renovada pelo `proxy.ts`, rotas protegidas e perfil conferido no servidor. Usuário inativo ou sem perfil não entra.
+- Interface com menu lateral, cabeçalho com perfil, ambiente e versão, e aviso permanente de dados fictícios. Telas futuras aparecem como "em desenvolvimento".
+- Cadastros de baterias, preços de tabela, fornecedores, histórico de custos (aquisição e reposição separados), tributos, despesas variáveis, despesas fixas, faturamento previsto, condições de pagamento, categorias e regras da bateria usada e política de preços.
+- Migration `20261213220000_cadastros_e_parametros.sql`: 13 tabelas com RLS, auditoria, vigência sem sobreposição e custos imutáveis. 33 testes pgTAP novos (51 no total).
+- REV-04: números do banco chegam ao motor como texto, sem passar por `number`. Testes de integração contra o Supabase local.
+- REV-05: `/api/ready` consulta o banco financeiro com a chave publicável; o healthcheck do deploy confere banco e versão.
+- REV-06: regras da bateria usada por categoria, com teste de transações concorrentes.
+- Item 13 da auditoria: preço mínimo do Vendedor arredondado para cima (motor 1.2.1).
+- Carga de demonstração idempotente, recusada fora de local e homologação.
+- 13 testes de interface (Playwright) e capturas em `docs/evidencias/fase-05/`.
+
 ### Encerramento da auditoria (REV-01 a REV-03)
 
 - REV-01: rateio pelo faturamento previsto sai no máximo como "estimada", mesmo com dados confirmados.

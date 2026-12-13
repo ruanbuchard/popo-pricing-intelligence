@@ -1,24 +1,42 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Identidade visual da Fase 05: tema claro, menu azul-marinho, cards brancos. */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-fundo: #f5f7fa;
+  --color-borda: #e3e8ef;
+  --color-texto: #0f172a;
+  --color-suave: #5b6779;
+
+  --color-marinho-950: #0b1630;
+  --color-marinho-900: #10203f;
+  --color-marinho-800: #182c52;
+  --color-marinho-700: #233a68;
+
+  --color-primaria: #1d4ed8;
+  --color-primaria-escura: #1e40af;
+  --color-primaria-clara: #e8efff;
+
+  --color-positivo: #15803d;
+  --color-positivo-claro: #e7f6ec;
+  --color-atencao: #b45309;
+  --color-atencao-claro: #fdf3e1;
+  --color-negativo: #b91c1c;
+  --color-negativo-claro: #fdecec;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--color-fundo);
+  color: var(--color-texto);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primaria);
+  outline-offset: 2px;
 }

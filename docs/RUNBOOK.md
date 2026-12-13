@@ -6,7 +6,8 @@ O que fazer quando algo dá errado. Registre cada incidente no fim deste arquivo
 
 - `APP_URL/api/health` (vivacidade): `200` com `"status":"ok"` indica só que o processo está no ar.
 - `APP_URL/api/ready` (prontidão): `200` com `"status":"pronto"` indica configuração completa e Supabase respondendo. É o endereço que a Railway e o deploy verificam.
-- `503` em `/api/ready`: `configuracaoPendente` lista variáveis ausentes ou inválidas; `dependencias.supabase` diz se o banco está `indisponivel` ou com `tempo_esgotado`.
+- `503` em `/api/ready`: `configuracaoPendente` lista variáveis ausentes ou inválidas; `dependencias.supabase` diz se o Supabase está `indisponivel` ou com `tempo_esgotado`; `dependencias.banco` (REV-05) diz se a consulta ao banco financeiro falhou, por exemplo porque a migration da Fase 05 ainda não foi aplicada.
+- O deploy também confere se `versao` em `/api/ready` é a do `package.json`. Se a Railway ainda servir a versão anterior, o healthcheck tenta de novo por até 5 minutos.
 - `avisos` em `/api/ready` não derrubam o sistema, mas devem ser resolvidos (ex.: apagar `SUPABASE_SECRET_KEY` do Railway).
 - `ia` aparece só como informação: com a IA fora do ar, o sistema continua `pronto`.
 - Logs: Railway > serviço `web` > **Deployments > View logs**.

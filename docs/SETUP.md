@@ -87,3 +87,24 @@ npm run dev
 ```
 
 `.env.local` nunca vai para o Git. Use só o Supabase local em desenvolvimento.
+
+### Dados e usuários de demonstração (Fase 05)
+
+```bash
+npm run db:demo          # carga fictícia + usuários locais (idempotente; recusa banco que não seja local)
+npm run test:integracao  # REV-04 e RLS contra o Supabase local
+npm run build && npx next start -p 3100   # com as variáveis do .env.local
+npm run test:e2e         # testes de interface (E2E_URL=http://127.0.0.1:3100)
+```
+
+Usuários locais (senha `demo-local-123`, só na sua máquina): `admin@popo.local`, `gestor@popo.local`, `vendedor@popo.local` e `inativo@popo.local`. Rode `npm run db:test` antes da carga ou depois de `npm run db:reset`: os testes pgTAP esperam o banco sem a demonstração.
+
+### Usuários de homologação
+
+A carga de demonstração roda sozinha no deploy de homologação, mas os usuários não. Para entrar em homologação:
+
+1. Supabase, projeto **popo-staging** > **Authentication > Users > Add user > Create new user**. Informe e-mail e uma senha forte, e marque **Auto Confirm User**.
+2. **SQL Editor**, troque o e-mail e rode: `insert into public.perfis (usuario_id, nome, papel) select id, 'Seu nome', 'admin' from auth.users where email = 'seu-email';`
+3. Repita para um usuário `gestor`, se quiser demonstrar os dois perfis.
+
+Nunca crie usuários com as senhas de demonstração local em homologação ou produção.

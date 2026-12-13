@@ -633,14 +633,37 @@ describe("REV-03: arredondamento e divisão por zero", () => {
     expect(r.volumeAdicional).toBeNull();
   });
   it("limite do Vendedor é conferido sobre o preço efetivamente cobrado", () => {
-    // 99,99 × 0,90 = 89,991 → cobra 89,99, o mesmo que o limite de 10% arredondado: permitido.
+    // Item 13: 99,99 × 0,90 = 89,991 → mínimo autorizado 90,00 (arredondado para cima).
+    // Cobrar 89,99 daria desconto efetivo de 10,0010%, acima do limite: bloqueado.
     const noLimite = simularDesconto({ ...baseD, precoTabela: conf("99.99"), custo: conf("50"), desconto: "0.10", limiteVendedor: "0.10" });
     expect(noLimite.precoCobrado!.toString()).toBe("89.99");
-    expect(noLimite.aprovadoParaVendedor).toBe(true);
-    // 10,05% cobra 89,94, abaixo de 89,99: bloqueado.
+    expect(noLimite.precoMinimoVendedor!.toFixed(2)).toBe("90.00");
+    expect(noLimite.aprovadoParaVendedor).toBe(false);
+    // 9,99% cobra 90,00: dentro do limite.
+    const dentro = simularDesconto({ ...baseD, precoTabela: conf("99.99"), custo: conf("50"), desconto: "0.0999", limiteVendedor: "0.10" });
+    expect(dentro.precoCobrado!.toFixed(2)).toBe("90.00");
+    expect(dentro.aprovadoParaVendedor).toBe(true);
+    expect(dentro.descontoEfetivo!.lte("0.10")).toBe(true);
+    // 10,05% cobra 89,94: bloqueado.
     const acima = simularDesconto({ ...baseD, precoTabela: conf("99.99"), custo: conf("50"), desconto: "0.1005", limiteVendedor: "0.10" });
     expect(acima.aprovadoParaVendedor).toBe(false);
     expect(acima.descontoEfetivo!.gt("0.10")).toBe(true);
+  });
+  it("item 13: limite absoluto arredonda o preço mínimo para cima (10,06 com 10% → 9,06)", () => {
+    const base = { ...baseD, precoTabela: conf("10.06"), custo: conf("5"), limiteVendedor: "0.10" };
+    const r = simularDesconto({ ...base, desconto: "0.10" });
+    expect(r.precoMinimoVendedor!.toFixed(2)).toBe("9.06");
+    // 10% cobraria 9,05 (desconto efetivo 10,04%): passa do limite.
+    expect(r.precoCobrado!.toFixed(2)).toBe("9.05");
+    expect(r.aprovadoParaVendedor).toBe(false);
+    expect(r.motivosBloqueio).toContain("Desconto acima do limite do Vendedor.");
+    // Cobrar 9,06 (desconto ≈ 9,94%) é permitido, e o desconto efetivo fica dentro do limite.
+    const ok = simularDesconto({ ...base, desconto: "0.0994" });
+    expect(ok.precoCobrado!.toFixed(2)).toBe("9.06");
+    expect(ok.aprovadoParaVendedor).toBe(true);
+    expect(ok.descontoEfetivo!.lte("0.10")).toBe(true);
+    // Sem limite configurado, não há preço mínimo.
+    expect(simularDesconto({ ...base, limiteVendedor: null, desconto: "0.05" }).precoMinimoVendedor).toBeNull();
   });
   it("bateria usada: desconto que zera a bateria nova é recusado; o adicional mínimo continua", () => {
     const r = simularBateriaUsada({
