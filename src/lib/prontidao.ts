@@ -14,7 +14,7 @@ export interface Prontidao {
   versao: string;
   verificadoEm: string;
   supabaseProjeto: string | null;
-  dependencias: { configuracao: "ok" | "invalida"; supabase: EstadoDependencia };
+  dependencias: { configuracao: "ok" | "invalida"; supabase: EstadoDependencia; banco: EstadoDependencia };
   ia: "desativada" | "configurada";
   configuracaoPendente?: string[];
   avisos?: string[];
@@ -46,6 +46,34 @@ export async function verificarSupabase(
   }
 }
 
+/**
+ * REV-05: consulta segura ao banco financeiro. Chama a funcao
+ * public.verificar_prontidao_banco() pela API REST, com a chave publicavel
+ * (papel anon, menor privilegio). A funcao so le uma linha das tabelas de
+ * parametros e devolve true; nenhum dado financeiro sai do banco.
+ */
+export async function verificarBanco(
+  url: string,
+  chavePublicavel: string,
+  fetchImpl: typeof fetch = fetch,
+  tempoLimiteMs = TEMPO_LIMITE_SUPABASE_MS,
+): Promise<EstadoDependencia> {
+  try {
+    const resposta = await fetchImpl(new URL("/rest/v1/rpc/verificar_prontidao_banco", url), {
+      method: "POST",
+      headers: { apikey: chavePublicavel, "Content-Type": "application/json" },
+      body: "{}",
+      signal: AbortSignal.timeout(tempoLimiteMs),
+      cache: "no-store",
+    });
+    if (!resposta.ok) return "indisponivel";
+    return (await resposta.text()).trim() === "true" ? "ok" : "indisponivel";
+  } catch (erro) {
+    const nome = erro instanceof Error ? erro.name : "";
+    return nome === "TimeoutError" || nome === "AbortError" ? "tempo_esgotado" : "indisponivel";
+  }
+}
+
 export async function verificarProntidao(
   envCheck: EnvCheck,
   fetchImpl: typeof fetch = fetch,
@@ -61,23 +89,22 @@ export async function verificarProntidao(
       status: "nao_pronto",
       ambiente: "desconhecido",
       supabaseProjeto: null,
-      dependencias: { configuracao: "invalida", supabase: "nao_verificado" },
+      dependencias: { configuracao: "invalida", supabase: "nao_verificado", banco: "nao_verificado" },
       ia: "desativada",
       configuracaoPendente: envCheck.missingOrInvalid,
     };
   }
   const { env, avisos } = envCheck;
-  const supabase = await verificarSupabase(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    fetchImpl,
-  );
+  const [supabase, banco] = await Promise.all([
+    verificarSupabase(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, fetchImpl),
+    verificarBanco(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, fetchImpl),
+  ]);
   return {
     ...base,
-    status: supabase === "ok" ? "pronto" : "nao_pronto",
+    status: supabase === "ok" && banco === "ok" ? "pronto" : "nao_pronto",
     ambiente: env.APP_ENV,
     supabaseProjeto: projetoSupabase(env.NEXT_PUBLIC_SUPABASE_URL),
-    dependencias: { configuracao: "ok", supabase },
+    dependencias: { configuracao: "ok", supabase, banco },
     ia: env.AI_ENABLED ? "configurada" : "desativada",
     ...(avisos.length > 0 ? { avisos } : {}),
   };

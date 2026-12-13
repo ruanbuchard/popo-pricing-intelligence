@@ -85,4 +85,4 @@ jobs:
       - name: Publica na Railway
         run: npx --yes @railway/cli@5.80.5 up --project "$RAILWAY_PROJECT_ID" --service "$RAILWAY_SERVICE" --environment production --ci
       - name: Confere prontidao, ambiente e projeto Supabase
-        run: bash scripts/healthcheck.sh "$APP_URL" production "$SUPABASE_PROJECT_ID"
+        run: bash scripts/healthcheck.sh "$APP_URL" production "$SUPABASE_PROJECT_ID" "$(jq -r .version package.json)"
