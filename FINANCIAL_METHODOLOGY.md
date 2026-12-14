@@ -174,6 +174,17 @@ Entradas CT-REF: C = R$ 100,00; T = 10%; V = 3%; G = 2% (Var = 15%); F = 15%; L 
 | CT-21 | Mesmas entradas duas vezes | Resultados idênticos |
 | CT-22 | Custo confirmado e tributo fictício | Status do preço: fictícia |
 
+## Realinhamento (motor 1.4.0, 14/12/2026)
+
+| Indicador | Fórmula | Observação |
+| --- | --- | --- |
+| Reajuste necessário para atingir o preço-alvo | `(Palvo comercial − Ptab) / Ptab` | Base é o preço atual. Ex.: 500 → 588,24 = 17,65%. Pendente sem Ptab, sem Palvo ou com Ptab = 0 |
+| Diferença % sobre o preço-alvo | `(Ptab − Palvo comercial) / Palvo comercial` | Base é o preço-alvo; não é o reajuste (no exemplo, −15,00%) |
+| Sinal da contribuição | MC < 0 negativa; MC = 0 nula; MC > 0 positiva | Classificação nova `contribuicao_nula` |
+| Limite de cobertura dos custos variáveis | Pec arredondado para cima | Antes chamado "preço mínimo praticável". Não é preço sustentável |
+
+O markup divisor (MD) continua calculado e aparece só na memória de cálculo. Os cálculos originais não mudaram.
+
 ## Fase 06: análise do preço de tabela e simulador (motor 1.3.0)
 
 Todas as fórmulas abaixo estão no motor (`analise.ts`, `desconto.ts`, `comercial.ts`). As telas só formatam.
@@ -193,7 +204,7 @@ Todas as fórmulas abaixo estão no motor (`analise.ts`, `desconto.ts`, `comerci
 **Classificação do preço** (`classificarPreco`), do mais grave ao melhor, usando só indicadores calculados:
 
 1. MC não calculável → **Dados insuficientes**.
-2. MC ≤ 0 → **Contribuição negativa**.
+2. MC < 0 → **Contribuição negativa**; MC = 0 → **Contribuição nula** (motor 1.4.0).
 3. MO não calculável (falta F) → **Dados insuficientes**.
 4. MO < 0 (preço abaixo do Peo) → **Contribuição insuficiente para cobrir o rateio estimado**.
 5. Preço-alvo não calculável → **Dados insuficientes**.

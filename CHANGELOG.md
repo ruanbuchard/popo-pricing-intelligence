@@ -4,6 +4,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Realinhamento estratégico do produto (versão 0.4.0, publicada só em homologação)
+
+- Menu reorganizado em Visão gerencial, Inteligência financeira, Produtos e custos, Configurações financeiras e Administração.
+- "Simulador comercial" passa a ser **Simulador financeiro**, focado em preço, desconto, condição de pagamento, margem de contribuição, resultado operacional estimado, redução da contribuição e volume adicional. Saíram do fluxo principal a autorização de venda e o comparativo da bateria usada.
+- "Política de preços" passa a ser **Metas de rentabilidade** (rota `/configuracoes/metas-rentabilidade`; a antiga redireciona). O limite de desconto do Vendedor continua no banco, oculto da listagem.
+- Motor 1.4.0: **reajuste necessário para atingir o preço-alvo** e classificação **contribuição nula** (MC = 0), separada da negativa.
+- Precificação mostra três preços de referência: limite de cobertura dos custos variáveis, preço de equilíbrio operacional estimado e preço-alvo. O markup divisor foi para a memória de cálculo.
+- Bateria usada e visão do Vendedor marcadas como funcionalidades futuras, sem excluir dados, tabelas, migrations, testes nem permissões.
+- Nenhuma migration nova.
+
 ### Fase 06: precificação e simulador comercial (versão 0.4.0, publicada só em homologação)
 
 - Tela **Precificação** (Gestor e Administrador): seleção de bateria, data, base de custo e condição de pagamento; identificação do produto; composição financeira com qualidade por item; cartões de preço atual, preço-alvo, margem de contribuição e markup; indicadores no preço de tabela e no preço-alvo lado a lado; classificação do preço; preços de equilíbrio; informações faltantes; memória de cálculo gerada pelo motor; resultado estruturado para o futuro analista de IA.

@@ -17,17 +17,17 @@ export interface ItemNav {
 const FIN: readonly Papel[] = ["admin", "gestor"];
 
 export const NAVEGACAO: { grupo: string; itens: ItemNav[] }[] = [
-  { grupo: "Visão geral", itens: [{ rotulo: "Dashboard", href: "/", icone: "dashboard" }] },
+  { grupo: "Visão gerencial", itens: [{ rotulo: "Dashboard", href: "/", icone: "dashboard" }] },
   {
     grupo: "Inteligência financeira",
     itens: [
       { rotulo: "Precificação", href: "/inteligencia/precificacao", icone: "precificacao", papeis: FIN },
-      { rotulo: "Simulador comercial", href: "/inteligencia/simulador", icone: "simulador" },
+      { rotulo: "Simulador financeiro", href: "/inteligencia/simulador", icone: "simulador", papeis: FIN },
       { rotulo: "Analista IA", href: "/inteligencia/analista-ia", icone: "ia", emDesenvolvimento: "Fase 08" },
     ],
   },
   {
-    grupo: "Cadastros",
+    grupo: "Produtos e custos",
     itens: [
       { rotulo: "Baterias", href: "/cadastros/baterias", icone: "baterias", papeis: FIN },
       { rotulo: "Fornecedores", href: "/cadastros/fornecedores", icone: "fornecedores", papeis: FIN },
@@ -41,8 +41,7 @@ export const NAVEGACAO: { grupo: string; itens: ItemNav[] }[] = [
       { rotulo: "Despesas variáveis", href: "/configuracoes/despesas-variaveis", icone: "variaveis", papeis: FIN },
       { rotulo: "Despesas fixas e faturamento", href: "/configuracoes/despesas-fixas", icone: "fixas", papeis: FIN },
       { rotulo: "Condições de pagamento", href: "/configuracoes/condicoes-pagamento", icone: "pagamento", papeis: FIN },
-      { rotulo: "Baterias usadas", href: "/configuracoes/baterias-usadas", icone: "usadas", papeis: FIN },
-      { rotulo: "Política de preços", href: "/configuracoes/politica-precos", icone: "politica", papeis: FIN },
+      { rotulo: "Metas de rentabilidade", href: "/configuracoes/metas-rentabilidade", icone: "politica", papeis: FIN },
     ],
   },
   {

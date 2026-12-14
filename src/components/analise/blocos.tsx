@@ -87,6 +87,7 @@ export const TOM_CLASSIFICACAO = {
   atinge_meta: "positivo",
   abaixo_meta: "atencao",
   contribuicao_insuficiente: "negativo",
+  contribuicao_nula: "negativo",
   contribuicao_negativa: "negativo",
   dados_insuficientes: "neutro",
 } as const;

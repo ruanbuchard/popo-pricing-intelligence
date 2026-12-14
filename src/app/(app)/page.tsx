@@ -37,14 +37,13 @@ export default async function Dashboard() {
   if (!podeVerFinanceiro(usuario.papel)) {
     return (
       <>
-        <CabecalhoPagina titulo={`Olá, ${usuario.nome.split(" ")[0]}`} grupo="Visão geral" />
+        <CabecalhoPagina titulo={`Olá, ${usuario.nome.split(" ")[0]}`} grupo="Visão gerencial" />
         <Card className="max-w-2xl p-6">
           <p className="text-sm">
             Você entrou como <strong>{ROTULO_PAPEL[usuario.papel]}</strong>. Custos, despesas, margens e parâmetros financeiros são visíveis só para o Gestor e o Administrador.
           </p>
           <p className="mt-2 text-sm text-suave">
-            Para consultar preços, descontos e o adicional da bateria usada, abra{" "}
-            <Link href="/inteligencia/simulador" className="font-medium text-primaria underline-offset-2 hover:underline">Simulador comercial</Link>.
+            O MVP é voltado ao proprietário e ao gestor financeiro. A consulta comercial do Vendedor é uma funcionalidade futura.
           </p>
         </Card>
       </>
@@ -94,8 +93,8 @@ export default async function Dashboard() {
     <>
       <CabecalhoPagina
         titulo="Dashboard"
-        grupo="Visão geral"
-        descricao="Situação dos cadastros e da qualidade dos dados. A análise de preços está em Precificação e Simulador comercial."
+        grupo="Visão gerencial"
+        descricao="Situação dos cadastros e da qualidade dos dados. A análise de preços está em Precificação e Simulador financeiro."
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador rotulo="Baterias ativas" valor={ativos.length} href="/cadastros/baterias" icone={<BatteryCharging className="size-4" aria-hidden />} />

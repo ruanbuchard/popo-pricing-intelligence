@@ -104,6 +104,40 @@ describe("Fase 06: precificação no preço de tabela (cenários 1 a 5)", () => 
   });
 });
 
+describe("Realinhamento: reajuste necessário e sinal da contribuição", () => {
+  it("reajuste necessário = (588,24 − 500) / 500 = 17,648%, diferente da diferença sobre o alvo", () => {
+    const a = analisarPreco(VOL60);
+    expect(a.reajusteNecessario!.toString()).toBe("0.17648");
+    expect(a.reajusteNecessario!.times(100).toFixed(2)).toBe("17.65");
+    expect(a.diferencaPercentual!.toFixed(6)).toBe("-0.150007");
+    expect(a.memoria.map((m) => m.formula)).toContain("Reajuste = (Palvo comercial − Ptab) / Ptab");
+  });
+
+  it("reajuste negativo quando o preço atual passa do alvo; nulo sem dados", () => {
+    // (588,24 − 600) / 600 = −0,0196
+    expect(analisarPreco({ ...VOL60, precoTabela: f("600") }).reajusteNecessario!.toFixed(4)).toBe("-0.0196");
+    expect(analisarPreco({ ...VOL60, margemDesejada: pend("sem política") }).reajusteNecessario).toBeNull();
+    expect(analisarPreco({ ...VOL60, precoTabela: pend("sem preço") }).reajusteNecessario).toBeNull();
+    const zero = analisarPreco({ ...VOL60, precoTabela: f("0") });
+    expect(zero.reajusteNecessario).toBeNull();
+    semNaNNemInfinito(zero);
+  });
+
+  it("contribuição negativa, nula e positiva", () => {
+    // C = 84,50; Var = 15,5%; P = 100 → MC = 84,50 − 84,50 = 0
+    const base = { ...VOL60, custo: f("84.5") };
+    const nula = analisarPreco({ ...base, precoTabela: f("100") });
+    expect(nula.tabela.margemContribuicao!.isZero()).toBe(true);
+    expect(nula.sinalContribuicao).toBe("nula");
+    expect(nula.classificacao).toBe("contribuicao_nula");
+    const neg = analisarPreco({ ...base, precoTabela: f("99.99") });
+    expect(neg.sinalContribuicao).toBe("negativa");
+    expect(neg.classificacao).toBe("contribuicao_negativa");
+    expect(analisarPreco(VOL60).sinalContribuicao).toBe("positiva");
+    expect(analisarPreco({ ...VOL60, precoTabela: pend("x") }).sinalContribuicao).toBeNull();
+  });
+});
+
 describe("Fase 06: simulador de descontos (cenários 6 a 9, 18 a 23)", () => {
   const base = { precoTabela: f("500"), custo: f("350"), percentualVariavel: VAR, limiteVendedor: "0.05", despesasFixasRateadas: f("0.15", "estimada") };
 

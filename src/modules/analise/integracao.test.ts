@@ -51,17 +51,18 @@ describe.skipIf(!ativo)("Fase 06: integração da análise com o Supabase local"
     expect(r2(a.preco.precoAlvoComercial)).toBe("613.45");
   });
 
-  it("cenários 6 a 12: descontos, pagamentos e bateria usada (R$ 520 com 10% sem devolução)", async () => {
-    const a = await analisarProduto(gestor, { produtoId: VOL60, data: DATA, desconto: "0.10", devolucao: false });
+  it("cenários 6 a 10: descontos, pagamentos, reajuste e sinal da contribuição", async () => {
+    const a = await analisarProduto(gestor, { produtoId: VOL60, data: DATA, desconto: "0.10" });
     expect(a.simulacao.cenarios.map((c) => r2(c.precoCobrado))).toEqual(["500.00", "465.00", "450.00"]);
     expect(r2(a.simulacao.principal.margemContribuicao)).toBe("30.25");
-    expect(a.simulacao.principal.foraDaPolitica).toBe(true);
-    expect(r2(a.simulacao.bateriaUsada.semDevolucao!.receita)).toBe("520.00");
-    expect(r2(a.simulacao.bateriaUsada.comDevolucao!.receita)).toBe("450.00");
+    expect(a.simulacao.principal.sinalContribuicao).toBe("positiva");
+    expect(a.preco.reajusteNecessario).toBe("0.17648");
     const pix = a.simulacao.condicoes.find((c) => c.codigo === "PIX")!;
     // 450 × 0,87 − 350 = 41,50; referência (crédito à vista) 30,25 → +11,25
     expect(r2(pix.margemContribuicao)).toBe("41.50");
     expect(r2(pix.diferencaReferencia)).toBe("11.25");
+    // Realinhamento: bateria usada e autorização de venda fora do fluxo principal.
+    expect(JSON.stringify(a)).not.toMatch(/bateriaUsada|foraDaPolitica|precoMinimoVendedor|beneficio/);
   });
 
   it("desconto pelo preço negociado não diverge do preço informado", async () => {

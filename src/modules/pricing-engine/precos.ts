@@ -15,7 +15,7 @@ import {
 export type { CodigoErro, ErroCalculo } from "./erros";
 
 /** Versão do motor, gravada na memória de cálculo de cada preço. */
-export const VERSAO_MOTOR = "1.3.0";
+export const VERSAO_MOTOR = "1.4.0";
 
 /** Entradas do cálculo de preço. Percentuais como fração em texto ("0.10" = 10%). */
 export interface EntradasPreco {
@@ -61,7 +61,11 @@ export interface ResultadoPrecos {
   percentualVariavel: Decimal | null;
   /** Preço de equilíbrio da contribuição: C / (1 − Var). Valor exato. */
   precoEquilibrioContribuicao: Decimal | null;
-  /** AUD-04: menor preço praticável em centavos, arredondado para cima a partir de Pec. */
+  /**
+   * AUD-04: Pec arredondado para cima até o centavo. Na interface chama-se
+   * "limite de cobertura dos custos variáveis": nesse preço a contribuição é
+   * praticamente nula, então NÃO é um preço comercialmente sustentável.
+   */
   precoMinimoPraticavel: Decimal | null;
   /** Preço de equilíbrio operacional estimado: C / (1 − (Var + F)). */
   precoEquilibrioOperacional: Decimal | null;
@@ -194,7 +198,7 @@ export function calcularPrecos(entradas: EntradasPreco): ResultadoPrecos {
       memoria.push(
         { resultado: "Preço de equilíbrio da contribuição", formula: "Pec = C / (1 − Var)", valor: Pec.toString() },
         {
-          resultado: "Preço mínimo praticável",
+          resultado: "Limite de cobertura dos custos variáveis (arredondado)",
           formula: "Pec arredondado para cima até o centavo",
           valor: resultado.precoMinimoPraticavel.toString(),
         },

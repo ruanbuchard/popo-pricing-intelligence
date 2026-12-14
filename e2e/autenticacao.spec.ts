@@ -42,7 +42,7 @@ test("gestor entra, vê perfil, ambiente e versão, e sai", async ({ page }) => 
 test("vendedor não vê custos, despesas nem auditoria", async ({ page }) => {
   await entrar(page, "vendedor@popo.local");
   await expect(page.getByText("Custos, despesas, margens e parâmetros financeiros são visíveis só")).toBeVisible();
-  for (const rota of ["/cadastros/custos", "/configuracoes/despesas-fixas", "/configuracoes/politica-precos", "/administracao/auditoria"]) {
+  for (const rota of ["/cadastros/custos", "/configuracoes/despesas-fixas", "/configuracoes/metas-rentabilidade", "/administracao/auditoria"]) {
     await page.goto(rota);
     await expect(page.getByRole("heading", { name: "Acesso restrito" })).toBeVisible();
     await expect(page.getByText("R$")).toHaveCount(0);

@@ -1,17 +1,6 @@
-import type { Metadata } from "next";
-import { PaginaCadastros } from "@/components/cadastros/pagina-cadastros";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Política de preços" };
-
-export default function Pagina({ searchParams }: PageProps<"/configuracoes/politica-precos">) {
-  return (
-    <PaginaCadastros
-      titulo="Política de preços"
-      grupo="Configurações financeiras"
-      descricao="Margem operacional desejada, limite de desconto do Vendedor e base de custo usada na precificação."
-      caminho="/configuracoes/politica-precos"
-      chaves={["politicas_preco"]}
-      searchParams={searchParams}
-    />
-  );
+/** Endereço antigo: a tela passou a se chamar "Metas de rentabilidade" (realinhamento do produto). */
+export default function Pagina() {
+  redirect("/configuracoes/metas-rentabilidade");
 }

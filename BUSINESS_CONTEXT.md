@@ -22,6 +22,15 @@ A empresa vende bem, mas não sabe com precisão quanto cada venda deixa de lucr
 
 Transformar informações financeiras descentralizadas em dados estruturados, indicadores confiáveis e recomendações gerenciais, começando pelas baterias.
 
+## Posicionamento do produto (realinhamento de 14/12/2026)
+
+O Popô Pricing Intelligence é uma plataforma de **inteligência financeira, gestão de custos, precificação e análise de rentabilidade**. Não é ERP, sistema de vendas, frente de caixa nem plataforma de gestão comercial.
+
+- Público principal do MVP: **proprietário** e **gestor financeiro**.
+- O perfil Vendedor continua implementado e protegido, mas está fora do escopo demonstrativo. A consulta comercial e a autorização de descontos são funcionalidades futuras.
+- O tratamento econômico da bateria usada continua implementado, mas saiu do fluxo principal. Volta só depois de validada a sua relevância econômica para custo e rentabilidade.
+- Próximas entregas: Fase 07 (dashboard financeiro), Fase 08 (analista financeiro com OpenAI) e Fase 09 (homologação final). O escopo não cresce antes da integração com IA.
+
 ## Propósitos do projeto
 
 1. Portfólio profissional para entrevistas na área de inteligência artificial.
@@ -32,7 +41,7 @@ A primeira versão usa apenas dados fictícios. O levantamento de dados reais co
 ## Decisões de escopo (validadas em 11/12/2026)
 
 - MVP somente para baterias; serviços ficam para versões futuras.
-- Três perfis: Administrador, Gestor financeiro e Vendedor.
+- Três perfis: Administrador, Gestor financeiro e Vendedor (este último fora do foco demonstrativo desde 14/12/2026).
 - O preço de tabela pressupõe a entrega da bateria usada; sem ela, há acréscimo configurável.
 - Hipótese H-01 (confirmada verbalmente pelo proprietário em 13/12/2026, ainda sem documento): a empresa recebe as vendas no cartão, inclusive parceladas, no dia seguinte, com as taxas descontadas e sem antecipação separada. Ver [BUSINESS_RULES.md](BUSINESS_RULES.md#hipóteses-pendentes-de-validação).
 - Nenhum regime tributário, alíquota, custo ou despesa real é presumido.

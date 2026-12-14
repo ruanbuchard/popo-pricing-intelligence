@@ -4,6 +4,8 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 
 ## Perfis e permissões
 
+> **Realinhamento de 14/12/2026:** o MVP é demonstrado para Administrador e Gestor financeiro. As permissões do Vendedor abaixo continuam implementadas e restritas no banco, mas a consulta comercial é funcionalidade futura, fora do foco atual. Nenhuma permissão do Vendedor foi ampliada.
+
 | Ação | Administrador | Gestor financeiro | Vendedor |
 | --- | --- | --- | --- |
 | Gerenciar usuários e perfis | Sim | Não | Não |
@@ -53,10 +55,12 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | 8 | Centros de custo e resultado | P1 (pré-cadastrados no MVP) |
 | 9 | Critérios documentados de rateio | P0 |
 | 10 | Histórico de faturamento | P0 |
-| 11 | Tratamento econômico da bateria usada | P1 (parâmetro simples no MVP) |
+| 11 | Tratamento econômico da bateria usada | Futura (implementado, fora do fluxo principal até validar a relevância econômica) |
 | 12 a 16 | Markup, preços de equilíbrio, preço-alvo, margem de contribuição | P0 |
-| 17 | Simulação de descontos | P0 |
-| 18 | Simulação de condições de pagamento | P0 |
+| 17 | Simulação de descontos (Simulador financeiro) | P0 |
+| 18 | Simulação de condições de pagamento (Simulador financeiro) | P0 |
+| 23 | Reajuste necessário para atingir o preço-alvo | P0 (implementado no motor 1.4.0) |
+| 24 | Consulta comercial do Vendedor e autorização de descontos | Futura (implementado, fora do foco atual) |
 | 19 | Dashboard financeiro | P0 |
 | 20 | Analista financeiro com OpenAI | P0 |
 | 21 | Importação controlada de planilhas | P1 |
