@@ -11,24 +11,25 @@ export type Resultado =
   | { ok: false; erros: Record<string, string> };
 
 /**
- * Lê número digitado no padrão brasileiro. Vírgula é o separador decimal e
- * ponto, o de milhar ("1.234,56"). Sem vírgula, um único ponto é aceito como
- * decimal ("12.5"). Devolve texto decimal ou null se vazio.
+ * Lê número digitado no padrão brasileiro (F05-R03).
+ *
+ * Convenção:
+ * - vírgula é o separador decimal: "350,00", "0,01", "1,2345";
+ * - ponto só é aceito como separador de milhar, em grupos de 3 dígitos:
+ *   "1.250,50", "10.000,00", "1.250" (= mil duzentos e cinquenta);
+ * - por isso "12.5" e "1.25" são recusados: no padrão brasileiro o ponto não
+ *   separa decimais, e aceitar os dois sentidos tornaria "1.250" ambíguo;
+ * - "R$", "%" e espaços nas pontas são ignorados; sinal de menos é lido aqui
+ *   e recusado depois, na validação de cada campo;
+ * - vazio devolve null (dado ausente), nunca zero.
+ *
+ * O resultado é texto decimal (via Decimal.js); nada passa por `number`.
  */
 export function lerNumeroBR(entrada: string): { ok: true; valor: string | null } | { ok: false } {
-  const t = entrada.trim().replace(/\s/g, "").replace(/^R\$/, "").replace(/%$/, "");
+  const t = entrada.trim().replace(/^R\$\s*/, "").replace(/\s*%$/, "").trim();
   if (t === "") return { ok: true, valor: null };
-  let normal: string;
-  if (t.includes(",")) {
-    if (!/^-?\d{1,3}(\.\d{3})*(,\d+)?$|^-?\d+(,\d+)?$/.test(t)) return { ok: false };
-    normal = t.replace(/\./g, "").replace(",", ".");
-  } else if (/^-?\d{1,3}(\.\d{3}){2,}$/.test(t)) {
-    normal = t.replace(/\./g, "");
-  } else {
-    if (!/^-?\d+(\.\d+)?$/.test(t)) return { ok: false };
-    normal = t;
-  }
-  return { ok: true, valor: new Decimal(normal).toFixed() };
+  if (!/^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(t)) return { ok: false };
+  return { ok: true, valor: new Decimal(t.replace(/\./g, "").replace(",", ".")).toFixed() };
 }
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;

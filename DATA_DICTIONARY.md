@@ -81,6 +81,20 @@ Função `public.verificar_prontidao_banco()` (REV-05): `security definer`, exec
 
 Diferenças em relação ao projeto original: o custo de aquisição guarda o custo unitário final (a decomposição em nota, frete e tributos fica para quando houver importação de notas); o faturamento previsto ganhou tabela própria; `categorias_devolucao` e `precos_tabela` foram acrescentadas; centros de custo, critérios de rateio e mix de vendas continuam projetados.
 
+## Funções criadas na Fase 06
+
+Migration `20261214200000_projecao_comercial_vendedor.sql` ([ADR 0011](docs/adr/0011-projecao-comercial-e-historico.md)). Todas são `security definer`, `search_path` vazio, sem SQL dinâmico e sem escrita; executam só para usuário autenticado com perfil ativo (`anon` e `PUBLIC` revogados).
+
+| Função | Devolve | Nunca devolve |
+| --- | --- | --- |
+| `comercial_produtos(p_data date)` | produtos **ativos**: `id`, `codigo`, `marca`, `modelo`, `descricao`, `categoria`, `capacidade_ah`, `preco_tabela` e `status_preco` vigentes, `adicional_sem_devolucao` e `status_adicional` vigentes | custos, benefício da usada, despesas sobre o adicional |
+| `comercial_politica(p_data date)` | `desconto_maximo_vendedor` e `status_politica` vigentes | margem desejada, base de custo |
+| `comercial_condicoes(p_data date)` | `codigo`, `nome`, `modalidade`, `parcelas` vigentes | taxa efetiva, prazo |
+
+Migration `20261214180000_prontidao_menor_privilegio.sql` (F05-R02): revoga a execução de `verificar_prontidao_banco()` por `authenticated`.
+
+**Histórico de simulações:** a tabela `calculos_preco` continua projetada. A Fase 06 não grava simulações (o simulador não é registro de vendas); o resultado estruturado da análise já tem o formato do retrato futuro (ver ADR 0011).
+
 ### Leitura pelo motor (REV-04)
 
 Toda coluna `numeric` é pedida ao PostgREST como texto (`coluna:coluna::text`), com a sessão do usuário, então a RLS continua valendo. `src/modules/dados/numerico.ts` recusa `number`, transforma ausência em `pendente` e confere a coerência entre valor e status antes de criar o `Dado`. `src/modules/dados/parametros.ts` monta as entradas do motor a partir dos registros vigentes na data.

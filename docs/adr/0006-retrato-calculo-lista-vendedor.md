@@ -1,6 +1,6 @@
 # ADR 0006: Retrato de cada cálculo e lista separada para o vendedor
 
-- Situação: aceita
+- Situação: substituída em parte pela [ADR 0011](0011-projecao-comercial-e-historico.md) (Fase 06)
 - Data: 2026-12-11
 
 ## Contexto

@@ -174,6 +174,41 @@ Entradas CT-REF: C = R$ 100,00; T = 10%; V = 3%; G = 2% (Var = 15%); F = 15%; L 
 | CT-21 | Mesmas entradas duas vezes | Resultados idênticos |
 | CT-22 | Custo confirmado e tributo fictício | Status do preço: fictícia |
 
+## Fase 06: análise do preço de tabela e simulador (motor 1.3.0)
+
+Todas as fórmulas abaixo estão no motor (`analise.ts`, `desconto.ts`, `comercial.ts`). As telas só formatam.
+
+| Indicador | Fórmula | Calculado sobre |
+| --- | --- | --- |
+| Margem de contribuição | `MC = P·(1−Var) − C` | preço de tabela **e** preço-alvo comercial, mostrados lado a lado |
+| Margem de contribuição % | `MC / P` | idem |
+| Resultado operacional unitário estimado | `MO = MC − F·P` (não é lucro líquido) | idem |
+| Margem operacional estimada | `MO / P` | idem |
+| Acréscimo sobre o custo | `P / C − 1` (% do custo, não é margem) | idem |
+| Diferença para o alvo | `Ptab − Palvo comercial` e `(Ptab − Palvo comercial) / Palvo comercial` | — |
+| Despesas variáveis da venda | `cobrado · Var` | venda simulada |
+| Redução da contribuição | `MCtab − MCd` (em reais) e `1 − MCd / MCtab` (%) | venda simulada |
+| Desconto equivalente ao preço negociado | `d = 1 − Pneg / Ptab` (Pneg com até 2 casas, entre 0 e Ptab) | o preço cobrado volta exatamente a Pneg |
+
+**Classificação do preço** (`classificarPreco`), do mais grave ao melhor, usando só indicadores calculados:
+
+1. MC não calculável → **Dados insuficientes**.
+2. MC ≤ 0 → **Contribuição negativa**.
+3. MO não calculável (falta F) → **Dados insuficientes**.
+4. MO < 0 (preço abaixo do Peo) → **Contribuição insuficiente para cobrir o rateio estimado**.
+5. Preço-alvo não calculável → **Dados insuficientes**.
+6. P ≥ preço-alvo comercial → **Atinge a meta**; senão, **Abaixo da meta**.
+
+Com dados fictícios ou estimados, a classificação é leitura de simulação, nunca recomendação definitiva nem autorização de venda.
+
+**Comparação de condições de pagamento:** cada condição tem seu `Var = T + V + G`, com o mesmo desconto e a mesma base de custo; a diferença é contra a condição de referência da política. A taxa G já inclui a antecipação (H-01): nada é somado em duplicidade.
+
+**Visão do Vendedor** (`simularVendaVendedor`): usa só preço de tabela, limite e adicional. O preço mínimo autorizado é `Ptab·(1 − limite)` arredondado **para cima** (10,06 com 10% → 9,06; 9,05 pede autorização do gestor). Sem política vigente, sem limite, produto inativo, preço ausente ou adicional ausente (quando o cliente não devolve a usada) → **Dados insuficientes**, nunca aprovação automática.
+
+### Leitura de números digitados (F05-R03)
+
+`lerNumeroBR` segue a convenção brasileira estrita: vírgula é o separador decimal; ponto só vale como separador de milhar em grupos de 3 (`1.250,50` → 1250.50; `1.250` → 1250); `12.5` e `1.25` são recusados para não haver ambiguidade; `R$`, `%` e espaços nas pontas são ignorados; vazio vira "sem valor" (nunca zero). O resultado sai como texto decimal (Decimal.js), nunca como `number`. Limites de casas e de valor por campo continuam na validação de cada cadastro.
+
 ## Implementação
 
 O motor está em [`src/modules/pricing-engine`](src/modules/pricing-engine). É código puro: uma regra de lint impede que ele importe qualquer coisa além de `decimal.js` e dos próprios arquivos, ou que acesse rede e variáveis de ambiente.

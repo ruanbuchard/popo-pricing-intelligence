@@ -19,7 +19,6 @@ const TELAS: [string, string][] = [
   ["/configuracoes/politica-precos", "11-politica-precos"],
   ["/administracao/auditoria", "12-auditoria"],
   ["/administracao/configuracoes", "13-configuracoes"],
-  ["/inteligencia/precificacao", "14-precificacao-em-desenvolvimento"],
   ["/configuracoes/tributos?acao=novo&ent=tributos_venda", "15-formulario-tributo"],
 ];
 

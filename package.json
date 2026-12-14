@@ -1,6 +1,6 @@
 {
   "name": "popo-pricing-intelligence",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -17,7 +17,7 @@
     "db:lint": "supabase db lint --level error",
     "test:e2e": "playwright test --trace off",
     "db:demo": "bash scripts/carregar-demo-local.sh",
-    "test:integracao": "POPO_INTEGRACAO_URL=http://127.0.0.1:54321 POPO_INTEGRACAO_CHAVE=$(supabase status -o env | grep '^PUBLISHABLE_KEY=' | cut -d= -f2- | tr -d '\\\"') vitest run src/modules/dados"
+    "test:integracao": "POPO_INTEGRACAO_URL=http://127.0.0.1:54321 POPO_INTEGRACAO_CHAVE=$(supabase status -o env | grep '^PUBLISHABLE_KEY=' | cut -d= -f2- | tr -d '\\\"') vitest run src/modules/dados src/modules/analise"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

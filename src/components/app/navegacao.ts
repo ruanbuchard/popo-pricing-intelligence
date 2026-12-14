@@ -21,8 +21,8 @@ export const NAVEGACAO: { grupo: string; itens: ItemNav[] }[] = [
   {
     grupo: "Inteligência financeira",
     itens: [
-      { rotulo: "Precificação", href: "/inteligencia/precificacao", icone: "precificacao", emDesenvolvimento: "Fase 06" },
-      { rotulo: "Simulador comercial", href: "/inteligencia/simulador", icone: "simulador", emDesenvolvimento: "Fase 06" },
+      { rotulo: "Precificação", href: "/inteligencia/precificacao", icone: "precificacao", papeis: FIN },
+      { rotulo: "Simulador comercial", href: "/inteligencia/simulador", icone: "simulador" },
       { rotulo: "Analista IA", href: "/inteligencia/analista-ia", icone: "ia", emDesenvolvimento: "Fase 08" },
     ],
   },
