@@ -155,12 +155,12 @@ export async function carregarParametrosProduto(
     custoAquisicao,
     custoReposicao,
     entradasPreco: {
-      custo: baseCusto === "reposicao" ? custoReposicao : baseCusto === "aquisicao" ? custoAquisicao : dadoPendente("Política de preços sem base de custo vigente"),
+      custo: baseCusto === "reposicao" ? custoReposicao : baseCusto === "aquisicao" ? custoAquisicao : dadoPendente("Metas de rentabilidade sem base de custo vigente"),
       tributos: somarComponentes(tributos.map((l) => paraDadoSeguro(l.taxa, l.status_dado, "Tributo")), "tributos"),
       despesasVariaveis: somarComponentes(variaveis.map((l) => paraDadoSeguro(l.taxa, l.status_dado, "Despesa variável")), "despesas variáveis"),
       condicaoPagamento: condicao,
       despesasFixasRateadas: rateio.percentual,
-      margemDesejada: politica ? paraDadoSeguro(politica.margem_desejada, politica.status_dado, "Margem desejada") : dadoPendente("Política de preços sem vigência na data"),
+      margemDesejada: politica ? paraDadoSeguro(politica.margem_desejada, politica.status_dado, "Margem operacional desejada") : dadoPendente("Metas de rentabilidade sem vigência na data"),
     },
     limiteVendedor: typeof limiteBruto === "string" ? limiteBruto : null,
     bateriaUsada: regra

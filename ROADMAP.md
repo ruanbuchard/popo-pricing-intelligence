@@ -12,10 +12,13 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 04.1 | Correções da auditoria técnica e financeira (AUD-01 a AUD-10) | Concluída, em produção (v0.2.0) |
 | 04.2 | Encerramento da auditoria: REV-01 a REV-03 no motor | Em homologação |
 | 05 | Cadastros, custos e parâmetros com vigência e qualidade de dados | Em homologação (v0.3.0) |
-| 06 | Precificação, simulador comercial, bateria usada e visão do Vendedor | Em homologação (v0.4.0) |
-| 07 | Painel de rentabilidade e ponto de equilíbrio | Planejada |
-| 08 | Analista de IA (OpenAI Responses API) | Planejada |
-| 09 | Testes ponta a ponta (Playwright), homologação e publicação | Planejada |
+| 06 | Precificação e simulador financeiro | Em homologação (v0.4.0) |
+| 06.1 | Realinhamento estratégico do produto | Em homologação (v0.4.0) |
+| 07 | Dashboard financeiro | Próxima (aguarda autorização) |
+| 08 | Analista financeiro integrado à OpenAI API | Planejada |
+| 09 | Homologação final | Planejada |
+
+O escopo não cresce antes da integração com IA (Fase 08).
 
 ## Critérios obrigatórios da Fase 05
 
@@ -39,9 +42,30 @@ Se o prazo apertar, cortamos nesta ordem, sem tocar no núcleo (motor financeiro
 
 O analista de IA é essencial para a apresentação e **não** entra no plano de corte. O sistema continua funcionando sem ele (requisito de segurança), mas ele será entregue.
 
-## Planejado fora das fases atuais
+## Evoluções financeiras futuras (backlog, NÃO implementadas)
 
-- Despesas variáveis em reais por unidade (ver [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md)).
+Registradas no realinhamento de 14/12/2026. Nenhuma delas existe no sistema hoje.
+
+| Evolução | Situação |
+| --- | --- |
+| Composição detalhada do custo efetivo de aquisição | Futura |
+| Despesas variáveis unitárias em reais (ver [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md)) | Futura |
+| Evolução percentual dos custos | Futura |
+| Análise de sensibilidade ao faturamento previsto | Futura |
+| Simulação de aumento dos custos de aquisição | Futura |
+| Simulação de aumento das despesas | Futura |
+| Ponto de equilíbrio mensal da empresa ou segmento | Futura |
+| Margem de contribuição global ponderada pelo volume efetivo das vendas | Futura |
+| Validação do impacto econômico das baterias usadas | Futura |
+
+## Implementadas, mas fora do foco atual
+
+Existem no código, no banco e nos testes, mas não fazem parte da demonstração do MVP:
+
+| Funcionalidade | Condição para voltar |
+| --- | --- |
+| Comparativo de margem com e sem devolução da bateria usada | Validar a relevância econômica da bateria usada |
+| Consulta comercial do Vendedor e autorização de descontos | Decisão do proprietário depois do MVP |
 
 ## Fora do escopo do MVP
 

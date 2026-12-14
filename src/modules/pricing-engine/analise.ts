@@ -19,8 +19,24 @@ export type ClassificacaoPreco =
   | "atinge_meta"
   | "abaixo_meta"
   | "contribuicao_insuficiente"
+  | "contribuicao_nula"
   | "contribuicao_negativa"
   | "dados_insuficientes";
+
+/** Sinal da margem de contribuição: negativa (MC < 0), nula (MC = 0) ou positiva (MC > 0). */
+export type SinalContribuicao = "negativa" | "nula" | "positiva";
+
+export function sinalContribuicao(mc: Decimal | null): SinalContribuicao | null {
+  if (mc === null) return null;
+  if (mc.isZero()) return "nula";
+  return mc.lt(0) ? "negativa" : "positiva";
+}
+
+export const SINAIS_CONTRIBUICAO: Record<SinalContribuicao, string> = {
+  negativa: "Contribuição negativa: a venda não cobre custo e despesas variáveis.",
+  nula: "Contribuição nula: a venda só cobre custo e despesas variáveis, sem sobra.",
+  positiva: "Contribuição positiva: sobra valor para despesas fixas e resultado.",
+};
 
 /** Textos das classificações. Nenhuma delas autoriza uma venda real: os dados do MVP são fictícios. */
 export const CLASSIFICACOES: Record<ClassificacaoPreco, { titulo: string; explicacao: string; tom: "positivo" | "atencao" | "negativo" | "neutro" }> = {
@@ -37,6 +53,11 @@ export const CLASSIFICACOES: Record<ClassificacaoPreco, { titulo: string; explic
   contribuicao_insuficiente: {
     titulo: "Contribuição insuficiente para cobrir o rateio estimado",
     explicacao: "Cada venda contribui, mas não o bastante para pagar a parte estimada das despesas fixas.",
+    tom: "negativo",
+  },
+  contribuicao_nula: {
+    titulo: "Contribuição nula",
+    explicacao: "O preço cobre exatamente custo e despesas variáveis: nada sobra para as despesas fixas.",
     tom: "negativo",
   },
   contribuicao_negativa: {
@@ -62,7 +83,8 @@ export function classificarPreco(i: {
   precoAlvoComercial: Decimal | null;
 }): ClassificacaoPreco {
   if (i.margemContribuicao === null) return "dados_insuficientes";
-  if (i.margemContribuicao.lte(0)) return "contribuicao_negativa";
+  if (i.margemContribuicao.lt(0)) return "contribuicao_negativa";
+  if (i.margemContribuicao.isZero()) return "contribuicao_nula";
   if (i.resultadoOperacional === null) return "dados_insuficientes";
   if (i.resultadoOperacional.lt(0)) return "contribuicao_insuficiente";
   if (i.precoAlvoComercial === null || i.preco === null) return "dados_insuficientes";
@@ -92,6 +114,14 @@ export interface AnalisePreco {
   diferencaAbsoluta: Decimal | null;
   /** (Preço de tabela − preço-alvo comercial) / preço-alvo comercial. */
   diferencaPercentual: Decimal | null;
+  /**
+   * Reajuste necessário para atingir o preço-alvo: (Palvo comercial − Ptab) / Ptab.
+   * Base é o preço ATUAL (diferente de `diferencaPercentual`, cuja base é o alvo).
+   * Negativo quando o preço atual já passa do alvo.
+   */
+  reajusteNecessario: Decimal | null;
+  /** Sinal da margem de contribuição no preço de tabela. */
+  sinalContribuicao: SinalContribuicao | null;
   classificacao: ClassificacaoPreco;
   erros: ErroCalculo[];
   /** Linhas extras da memória de cálculo (as do preço-alvo estão em `precos.memoria`). */
@@ -173,6 +203,7 @@ export function analisarPreco(entradas: EntradasPreco & { precoTabela: Dado }): 
 
   let diferencaAbsoluta: Decimal | null = null;
   let diferencaPercentual: Decimal | null = null;
+  let reajusteNecessario: Decimal | null = null;
   if (tabela.preco !== null && precos.precoAlvoComercial !== null) {
     diferencaAbsoluta = tabela.preco.minus(precos.precoAlvoComercial);
     diferencaPercentual = diferencaAbsoluta.div(precos.precoAlvoComercial);
@@ -180,6 +211,15 @@ export function analisarPreco(entradas: EntradasPreco & { precoTabela: Dado }): 
       { resultado: "Diferença para o preço-alvo", formula: "Δ = Ptab − Palvo comercial", valor: diferencaAbsoluta.toString() },
       { resultado: "Diferença % para o preço-alvo", formula: "Δ% = Δ / Palvo comercial", valor: diferencaPercentual.toString() },
     );
+    // Ptab > 0 já validado: o denominador nunca é zero.
+    if (tabela.preco.gt(0)) {
+      reajusteNecessario = precos.precoAlvoComercial.minus(tabela.preco).div(tabela.preco);
+      memoria.push({
+        resultado: "Reajuste necessário para atingir o preço-alvo",
+        formula: "Reajuste = (Palvo comercial − Ptab) / Ptab",
+        valor: reajusteNecessario.toString(),
+      });
+    }
   }
 
   const classificacao = classificarPreco({
@@ -197,6 +237,8 @@ export function analisarPreco(entradas: EntradasPreco & { precoTabela: Dado }): 
     alvo,
     diferencaAbsoluta,
     diferencaPercentual,
+    reajusteNecessario,
+    sinalContribuicao: sinalContribuicao(tabela.margemContribuicao),
     classificacao,
     erros,
     memoria,

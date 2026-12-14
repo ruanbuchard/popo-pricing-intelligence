@@ -69,6 +69,8 @@ Cada regra tem um código usado nos nomes dos testes automatizados. Regras marca
 
 ## Vendas e descontos (RN-V)
 
+> Desde 14/12/2026, RN-V02 e RN-V04 (limite e bloqueio do Vendedor) continuam valendo no banco, mas a autorização de descontos é funcionalidade futura. O Simulador financeiro mede o impacto do desconto; não autoriza vendas.
+
 | Código | Regra |
 | --- | --- |
 | RN-V01 | Desconto é % sobre o preço de tabela; um por venda, sem acumular |
@@ -79,12 +81,24 @@ Cada regra tem um código usado nos nomes dos testes automatizados. Regras marca
 
 ## Bateria usada (RN-B)
 
+> **Funcionalidade futura (14/12/2026).** Módulos, tabelas, migrations e testes estão preservados, mas o comparativo com e sem devolução saiu do fluxo principal e do menu. O benefício econômico **não** é incorporado ao custo sem validação da metodologia.
+
 | Código | Regra |
 | --- | --- |
 | RN-B01 | O efeito da bateria usada (sucata − abatimento) aparece em linha própria |
 | RN-B02 | No MVP, o preço oficial não considera esse efeito; a tela mostra a margem com e sem ele |
 | RN-B03 | Abatimento e sucata nunca são lançados também como desconto ou redução de custo |
 | RN-B04 | O preço de tabela pressupõe a entrega da bateria usada; a opção "sem bateria usada" soma um acréscimo configurável |
+
+## Indicadores de preço (RN-I, realinhamento de 14/12/2026)
+
+| Código | Regra |
+| --- | --- |
+| RN-I01 | Reajuste necessário = (Preço-alvo comercial − Preço atual) ÷ Preço atual. Não confundir com a diferença percentual sobre o preço-alvo. Sem preço atual, sem preço-alvo ou com preço atual zero, fica pendente |
+| RN-I02 | Contribuição negativa: MC < 0. Contribuição nula: MC = 0. Contribuição positiva: MC > 0 |
+| RN-I03 | Resultado operacional é sempre "estimado", nunca lucro líquido nem resultado contábil realizado |
+| RN-I04 | O preço que só cobre os custos variáveis é chamado "limite de cobertura dos custos variáveis", nunca "preço mínimo praticável" |
+| RN-I05 | Volume adicional = quanto vender a mais para preservar a contribuição total nas condições simuladas |
 
 ## Analista de IA (RN-IA)
 

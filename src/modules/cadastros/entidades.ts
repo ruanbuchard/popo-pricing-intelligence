@@ -203,19 +203,20 @@ export const ENTIDADES: Record<ChaveEntidade, Entidade> = {
     ordenarPor: [{ coluna: "parcelas", crescente: true }, { coluna: "codigo", crescente: true }],
   },
   politicas_preco: {
-    chave: "politicas_preco", titulo: "Política de preços", singular: "política de preços", modo: "vigencia", qualidade: true,
-    descricao: "Margem operacional desejada, limite de desconto do Vendedor e base de custo. Só uma política vale por vez.",
+    chave: "politicas_preco", titulo: "Metas de rentabilidade", singular: "meta de rentabilidade", modo: "vigencia", qualidade: true,
+    descricao: "Margem operacional desejada, base de custo e condição de pagamento de referência usadas na formação de preços. Só uma meta vale por vez.",
     campos: [
       { nome: "margem_desejada", rotulo: "Margem operacional desejada (%)", tipo: "percentual", valorFinanceiro: true, listar: true, minimo: "0", maximoExclusivo: "1" },
       {
-        nome: "desconto_maximo_vendedor", rotulo: "Limite de desconto do Vendedor (%)", tipo: "percentual", listar: true, minimo: "0", maximoExclusivo: "1",
-        ajuda: "Vazio = não configurado: todo desconto vai para o Gestor. O preço mínimo é arredondado para cima.",
-      },
-      {
-        nome: "base_custo", rotulo: "Base de custo", tipo: "opcoes", obrigatorio: true, listar: true,
+        nome: "base_custo", rotulo: "Base de custo da precificação", tipo: "opcoes", obrigatorio: true, listar: true,
         opcoes: [{ valor: "aquisicao", rotulo: "Custo de aquisição" }, { valor: "reposicao", rotulo: "Custo de reposição" }],
       },
-      { nome: "condicao_pagamento_referencia", rotulo: "Condição de referência (código)", tipo: "codigo", listar: true, ajuda: "Ex.: CREDITO-VISTA." },
+      { nome: "condicao_pagamento_referencia", rotulo: "Condição de pagamento de referência (código)", tipo: "codigo", listar: true, ajuda: "Ex.: CREDITO-VISTA. É a condição usada no preço-alvo e na comparação das simulações." },
+      {
+        // Parâmetro comercial preservado (realinhamento): fora do foco do MVP, não aparece na lista.
+        nome: "desconto_maximo_vendedor", rotulo: "Limite de desconto do Vendedor (%) · funcionalidade futura", tipo: "percentual", listar: false, minimo: "0", maximoExclusivo: "1",
+        ajuda: "Opcional. Parâmetro comercial preservado para a futura consulta do Vendedor; não entra na formação de preços.",
+      },
     ],
     ordenarPor: [{ coluna: "vigencia_inicio", crescente: false }],
   },

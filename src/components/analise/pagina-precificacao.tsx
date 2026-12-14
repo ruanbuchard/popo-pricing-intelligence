@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { type Busca, lerFiltros } from "@/modules/analise/parametros-url";
 import { type AnaliseProduto, analisarProduto, listarCondicoes, listarProdutos } from "@/modules/analise/precificacao";
 import { hojeSP } from "@/modules/cadastros/formatar";
+import { SINAIS_CONTRIBUICAO } from "@/modules/pricing-engine";
 import { Aviso, CartaoIndicador, Linha, Nota, QualidadeCurta, TOM_CLASSIFICACAO } from "./blocos";
 import { FormularioFiltros } from "./filtros";
 import { ROTULO_BASE, dataBR, markup, moeda, percentual } from "./formato";
@@ -102,14 +103,15 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
       </section>
 
       <Aviso tom={cls} titulo={`Situação do preço atual: ${p.classificacaoTitulo}`}>
+        {p.sinalContribuicao ? <strong className="mr-1">{SINAIS_CONTRIBUICAO[p.sinalContribuicao]}</strong> : null}
         {p.classificacaoExplicacao} Com dados fictícios ou estimados, esta é uma leitura de simulação, não uma recomendação definitiva.
       </Aviso>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CabecalhoCard titulo="Composição financeira" descricao={`Base de custo: ${ROTULO_BASE[a.contexto.baseCusto]}${a.contexto.baseCustoPolitica && a.contexto.baseCustoPolitica !== a.contexto.baseCusto ? " (a política usa a outra base; alterado para análise)" : " (base da política vigente)"}.`} />
+          <CabecalhoCard titulo="Composição financeira" descricao={`Base de custo: ${ROTULO_BASE[a.contexto.baseCusto]}${a.contexto.baseCustoPolitica && a.contexto.baseCustoPolitica !== a.contexto.baseCusto ? " (as metas usam a outra base; alterado para análise)" : " (base das metas de rentabilidade vigentes)"}.`} />
           <dl className="px-5 py-2">
-            {a.parametros.filter((x) => !["beneficio", "despesasAdicional", "adicional", "precoTabela"].includes(x.chave)).map((x) => (
+            {a.parametros.filter((x) => x.chave !== "precoTabela").map((x) => (
               <Linha
                 key={x.chave}
                 rotulo={`${x.nome} (${x.simbolo})`}
@@ -157,11 +159,12 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
               </tbody>
             </table>
             <dl className="mt-3 rounded-md bg-fundo px-3">
-              <Linha rotulo="Diferença (tabela − alvo)" valor={moeda(p.diferencaAbsoluta)} forte />
-              <Linha rotulo="Diferença percentual sobre o alvo" valor={percentual(p.diferencaPercentual)} />
+              <Linha rotulo="Reajuste necessário para atingir o preço-alvo" ajuda="(Preço-alvo − preço atual) ÷ preço atual" valor={percentual(p.reajusteNecessario)} forte />
+              <Linha rotulo="Diferença em reais (tabela − alvo)" valor={moeda(p.diferencaAbsoluta)} />
+              <Linha rotulo="Diferença percentual sobre o preço-alvo" ajuda="Base é o preço-alvo; não é o reajuste" valor={percentual(p.diferencaPercentual)} />
             </dl>
             <div className="mt-3 space-y-1">
-              <Nota>Resultado operacional estimado = margem de contribuição − rateio estimado das despesas fixas. Não é lucro líquido.</Nota>
+              <Nota>Resultado operacional estimado = margem de contribuição − rateio estimado das despesas fixas. É uma estimativa: não é lucro líquido nem resultado contábil realizado.</Nota>
               <Nota>Margem de contribuição é % do preço; acréscimo sobre o custo é % do custo. São conceitos diferentes.</Nota>
             </div>
           </div>
@@ -169,29 +172,36 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
       </div>
 
       <Card>
-        <CabecalhoCard titulo="Preços de equilíbrio e markup" descricao="Referências para negociação. Cada uma mostra a qualidade dos dados de que depende." />
+        <CabecalhoCard titulo="Preços de referência" descricao="Três degraus para negociar. Cada um mostra a qualidade dos dados de que depende." />
         <div className="grid gap-6 px-5 py-4 md:grid-cols-3">
           <div>
             <dl>
-              <Linha rotulo="Equilíbrio da contribuição (Pec)" ajuda="Abaixo dele, a venda não cobre custo e despesas variáveis." valor={moeda(p.precoEquilibrioContribuicao)} forte />
-              <Linha rotulo="Preço mínimo praticável" ajuda="Pec arredondado para cima." valor={moeda(p.precoMinimoPraticavel)} />
+              <Linha
+                rotulo="Limite de cobertura dos custos variáveis"
+                ajuda="Arredondado para cima. Nesse preço a contribuição é praticamente nula: cobre custo e despesas variáveis, mas nada das despesas fixas. Não é um preço sustentável."
+                valor={moeda(p.precoMinimoPraticavel)}
+                forte
+              />
             </dl>
             <QualidadeCurta q={p.indicadores.contribuicao} />
           </div>
           <div>
             <dl>
-              <Linha rotulo="Equilíbrio operacional estimado (Peo)" ajuda="Cobre também o rateio estimado das despesas fixas." valor={moeda(p.precoEquilibrioOperacional)} forte />
+              <Linha rotulo="Preço de equilíbrio operacional estimado" ajuda="Cobre também o rateio estimado das despesas fixas: resultado operacional estimado zero." valor={moeda(p.precoEquilibrioOperacional)} forte />
             </dl>
             <QualidadeCurta q={p.indicadores.operacional} />
           </div>
           <div>
             <dl>
-              <Linha rotulo="Markup divisor" ajuda="1 − (Var + F + L)" valor={markup(p.markupDivisor)} />
-              <Linha rotulo="Markup multiplicador" ajuda="1 ÷ markup divisor" valor={markup(p.markupMultiplicador)} forte />
-              <Linha rotulo="Preço-alvo exato" valor={moeda(p.precoAlvo)} />
+              <Linha rotulo="Preço-alvo" ajuda="Cobre custos, despesas, rateio estimado e a margem operacional desejada." valor={moeda(p.precoAlvoComercial)} forte />
+              <Linha rotulo="Markup multiplicador" ajuda="Custo × markup = preço-alvo" valor={markup(p.markupMultiplicador)} />
+              <Linha rotulo="Acréscimo sobre o custo no preço-alvo" valor={percentual(p.alvo.acrescimoSobreCusto)} />
             </dl>
             <QualidadeCurta q={p.indicadores.alvo} />
           </div>
+        </div>
+        <div className="px-5 pb-4">
+          <Nota>O markup divisor, o preço de equilíbrio da contribuição exato e o preço-alvo exato estão na memória de cálculo.</Nota>
         </div>
       </Card>
 

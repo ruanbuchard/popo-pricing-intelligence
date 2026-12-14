@@ -23,6 +23,9 @@ test.describe("Gestor", () => {
     await expect(cards).toContainText("R$ 588,24");
     await expect(cards).toContainText("R$ 72,50");
     await expect(page.getByText("Situação do preço atual: Contribuição insuficiente para cobrir o rateio estimado")).toBeVisible();
+    await expect(page.locator("dt", { hasText: "Reajuste necessário para atingir o preço-alvo" }).locator("xpath=following-sibling::dd[1]")).toContainText("17,65%");
+    await expect(page.locator("dt", { hasText: "Limite de cobertura dos custos variáveis" }).first()).toBeVisible();
+    await expect(page.getByText("Preço mínimo praticável")).toHaveCount(0);
 
     await page.getByLabel("Base de custo").selectOption("reposicao");
     await page.getByRole("button", { name: "Analisar" }).click();
@@ -48,41 +51,41 @@ test.describe("Gestor", () => {
     await expect(cards).toContainText("—");
   });
 
-  test("simulador: atalhos de 7% e 10%, sem devolução e comparação de pagamentos", async ({ page }) => {
+  test("simulador financeiro: atalhos de 7% e 10%, redução da contribuição e pagamentos", async ({ page }) => {
     await page.goto(`/inteligencia/simulador?produto=${VOL60}&data=${DATA}`);
+    await expect(page.getByRole("heading", { name: "Simulador financeiro", level: 1 })).toBeVisible();
     const resultado = page.getByRole("region", { name: "Resultado da simulação" });
     await expect(resultado).toContainText("R$ 500,00");
     await page.getByRole("link", { name: "7%" }).click();
     await expect(resultado).toContainText("R$ 465,00");
-    await expect(page.getByText("Desconto fora da política comercial")).toBeVisible();
     await page.getByRole("link", { name: "10%" }).click();
     await expect(resultado).toContainText("R$ 450,00");
-
-    await page.getByLabel("Bateria usada").selectOption("nao");
-    await page.getByRole("button", { name: "Simular" }).click();
-    await expect(resultado).toContainText("R$ 520,00");
+    await expect(resultado).toContainText("R$ 42,25");
     await expect(page.getByText("Um desconto de 10% no preço reduz a margem de contribuição em 58,28%")).toBeVisible();
     const pagamentos = page.getByRole("table", { name: "Comparação de condições de pagamento" });
     await expect(pagamentos.getByRole("row", { name: /PIX/ })).toContainText("+R$ 11,25");
+    // Realinhamento: sem bateria usada nem autorização de venda no fluxo principal.
+    await expect(page.getByText(/Bateria usada|fora da política|Vendedor pode/i).filter({ visible: true })).toHaveCount(0);
   });
 
   test("simulador: preço negociado vira desconto equivalente", async ({ page }) => {
     await page.goto(`/inteligencia/simulador?produto=${VOL60}&data=${DATA}`);
-    await page.getByLabel("Ou preço negociado (R$)").fill("477,77");
+    await page.getByLabel("Ou preço simulado (R$)").fill("477,77");
     await page.getByRole("button", { name: "Simular" }).click();
     await expect(page.getByRole("region", { name: "Resultado da simulação" })).toContainText("R$ 477,77");
-    await expect(page.getByText("a partir do preço negociado")).toBeVisible();
+    await expect(page.getByText("a partir do preço simulado")).toBeVisible();
   });
 });
 
-test.describe("Vendedor", () => {
+test.describe("Vendedor (fora do foco do MVP; restrições preservadas)", () => {
   test.beforeEach(async ({ page }) => {
     await entrar(page, "vendedor@popo.local");
   });
 
-  test("consulta comercial: dentro e fora da política, sem dados financeiros no HTML", async ({ page }) => {
-    await page.getByRole("navigation", { name: "Menu principal" }).getByRole("link", { name: "Simulador comercial" }).click();
+  test("consulta comercial preservada (funcionalidade futura): sem dados financeiros no HTML", async ({ page }) => {
+    await page.goto("/inteligencia/simulador");
     await expect(page.getByRole("heading", { name: "Consulta de preço" })).toBeVisible();
+    await expect(page.getByText("Funcionalidade futura, fora do foco atual do MVP")).toBeVisible();
     await page.getByLabel("Bateria", { exact: true }).selectOption(VOL60);
     await page.getByLabel("Desconto pretendido (%)").fill("5");
     await page.getByRole("button", { name: "Calcular" }).click();

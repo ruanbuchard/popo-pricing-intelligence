@@ -1,5 +1,5 @@
 /**
- * Fase 06: inteligência de precificação e simulador comercial (Gestor e Administrador).
+ * Fase 06: inteligência de precificação e simulador financeiro (Gestor e Administrador).
  *
  * Fluxo: Supabase (sessão do usuário, RLS) → carregarParametrosProduto → motor
  * financeiro → resultado estruturado em texto. A tela só formata; nenhuma
@@ -15,16 +15,16 @@ import {
   type LinhaMemoria,
   type Qualidade,
   CLASSIFICACOES,
-  REGRA_DESCONTO_ADICIONAL,
   VERSAO_MOTOR,
   analisarPreco,
   classificarPreco,
+  sinalContribuicao,
+  type SinalContribuicao,
   compararCondicoes,
   descontoEquivalente,
   lerDecimal,
   percentualVariavelDe,
   selecionarBaseCusto,
-  simularBateriaUsada,
   simularDesconto,
 } from "@/modules/pricing-engine";
 import { carregarParametrosProduto, carregarRateio } from "@/modules/dados/parametros";
@@ -78,8 +78,7 @@ export interface CenarioDesconto {
   /** Explicação quando o volume adicional não é calculável. */
   volumeExplicacao: string | null;
   classificacao: ClassificacaoPreco;
-  foraDaPolitica: boolean;
-  precoMinimoVendedor: Texto;
+  sinalContribuicao: SinalContribuicao | null;
   qualidade: { venda: Qualidade; operacional: Qualidade; comparacaoTabela: Qualidade };
 }
 
@@ -121,6 +120,8 @@ export interface AnaliseProduto {
     alvo: Record<"margemContribuicao" | "margemContribuicaoPercentual" | "resultadoOperacional" | "margemOperacional" | "acrescimoSobreCusto", Texto>;
     diferencaAbsoluta: Texto;
     diferencaPercentual: Texto;
+    reajusteNecessario: Texto;
+    sinalContribuicao: SinalContribuicao | null;
     classificacao: ClassificacaoPreco;
     classificacaoTitulo: string;
     classificacaoExplicacao: string;
@@ -133,7 +134,6 @@ export interface AnaliseProduto {
     descontoOrigem: "informado" | "preco_negociado";
     precoNegociado: string | null;
     erroPrecoNegociado: string | null;
-    devolucao: boolean;
     principal: CenarioDesconto;
     cenarios: CenarioDesconto[];
     condicoes: Array<{
@@ -149,19 +149,6 @@ export interface AnaliseProduto {
       ehReferencia: boolean;
       qualidade: Qualidade;
     }>;
-    bateriaUsada: {
-      adicional: Texto;
-      beneficio: Texto;
-      percentualDespesasAdicional: Texto;
-      precoBateriaNova: Texto;
-      comDevolucao: { receita: Texto; margemContribuicao: Texto; margemContribuicaoPercentual: Texto } | null;
-      semDevolucao: { receita: Texto; margemContribuicao: Texto; margemContribuicaoPercentual: Texto } | null;
-      diferencaMargem: Texto;
-      adicionalMinimo: Texto;
-      adicionalCompensa: boolean | null;
-      indicadores: Record<"comDevolucao" | "semDevolucao" | "comparacao" | "adicionalMinimo", Qualidade>;
-      erros: string[];
-    };
   };
   faltantes: string[];
   hipoteses: string[];
@@ -207,6 +194,7 @@ const LIMITACOES = [
   "Todos os dados do MVP são fictícios: nenhum resultado é preço definitivo nem autorização de venda real.",
   "O resultado operacional é uma estimativa unitária; não é lucro líquido nem considera impostos sobre o lucro.",
   "O simulador não grava vendas nem altera o preço cadastrado.",
+  "Bateria usada (com e sem devolução) fica fora da análise principal do MVP: evolução futura, condicionada à validação do seu impacto econômico.",
 ];
 
 function volumeExplicacao(s: ReturnType<typeof simularDesconto>): string | null {
@@ -241,8 +229,7 @@ function cenario(rotulo: string, desconto: string, s: ReturnType<typeof simularD
       preco: s.precoCobrado,
       precoAlvoComercial,
     }),
-    foraDaPolitica: s.precoCobrado !== null && !s.aprovadoParaVendedor,
-    precoMinimoVendedor: t(s.precoMinimoVendedor),
+    sinalContribuicao: sinalContribuicao(s.margemContribuicao),
     qualidade: { venda: s.indicadores.venda, operacional: s.indicadores.operacional, comparacaoTabela: s.indicadores.comparacaoTabela },
   };
 }
@@ -256,7 +243,6 @@ export interface OpcoesAnalise {
   desconto?: string;
   /** Preço negociado em texto decimal (ponto). Se válido, substitui o desconto. */
   precoNegociado?: string;
-  devolucao?: boolean;
 }
 
 /** Monta a análise completa de um produto. Lança erro se o produto não existir ou não puder ser lido. */
@@ -329,18 +315,6 @@ export async function analisarProduto(client: SupabaseClient, o: OpcoesAnalise):
     condicaoReferencia,
   );
 
-  const bu = simularBateriaUsada({
-    precoTabela: params.precoTabela,
-    desconto,
-    custo,
-    percentualVariavel: Var,
-    adicionalSemDevolucao: params.bateriaUsada.adicionalSemDevolucao,
-    percentualVariavelAdicional: params.bateriaUsada.percentualVariavelAdicional,
-    beneficioLiquidoBateriaUsada: params.bateriaUsada.beneficioLiquidoBateriaUsada,
-    custoJaAbateBateriaUsada: false,
-  });
-  const cen = (c: { receita: Decimal; margemContribuicao: Decimal; margemContribuicaoPercentual: Decimal } | null) =>
-    c ? { receita: t(c.receita), margemContribuicao: t(c.margemContribuicao), margemContribuicaoPercentual: t(c.margemContribuicaoPercentual) } : null;
 
   const condAtual = condicoes.find((c) => c.codigo === codigoCondicao);
   const dataBR = o.data.split("-").reverse().join("/");
@@ -356,19 +330,10 @@ export async function analisarProduto(client: SupabaseClient, o: OpcoesAnalise):
     parametro("condicaoPagamento", `Taxa da condição (${condAtual?.nome ?? codigoCondicao})`, "G", "percentual", entradas.condicaoPagamento, `Condições de pagamento, vigente em ${dataBR}`),
     parametro("percentualVariavel", "Percentual variável", "Var", "percentual", Var, "Calculado: T + V + G"),
     parametro("despesasFixasRateadas", "Rateio das despesas fixas", "F", "percentual", entradas.despesasFixasRateadas ?? { valor: null, status: "pendente" }, "Calculado: despesas fixas ÷ faturamento previsto (estimativa)"),
-    parametro("margemDesejada", "Margem desejada", "L", "percentual", entradas.margemDesejada ?? { valor: null, status: "pendente" }, `Política de preços vigente em ${dataBR}`),
-    parametro("adicional", "Adicional sem devolução", "A", "moeda", params.bateriaUsada.adicionalSemDevolucao, `Regras de bateria usada (${p.categoria_devolucao?.nome ?? "sem categoria"})`),
-    parametro("beneficio", "Benefício líquido da bateria usada", "B", "moeda", params.bateriaUsada.beneficioLiquidoBateriaUsada, "Regras de bateria usada"),
-    parametro("despesasAdicional", "Despesas sobre o adicional", "VarA", "percentual", params.bateriaUsada.percentualVariavelAdicional, "Regras de bateria usada"),
+    parametro("margemDesejada", "Margem operacional desejada", "L", "percentual", entradas.margemDesejada ?? { valor: null, status: "pendente" }, `Metas de rentabilidade vigentes em ${dataBR}`),
   ];
 
-  const faltantes = [
-    ...new Set([
-      ...analise.indicadores.comparacaoMeta.faltantes,
-      ...bu.faltantes,
-      ...(params.limiteVendedor === null ? ["Limite de desconto do Vendedor"] : []),
-    ]),
-  ];
+  const faltantes = [...new Set(analise.indicadores.comparacaoMeta.faltantes)];
 
   const pr = analise.precos;
   return {
@@ -421,6 +386,8 @@ export async function analisarProduto(client: SupabaseClient, o: OpcoesAnalise):
       },
       diferencaAbsoluta: t(analise.diferencaAbsoluta),
       diferencaPercentual: t(analise.diferencaPercentual),
+      reajusteNecessario: t(analise.reajusteNecessario),
+      sinalContribuicao: analise.sinalContribuicao,
       classificacao: analise.classificacao,
       classificacaoTitulo: CLASSIFICACOES[analise.classificacao].titulo,
       classificacaoExplicacao: CLASSIFICACOES[analise.classificacao].explicacao,
@@ -433,7 +400,6 @@ export async function analisarProduto(client: SupabaseClient, o: OpcoesAnalise):
       descontoOrigem,
       precoNegociado: o.precoNegociado ?? null,
       erroPrecoNegociado,
-      devolucao: o.devolucao ?? true,
       principal,
       cenarios,
       condicoes: linhasCond.map((l) => {
@@ -452,22 +418,9 @@ export async function analisarProduto(client: SupabaseClient, o: OpcoesAnalise):
           qualidade: l.simulacao.indicadores.venda,
         };
       }),
-      bateriaUsada: {
-        adicional: params.bateriaUsada.adicionalSemDevolucao.valor,
-        beneficio: params.bateriaUsada.beneficioLiquidoBateriaUsada.valor,
-        percentualDespesasAdicional: params.bateriaUsada.percentualVariavelAdicional.valor,
-        precoBateriaNova: t(bu.precoBateriaNovaCobrado),
-        comDevolucao: cen(bu.comDevolucao),
-        semDevolucao: cen(bu.semDevolucao),
-        diferencaMargem: t(bu.diferencaMargem),
-        adicionalMinimo: t(bu.adicionalMinimoParaCompensar),
-        adicionalCompensa: bu.adicionalCompensaBeneficio,
-        indicadores: bu.indicadores,
-        erros: bu.erros.map((e) => e.mensagem),
-      },
     },
     faltantes,
-    hipoteses: [...HIPOTESES, REGRA_DESCONTO_ADICIONAL],
+    hipoteses: HIPOTESES,
     limitacoes: LIMITACOES,
   };
 }

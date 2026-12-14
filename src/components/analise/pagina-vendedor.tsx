@@ -34,6 +34,12 @@ export async function PaginaVendedor({ busca }: { busca: Busca }) {
         descricao="Preço de tabela, desconto e adicional da bateria usada. Se o desconto passar do seu limite, peça autorização ao gestor."
         acoes={<AvisoFicticio />}
       />
+      <div className="mb-6">
+        <Aviso tom="neutro" titulo="Funcionalidade futura, fora do foco atual do MVP" papel="note">
+          O MVP é voltado ao proprietário e ao gestor financeiro. Esta consulta comercial foi preservada com todas as restrições de segurança
+          e será retomada numa fase futura, junto com a autorização de descontos.
+        </Aviso>
+      </div>
       <Card className="mb-6 p-4">
         <form method="get" action="/inteligencia/simulador" aria-label="Consulta de preço" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-1">

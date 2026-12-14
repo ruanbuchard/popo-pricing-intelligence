@@ -65,16 +65,9 @@ export function FormularioFiltros({
               <p id="ajuda-desconto" className="mt-1 text-xs text-suave">Sobre o preço de tabela da bateria nova.</p>
             </div>
             <div>
-              <Rotulo htmlFor="filtro-preco">Ou preço negociado (R$)</Rotulo>
+              <Rotulo htmlFor="filtro-preco">Ou preço simulado (R$)</Rotulo>
               <Entrada id="filtro-preco" name="preco" inputMode="decimal" placeholder="Ex.: 465,00" defaultValue={filtros.precoNegociadoTexto} aria-describedby="ajuda-preco" />
               <p id="ajuda-preco" className="mt-1 text-xs text-suave">Se preenchido, o motor calcula o desconto equivalente.</p>
-            </div>
-            <div>
-              <Rotulo htmlFor="filtro-devolucao">Bateria usada</Rotulo>
-              <Selecao id="filtro-devolucao" name="devolucao" defaultValue={filtros.devolucao ? "sim" : "nao"}>
-                <option value="sim">Cliente devolve a usada</option>
-                <option value="nao">Cliente não devolve (cobra adicional)</option>
-              </Selecao>
             </div>
           </>
         ) : null}
