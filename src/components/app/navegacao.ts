@@ -40,7 +40,7 @@ export const NAVEGACAO: { grupo: string; itens: ItemNav[] }[] = [
       { rotulo: "Tributos", href: "/configuracoes/tributos", icone: "tributos", papeis: FIN },
       { rotulo: "Despesas variáveis", href: "/configuracoes/despesas-variaveis", icone: "variaveis", papeis: FIN },
       { rotulo: "Despesas fixas e faturamento", href: "/configuracoes/despesas-fixas", icone: "fixas", papeis: FIN },
-      { rotulo: "Condições de pagamento", href: "/configuracoes/condicoes-pagamento", icone: "pagamento", papeis: FIN },
+      { rotulo: "Taxas de recebimento", href: "/configuracoes/condicoes-pagamento", icone: "pagamento", papeis: FIN },
       { rotulo: "Metas de rentabilidade", href: "/configuracoes/metas-rentabilidade", icone: "politica", papeis: FIN },
     ],
   },

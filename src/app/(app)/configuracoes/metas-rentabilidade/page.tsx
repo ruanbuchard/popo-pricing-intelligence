@@ -8,7 +8,7 @@ export default function Pagina({ searchParams }: PageProps<"/configuracoes/metas
     <PaginaCadastros
       titulo="Metas de rentabilidade"
       grupo="Configurações financeiras"
-      descricao="Margem operacional desejada, base de custo da precificação e condição de pagamento de referência. Só uma meta vale por vez."
+      descricao="Margem operacional desejada, base de custo da precificação e modalidade de recebimento de referência. Só uma meta vale por vez."
       caminho="/configuracoes/metas-rentabilidade"
       chaves={["politicas_preco"]}
       searchParams={searchParams}

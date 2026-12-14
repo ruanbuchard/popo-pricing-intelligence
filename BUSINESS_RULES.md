@@ -52,6 +52,18 @@ Cada regra tem um código usado nos nomes dos testes automatizados. Regras marca
 
 ## Condições de pagamento (RN-P)
 
+> Na interface este cadastro se chama **Taxas de recebimento** (14/12/2026): são despesas financeiras sobre as vendas (PIX, débito, crédito), não custo da mercadoria. A tabela no banco continua `condicoes_pagamento`.
+
+| Código | Regra confirmada em 14/12/2026 |
+| --- | --- |
+| RN-P10 | Compras de baterias junto aos fornecedores são pagas por boleto. Não se presume tarifa, juros ou encargo no boleto |
+| RN-P11 | PIX, débito e crédito são modalidades de recebimento das vendas aos clientes |
+| RN-P12 | Taxas de máquina de cartão incidem sobre a venda e nunca são somadas ao custo de aquisição |
+| RN-P13 | O custo de aquisição é o mesmo em todas as modalidades; o preço muda só pelos parâmetros da modalidade |
+| RN-P14 | Encargos que existirem são classificados pela natureza econômica: custo de aquisição, despesa relacionada à aquisição, despesa fixa, despesa variável, tributo sobre a venda, taxa financeira de recebimento ou desconto comercial |
+| RN-P15 | O PIX não é presumido gratuito na operação real; o 0% da demonstração é fictício |
+
+
 | Código | Regra |
 | --- | --- |
 | RN-P01 | Cada condição tem modalidade, parcelas, taxa efetiva e vigência. **Hipótese H-01:** a Popô receberia em 1 dia com as taxas embutidas, sem antecipação separada (ver Hipóteses) |

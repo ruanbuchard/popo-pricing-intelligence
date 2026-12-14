@@ -10,12 +10,13 @@ import { cn } from "@/lib/utils";
 import { type Busca, lerFiltros } from "@/modules/analise/parametros-url";
 import { type AnaliseProduto, type CenarioDesconto, analisarProduto, listarCondicoes, listarProdutos } from "@/modules/analise/precificacao";
 import { hojeSP } from "@/modules/cadastros/formatar";
-import { CLASSIFICACOES, SINAIS_CONTRIBUICAO } from "@/modules/pricing-engine";
+import { CLASSIFICACOES } from "@/modules/pricing-engine";
 import { Aviso, CartaoIndicador, Linha, Nota, TOM_CLASSIFICACAO } from "./blocos";
 import { FormularioFiltros } from "./filtros";
 import { moeda, percentual } from "./formato";
 import { MemoriaCalculo } from "./memoria";
 import { PaginaVendedor } from "./pagina-vendedor";
+import { TabelaModalidades } from "./tabela-modalidades";
 
 export async function PaginaSimulador({ searchParams }: { searchParams: Promise<Busca> }) {
   const usuario = await exigirUsuario();
@@ -55,7 +56,7 @@ export async function PaginaSimulador({ searchParams }: { searchParams: Promise<
       <CabecalhoPagina
         grupo="Inteligência financeira"
         titulo="Simulador financeiro"
-        descricao="Simule preços, descontos e condições de pagamento e veja o efeito na margem de contribuição, no resultado operacional estimado e no volume necessário. O preço cadastrado nunca é alterado."
+        descricao="Simule preços, descontos e modalidades de recebimento e veja o efeito na margem de contribuição, no resultado operacional estimado e no volume necessário. O preço cadastrado nunca é alterado."
         acoes={<AvisoFicticio />}
       />
       {produtoId ? (
@@ -90,12 +91,6 @@ export async function PaginaSimulador({ searchParams }: { searchParams: Promise<
   );
 }
 
-const SINAL = {
-  positiva: { tom: "positivo", texto: "Contribuição positiva" },
-  nula: { tom: "negativo", texto: "Contribuição nula" },
-  negativa: { tom: "negativo", texto: "Contribuição negativa" },
-} as const;
-
 function Resultado({ a }: { a: AnaliseProduto }) {
   const s = a.simulacao;
   const c = s.principal;
@@ -118,19 +113,14 @@ function Resultado({ a }: { a: AnaliseProduto }) {
           titulo="Redução da contribuição"
           valor={moeda(c.reducaoMargem)}
           destaque={<p className="text-sm font-medium tabular-nums text-suave">{percentual(c.perdaMargem)} da contribuição sem desconto</p>}
-          ajuda="Comparada à venda pelo preço de tabela na condição de referência."
+          ajuda="Comparada à venda pelo preço de tabela, na mesma modalidade."
           qualidade={c.qualidade.comparacaoTabela}
         />
       </section>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <Aviso tom={TOM_CLASSIFICACAO[c.classificacao]} titulo={`Cenário: ${cls.titulo}`}>{cls.explicacao} Leitura de simulação com dados fictícios.</Aviso>
-        {c.sinalContribuicao ? (
-          <Aviso tom={SINAL[c.sinalContribuicao].tom} titulo={SINAL[c.sinalContribuicao].texto} papel="note">{SINAIS_CONTRIBUICAO[c.sinalContribuicao]}</Aviso>
-        ) : (
-          <Aviso tom="neutro" titulo="Contribuição não calculável" papel="note">Faltam dados para calcular a margem de contribuição.</Aviso>
-        )}
-      </div>
+      <Aviso tom={TOM_CLASSIFICACAO[c.classificacao]} titulo={`Cenário simulado: ${cls.titulo}`}>
+        {cls.explicacao} Margem de contribuição de {moeda(c.margemContribuicao)} e resultado operacional estimado de {moeda(c.resultadoOperacional)} por venda. Leitura de simulação com dados fictícios.
+      </Aviso>
 
       <Card>
         <CabecalhoCard titulo="Detalhe da simulação" descricao={s.descontoOrigem === "preco_negociado" ? `Desconto calculado pelo motor a partir do preço simulado de ${moeda(s.precoNegociado)}.` : "Desconto informado sobre o preço de tabela."} />
@@ -139,7 +129,7 @@ function Resultado({ a }: { a: AnaliseProduto }) {
           <Linha rotulo="Desconto informado" valor={percentual(s.desconto)} />
           <Linha rotulo="Desconto em reais" valor={moeda(c.descontoReais)} />
           <Linha rotulo="Desconto efetivo (após arredondar ao centavo)" valor={percentual(c.descontoEfetivo)} />
-          <Linha rotulo="Despesas variáveis da venda" ajuda="Tributos, despesas variáveis e taxa da condição" valor={moeda(c.despesasVariaveis)} />
+          <Linha rotulo="Despesas variáveis da venda" ajuda="Tributos, despesas variáveis e taxa de recebimento" valor={moeda(c.despesasVariaveis)} />
           <Linha rotulo="Margem operacional estimada" valor={percentual(c.margemOperacional)} />
           <Linha rotulo="Redução da contribuição" ajuda="Em relação à venda sem desconto na condição de referência" valor={`${moeda(c.reducaoMargem)} (${percentual(c.perdaMargem)})`} forte />
           <Linha
@@ -151,8 +141,18 @@ function Resultado({ a }: { a: AnaliseProduto }) {
         </dl>
       </Card>
 
-      <Cenarios cenarios={s.cenarios} />
-      <Pagamentos a={a} />
+      <section aria-labelledby="analise-desconto" className="flex flex-col gap-3">
+        <h2 id="analise-desconto" className="text-base font-semibold">Impacto do desconto</h2>
+        <Cenarios cenarios={s.cenarios} condicao={a.contexto.condicaoNome} />
+      </section>
+      <section aria-labelledby="analise-precificacao" className="flex flex-col gap-3">
+        <h2 id="analise-precificacao" className="text-base font-semibold">Análise de precificação: preço por modalidade para a mesma meta</h2>
+        <TabelaModalidades a={a} titulo="Preço necessário em cada modalidade" />
+      </section>
+      <section aria-labelledby="analise-uniforme" className="flex flex-col gap-3">
+        <h2 id="analise-uniforme" className="text-base font-semibold">Análise de preço uniforme: mesmo preço em todas as modalidades</h2>
+        <Pagamentos a={a} />
+      </section>
       <MemoriaCalculo a={a} />
     </div>
   );
@@ -160,7 +160,7 @@ function Resultado({ a }: { a: AnaliseProduto }) {
 
 const SELO_TOM = { positivo: "verde", atencao: "ambar", negativo: "vermelho", neutro: "neutro" } as const;
 
-function Cenarios({ cenarios }: { cenarios: CenarioDesconto[] }) {
+function Cenarios({ cenarios, condicao }: { cenarios: CenarioDesconto[]; condicao: string }) {
   const dez = cenarios.find((c) => c.desconto === "0.10");
   const linhas: Array<[string, (c: CenarioDesconto) => string]> = [
     ["Preço cobrado", (c) => moeda(c.precoCobrado)],
@@ -173,10 +173,11 @@ function Cenarios({ cenarios }: { cenarios: CenarioDesconto[] }) {
   ];
   return (
     <Card>
-      <CabecalhoCard titulo="Comparação de cenários" descricao="Mesmos parâmetros, base de custo e condição de pagamento; muda só o desconto." />
+      <CabecalhoCard titulo="Comparação de cenários" descricao={`Mesma modalidade de recebimento (${condicao}), base de custo e parâmetros; muda só o desconto. Isola o efeito do desconto.`} />
       <div className="overflow-x-auto px-5 py-3">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full min-w-[760px] table-fixed text-sm">
           <caption className="sr-only">Comparação de descontos</caption>
+          <colgroup><col className="w-64" />{cenarios.map((c) => <col key={c.rotulo} />)}</colgroup>
           <thead className="text-left text-xs text-suave">
             <tr>
               <th scope="col" className="py-1 font-medium">Indicador</th>
@@ -186,16 +187,16 @@ function Cenarios({ cenarios }: { cenarios: CenarioDesconto[] }) {
           <tbody className="tabular-nums">
             {linhas.map(([rotulo, f]) => (
               <tr key={rotulo} className="border-t border-borda/60">
-                <th scope="row" className="w-48 py-2 text-left font-normal whitespace-nowrap text-suave">{rotulo}</th>
-                {cenarios.map((c) => <td key={c.rotulo} className="py-2 text-right">{f(c)}</td>)}
+                <th scope="row" className="py-2 pr-3 text-left font-normal text-suave">{rotulo}</th>
+                {cenarios.map((c) => <td key={c.rotulo} className="py-2 pl-2 text-right whitespace-nowrap">{f(c)}</td>)}
               </tr>
             ))}
             <tr className="border-t border-borda/60">
               <th scope="row" className="py-2 text-left font-normal text-suave">Situação</th>
               {cenarios.map((c) => (
-                <td key={c.rotulo} className="py-2 text-right">
-                  <span className="inline-flex flex-col items-end gap-1">
-                    <Selo tom={SELO_TOM[TOM_CLASSIFICACAO[c.classificacao]]}>{CLASSIFICACOES[c.classificacao].titulo}</Selo>
+                <td key={c.rotulo} className="py-2 pl-2 text-right">
+                  <span className="inline-flex flex-col items-end gap-1 text-left">
+                    <Selo tom={SELO_TOM[TOM_CLASSIFICACAO[c.classificacao]]} quebrar>{CLASSIFICACOES[c.classificacao].titulo}</Selo>
                   </span>
                 </td>
               ))}
@@ -216,13 +217,13 @@ function Cenarios({ cenarios }: { cenarios: CenarioDesconto[] }) {
 function Pagamentos({ a }: { a: AnaliseProduto }) {
   return (
     <Card>
-      <CabecalhoCard titulo="Condições de pagamento" descricao={`Mesmo desconto (${percentual(a.simulacao.desconto)}) e mesma base de custo. Diferença em relação à condição de referência das metas de rentabilidade.`} />
+      <CabecalhoCard titulo="Taxas de recebimento com o mesmo preço" descricao={`Mesmo preço e mesmo desconto (${percentual(a.simulacao.desconto)}) em todas as modalidades; muda só a taxa de recebimento. Isola o efeito das taxas. Diferença contra a modalidade de referência das metas de rentabilidade.`} />
       <div className="overflow-x-auto px-5 py-3">
         <table className="w-full min-w-[720px] text-sm">
-          <caption className="sr-only">Comparação de condições de pagamento</caption>
+          <caption className="sr-only">Comparação de taxas de recebimento com o mesmo preço</caption>
           <thead className="text-left text-xs text-suave">
             <tr>
-              <th scope="col" className="py-1 font-medium">Condição</th>
+              <th scope="col" className="py-1 font-medium">Modalidade</th>
               <th scope="col" className="py-1 text-right font-medium">Parcelas</th>
               <th scope="col" className="py-1 text-right font-medium">Taxa</th>
               <th scope="col" className="py-1 text-right font-medium">Preço final</th>
@@ -252,7 +253,7 @@ function Pagamentos({ a }: { a: AnaliseProduto }) {
         <div className="mt-3 space-y-1">
           <Nota>
             Hipótese H-01 (confirmada verbalmente, evidência documental pendente): no cartão, inclusive parcelado, a Popô recebe em D+1 com a taxa já descontada.
-            A taxa de cada condição já inclui a antecipação; nenhum custo financeiro extra é somado.
+            A taxa de cada modalidade já inclui a antecipação; nenhum custo financeiro extra é somado.
           </Nota>
           <Nota>As taxas são fictícias e não representam contratos reais.</Nota>
         </div>

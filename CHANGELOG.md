@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Precificação por modalidade de recebimento (versão 0.4.0, publicada só em homologação)
+
+- Motor 1.5.0: `precificarPorModalidade`. Para cada modalidade vigente, limite de cobertura dos custos variáveis, equilíbrio operacional estimado e preço-alvo (todos para cima ao centavo), com a diferença do preço-alvo para a referência. Custo, tributos, despesas, rateio e meta iguais em todas as linhas.
+- Precificação: nova seção "Precificação por modalidade de recebimento"; reajuste necessário virou cartão principal; diferença % sobre o preço-alvo foi para a memória de cálculo; "Três referências para a tomada de decisão financeira".
+- Simulador financeiro em três análises: impacto do desconto (mesma modalidade), preço por modalidade (mesma meta) e preço uniforme (mesmo preço, só a taxa muda).
+- Alertas de classificação e de sinal da contribuição unificados em um só aviso.
+- Coluna "Situação" da comparação de cenários não corta mais o texto.
+- "Condições de pagamento" passa a se chamar **Taxas de recebimento** na interface (tabela e rota preservadas).
+- Regras confirmadas: compras por boleto sem encargo presumido; taxas de cartão incidem sobre a venda, nunca sobre o custo.
+- Nenhuma migration nova.
+
 ### Realinhamento estratégico do produto (versão 0.4.0, publicada só em homologação)
 
 - Menu reorganizado em Visão gerencial, Inteligência financeira, Produtos e custos, Configurações financeiras e Administração.

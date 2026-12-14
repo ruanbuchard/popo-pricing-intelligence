@@ -7,11 +7,11 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { type Busca, lerFiltros } from "@/modules/analise/parametros-url";
 import { type AnaliseProduto, analisarProduto, listarCondicoes, listarProdutos } from "@/modules/analise/precificacao";
 import { hojeSP } from "@/modules/cadastros/formatar";
-import { SINAIS_CONTRIBUICAO } from "@/modules/pricing-engine";
 import { Aviso, CartaoIndicador, Linha, Nota, QualidadeCurta, TOM_CLASSIFICACAO } from "./blocos";
 import { FormularioFiltros } from "./filtros";
 import { ROTULO_BASE, dataBR, markup, moeda, percentual } from "./formato";
 import { MemoriaCalculo, ResultadoEstruturado } from "./memoria";
+import { TabelaModalidades } from "./tabela-modalidades";
 
 const CATEGORIA: Record<string, string> = { automotiva: "Automotiva", motocicleta: "Motocicleta", pesada: "Pesada", estacionaria: "Estacionária" };
 
@@ -90,7 +90,7 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
       </Card>
 
       <section aria-label="Indicadores principais" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <CartaoIndicador titulo="Preço atual (tabela)" valor={moeda(p.precoTabela)} ajuda="Preço cadastrado, com devolução da bateria usada." qualidade={p.indicadores.tabelaContribuicao} />
+        <CartaoIndicador titulo="Preço atual (tabela)" valor={moeda(p.precoTabela)} ajuda="Preço de tabela cadastrado, na condição de referência." qualidade={p.indicadores.tabelaContribuicao} />
         <CartaoIndicador titulo="Preço-alvo" valor={moeda(p.precoAlvoComercial)} ajuda="Cobre custo, despesas, rateio estimado e a margem desejada. Arredondado para cima." qualidade={p.indicadores.alvo} />
         <CartaoIndicador
           titulo="Margem de contribuição (no preço de tabela)"
@@ -99,11 +99,10 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
           ajuda="O que sobra de cada venda depois do custo e das despesas variáveis."
           qualidade={p.indicadores.tabelaContribuicao}
         />
-        <CartaoIndicador titulo="Markup multiplicador" valor={markup(p.markupMultiplicador)} ajuda="Custo × markup = preço-alvo. Não é margem: é um multiplicador sobre o custo." qualidade={p.indicadores.alvo} />
+        <CartaoIndicador titulo="Reajuste necessário para atingir o preço-alvo" valor={percentual(p.reajusteNecessario)} ajuda="(Preço-alvo − preço atual) ÷ preço atual. Negativo: o preço atual já está acima do alvo." qualidade={p.indicadores.comparacaoMeta} />
       </section>
 
       <Aviso tom={cls} titulo={`Situação do preço atual: ${p.classificacaoTitulo}`}>
-        {p.sinalContribuicao ? <strong className="mr-1">{SINAIS_CONTRIBUICAO[p.sinalContribuicao]}</strong> : null}
         {p.classificacaoExplicacao} Com dados fictícios ou estimados, esta é uma leitura de simulação, não uma recomendação definitiva.
       </Aviso>
 
@@ -161,7 +160,6 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
             <dl className="mt-3 rounded-md bg-fundo px-3">
               <Linha rotulo="Reajuste necessário para atingir o preço-alvo" ajuda="(Preço-alvo − preço atual) ÷ preço atual" valor={percentual(p.reajusteNecessario)} forte />
               <Linha rotulo="Diferença em reais (tabela − alvo)" valor={moeda(p.diferencaAbsoluta)} />
-              <Linha rotulo="Diferença percentual sobre o preço-alvo" ajuda="Base é o preço-alvo; não é o reajuste" valor={percentual(p.diferencaPercentual)} />
             </dl>
             <div className="mt-3 space-y-1">
               <Nota>Resultado operacional estimado = margem de contribuição − rateio estimado das despesas fixas. É uma estimativa: não é lucro líquido nem resultado contábil realizado.</Nota>
@@ -172,7 +170,7 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
       </div>
 
       <Card>
-        <CabecalhoCard titulo="Preços de referência" descricao="Três degraus para negociar. Cada um mostra a qualidade dos dados de que depende." />
+        <CabecalhoCard titulo="Preços de referência" descricao="Três referências para a tomada de decisão financeira, na condição de referência. Cada uma mostra a qualidade dos dados de que depende." />
         <div className="grid gap-6 px-5 py-4 md:grid-cols-3">
           <div>
             <dl>
@@ -201,9 +199,11 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
           </div>
         </div>
         <div className="px-5 pb-4">
-          <Nota>O markup divisor, o preço de equilíbrio da contribuição exato e o preço-alvo exato estão na memória de cálculo.</Nota>
+          <Nota>O markup divisor, a diferença percentual sobre o preço-alvo e os valores exatos (sem arredondar) estão na memória de cálculo.</Nota>
         </div>
       </Card>
+
+      <TabelaModalidades a={a} />
 
       <Card>
         <CabecalhoCard titulo="Qualidade das informações" descricao="Validade matemática, confiabilidade dos dados e uso empresarial são avaliados separadamente." />

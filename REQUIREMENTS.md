@@ -60,6 +60,8 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | 17 | Simulação de descontos (Simulador financeiro) | P0 |
 | 18 | Simulação de condições de pagamento (Simulador financeiro) | P0 |
 | 23 | Reajuste necessário para atingir o preço-alvo | P0 (implementado no motor 1.4.0) |
+| 25 | Precificação por modalidade de recebimento (mesma meta, preço por taxa) | P0 (implementado no motor 1.5.0) |
+| 26 | Simulador: impacto do desconto separado do impacto das taxas (preço uniforme) | P0 |
 | 24 | Consulta comercial do Vendedor e autorização de descontos | Futura (implementado, fora do foco atual) |
 | 19 | Dashboard financeiro | P0 |
 | 20 | Analista financeiro com OpenAI | P0 |

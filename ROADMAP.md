@@ -14,6 +14,7 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 05 | Cadastros, custos e parâmetros com vigência e qualidade de dados | Em homologação (v0.3.0) |
 | 06 | Precificação e simulador financeiro | Em homologação (v0.4.0) |
 | 06.1 | Realinhamento estratégico do produto | Em homologação (v0.4.0) |
+| 06.2 | Precificação por modalidade de recebimento | Em homologação (v0.4.0) |
 | 07 | Dashboard financeiro | Próxima (aguarda autorização) |
 | 08 | Analista financeiro integrado à OpenAI API | Planejada |
 | 09 | Homologação final | Planejada |
@@ -58,13 +59,15 @@ Registradas no realinhamento de 14/12/2026. Nenhuma delas existe no sistema hoje
 | Margem de contribuição global ponderada pelo volume efetivo das vendas | Futura |
 | Validação do impacto econômico das baterias usadas | Futura |
 
+Fora do escopo (não serão feitos no MVP): contas a pagar, controle de boletos, conciliação bancária, gestão de recebíveis, integração com máquinas de cartão e gestão de múltiplas operadoras.
+
 ## Implementadas, mas fora do foco atual
 
 Existem no código, no banco e nos testes, mas não fazem parte da demonstração do MVP:
 
 | Funcionalidade | Condição para voltar |
 | --- | --- |
-| Comparativo de margem com e sem devolução da bateria usada | Validar a relevância econômica da bateria usada |
+| Comparativo de margem com e sem devolução da bateria usada | Validar a relevância econômica antes de qualquer uso empresarial real |
 | Consulta comercial do Vendedor e autorização de descontos | Decisão do proprietário depois do MVP |
 
 ## Fora do escopo do MVP

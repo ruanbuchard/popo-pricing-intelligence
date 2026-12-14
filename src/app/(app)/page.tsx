@@ -99,7 +99,7 @@ export default async function Dashboard() {
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador rotulo="Baterias ativas" valor={ativos.length} href="/cadastros/baterias" icone={<BatteryCharging className="size-4" aria-hidden />} />
         <Indicador rotulo="Fornecedores ativos" valor={fornecedores.filter((f) => f.ativo !== false).length} href="/cadastros/fornecedores" icone={<Factory className="size-4" aria-hidden />} />
-        <Indicador rotulo="Condições de pagamento vigentes" valor={condicoes.filter(vigente).length} href="/configuracoes/condicoes-pagamento" icone={<CreditCard className="size-4" aria-hidden />} />
+        <Indicador rotulo="Taxas de recebimento vigentes" valor={condicoes.filter(vigente).length} href="/configuracoes/condicoes-pagamento" icone={<CreditCard className="size-4" aria-hidden />} />
         <Indicador rotulo="Baterias com dados pendentes" valor={pendencias.length} href="/cadastros/custos" tom="ambar" icone={<CircleAlert className="size-4" aria-hidden />} />
       </div>
       <CartaoRateio />

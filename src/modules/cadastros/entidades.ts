@@ -190,8 +190,8 @@ export const ENTIDADES: Record<ChaveEntidade, Entidade> = {
     ordenarPor: [{ coluna: "vigencia_inicio", crescente: false }],
   },
   condicoes_pagamento: {
-    chave: "condicoes_pagamento", titulo: "Condições de pagamento", singular: "condição de pagamento", modo: "vigencia", qualidade: true,
-    descricao: "Taxa efetiva de cada forma de pagamento. Cartão: recebimento em D+1 com a taxa já descontada (H-01, evidência documental pendente).",
+    chave: "condicoes_pagamento", titulo: "Taxas de recebimento", singular: "taxa de recebimento", modo: "vigencia", qualidade: true,
+    descricao: "Taxa efetiva de cada modalidade de recebimento das vendas (despesa financeira sobre a venda, não custo da mercadoria). Cartão: recebimento em D+1 com a taxa já descontada (H-01, evidência documental pendente).",
     campos: [
       codigo(),
       { nome: "nome", rotulo: "Nome", tipo: "texto", obrigatorio: true, listar: true, max: 80 },
@@ -204,14 +204,14 @@ export const ENTIDADES: Record<ChaveEntidade, Entidade> = {
   },
   politicas_preco: {
     chave: "politicas_preco", titulo: "Metas de rentabilidade", singular: "meta de rentabilidade", modo: "vigencia", qualidade: true,
-    descricao: "Margem operacional desejada, base de custo e condição de pagamento de referência usadas na formação de preços. Só uma meta vale por vez.",
+    descricao: "Margem operacional desejada, base de custo e modalidade de recebimento de referência usadas na formação de preços. Só uma meta vale por vez.",
     campos: [
       { nome: "margem_desejada", rotulo: "Margem operacional desejada (%)", tipo: "percentual", valorFinanceiro: true, listar: true, minimo: "0", maximoExclusivo: "1" },
       {
         nome: "base_custo", rotulo: "Base de custo da precificação", tipo: "opcoes", obrigatorio: true, listar: true,
         opcoes: [{ valor: "aquisicao", rotulo: "Custo de aquisição" }, { valor: "reposicao", rotulo: "Custo de reposição" }],
       },
-      { nome: "condicao_pagamento_referencia", rotulo: "Condição de pagamento de referência (código)", tipo: "codigo", listar: true, ajuda: "Ex.: CREDITO-VISTA. É a condição usada no preço-alvo e na comparação das simulações." },
+      { nome: "condicao_pagamento_referencia", rotulo: "Modalidade de recebimento de referência (código)", tipo: "codigo", listar: true, ajuda: "Ex.: CREDITO-VISTA. É a condição usada no preço-alvo e na comparação das simulações." },
       {
         // Parâmetro comercial preservado (realinhamento): fora do foco do MVP, não aparece na lista.
         nome: "desconto_maximo_vendedor", rotulo: "Limite de desconto do Vendedor (%) · funcionalidade futura", tipo: "percentual", listar: false, minimo: "0", maximoExclusivo: "1",

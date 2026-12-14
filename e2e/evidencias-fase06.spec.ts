@@ -35,7 +35,7 @@ test("capturas da Fase 06", async ({ page }) => {
   await foto(page, `${S}&desconto=0`, "05-simulador-sem-desconto");
   await foto(page, `${S}&desconto=7`, "06-simulador-7");
   await foto(page, `${S}&desconto=10`, "07-simulador-10");
-  await foto(page, `${S}&desconto=10`, "08-condicoes-pagamento", { secao: "Condições de pagamento" });
+  await foto(page, `${S}&desconto=10`, "08-taxas-mesmo-preco", { secao: "Taxas de recebimento com o mesmo preço" });
   await foto(page, `${S}&desconto=10`, "09-comparacao-cenarios", { secao: "Comparação de cenários" });
   await foto(page, `${S}&preco=477,77`, "10-preco-simulado", { inteira: false });
   await page.goto(`/inteligencia/precificacao?${D}`);
@@ -43,6 +43,9 @@ test("capturas da Fase 06", async ({ page }) => {
   await foto(page, `/inteligencia/precificacao?produto=${ten}&${D}`, "11-produto-dados-pendentes");
   await foto(page, "/configuracoes/metas-rentabilidade", "16-metas-rentabilidade", { inteira: false });
   await foto(page, P, "17-precos-de-referencia", { secao: "Preços de referência" });
+  await foto(page, P, "18-precificacao-por-modalidade", { secao: "Precificação por modalidade de recebimento" });
+  await foto(page, `${S}&desconto=0`, "19-simulador-preco-por-modalidade", { secao: "Preço necessário em cada modalidade" });
+  await foto(page, "/configuracoes/condicoes-pagamento", "20-taxas-de-recebimento", { inteira: false });
   await page.getByRole("button", { name: "Sair" }).click();
 
   await entrar(page, "vendedor@popo.local");

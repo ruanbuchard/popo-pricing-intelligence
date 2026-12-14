@@ -31,13 +31,38 @@ test.describe("Gestor", () => {
     await page.getByRole("button", { name: "Analisar" }).click();
     await expect(cards).toContainText("R$ 613,45");
 
-    await page.getByLabel("Condição de pagamento").selectOption("PIX");
+    await page.getByLabel("Modalidade de recebimento").selectOption("PIX");
     await page.getByRole("button", { name: "Analisar" }).click();
-    await expect(page.getByText("Taxa da condição (PIX) (G)")).toBeVisible();
+    await expect(page.getByText("Taxa de recebimento (PIX) (G)")).toBeVisible();
 
     await page.getByText("Entenda o cálculo (memória de cálculo)").click();
     await expect(page.getByRole("cell", { name: "Palvo = C / MD" })).toBeVisible();
     await expect(page.getByRole("cell", { name: "MO = MC − F × Ptab" })).toBeVisible();
+  });
+
+  test("precificação por modalidade de recebimento: mesmo custo, preços por taxa", async ({ page }) => {
+    await page.goto(`/inteligencia/precificacao?produto=${VOL60}&data=${DATA}&base=aquisicao`);
+    await expect(page.getByRole("heading", { name: "Precificação por modalidade de recebimento" })).toBeVisible();
+    await expect(page.getByText("Três referências para a tomada de decisão financeira", { exact: false })).toBeVisible();
+    const tabela = page.getByRole("table", { name: "Precificação por modalidade de recebimento" });
+    // Valores de referência da especificação de 14/12/2026 (limite, equilíbrio operacional, preço-alvo).
+    const esperado: Array<[RegExp, string, string, string]> = [
+      [/^PIX/, "R$ 402,30", "R$ 486,12", "R$ 564,52"],
+      [/d[eé]bito/i, "R$ 407,93", "R$ 494,36", "R$ 575,66"],
+      [/à vista|a vista/i, "R$ 414,21", "R$ 503,60", "R$ 588,24"],
+      [/3x/, "R$ 421,69", "R$ 514,71", "R$ 603,45"],
+      [/6x/, "R$ 432,10", "R$ 530,31", "R$ 625,00"],
+      [/10x/, "R$ 448,72", "R$ 555,56", "R$ 660,38"],
+    ];
+    for (const [nome, pec, peo, alvo] of esperado) {
+      const linha = tabela.getByRole("row", { name: nome });
+      await expect(linha).toContainText(pec);
+      await expect(linha).toContainText(peo);
+      await expect(linha).toContainText(alvo);
+    }
+    await expect(page.getByText("custo de aquisição (R$ 350,00)", { exact: false })).toBeVisible();
+    // A diferença percentual sobre o preço-alvo saiu da tela principal (está na memória).
+    await expect(page.locator("dt", { hasText: /^Diferença percentual sobre o preço-alvo/ })).toHaveCount(0);
   });
 
   test("TEN-100: dados pendentes aparecem como faltantes, nunca como zero", async ({ page }) => {
@@ -62,8 +87,13 @@ test.describe("Gestor", () => {
     await expect(resultado).toContainText("R$ 450,00");
     await expect(resultado).toContainText("R$ 42,25");
     await expect(page.getByText("Um desconto de 10% no preço reduz a margem de contribuição em 58,28%")).toBeVisible();
-    const pagamentos = page.getByRole("table", { name: "Comparação de condições de pagamento" });
+    const pagamentos = page.getByRole("table", { name: "Comparação de taxas de recebimento com o mesmo preço" });
     await expect(pagamentos.getByRole("row", { name: /PIX/ })).toContainText("+R$ 11,25");
+    await expect(page.getByRole("heading", { name: "Impacto do desconto" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Análise de precificação: preço por modalidade para a mesma meta" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Análise de preço uniforme: mesmo preço em todas as modalidades" })).toBeVisible();
+    // Preço uniforme: o preço final é o mesmo (R$ 450,00) em todas as modalidades.
+    await expect(pagamentos.getByRole("row", { name: /10x/ })).toContainText("R$ 450,00");
     // Realinhamento: sem bateria usada nem autorização de venda no fluxo principal.
     await expect(page.getByText(/Bateria usada|fora da política|Vendedor pode/i).filter({ visible: true })).toHaveCount(0);
   });
