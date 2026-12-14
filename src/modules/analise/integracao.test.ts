@@ -65,6 +65,16 @@ describe.skipIf(!ativo)("Fase 06: integração da análise com o Supabase local"
     expect(JSON.stringify(a)).not.toMatch(/bateriaUsada|foraDaPolitica|precoMinimoVendedor|beneficio/);
   });
 
+  it("precificação por modalidade a partir do banco: mesmo custo, só a taxa muda", async () => {
+    const a = await analisarProduto(gestor, { produtoId: VOL60, data: DATA, base: "aquisicao" });
+    const por = Object.fromEntries(a.modalidades.map((m) => [m.codigo, m]));
+    expect(new Set(a.modalidades.map((m) => m.custo))).toEqual(new Set(["350"]));
+    expect([por.PIX!.limiteCoberturaVariavel, por.PIX!.equilibrioOperacional, por.PIX!.precoAlvo]).toEqual(["402.3", "486.12", "564.52"]);
+    expect([por["CREDITO-10X"]!.limiteCoberturaVariavel, por["CREDITO-10X"]!.equilibrioOperacional, por["CREDITO-10X"]!.precoAlvo]).toEqual(["448.72", "555.56", "660.38"]);
+    expect(por["CREDITO-VISTA"]!.ehReferencia).toBe(true);
+    expect(r2(por.PIX!.diferencaReferencia)).toBe("-23.72");
+  });
+
   it("desconto pelo preço negociado não diverge do preço informado", async () => {
     const a = await analisarProduto(gestor, { produtoId: VOL60, data: DATA, precoNegociado: "477.77" });
     expect(a.simulacao.descontoOrigem).toBe("preco_negociado");

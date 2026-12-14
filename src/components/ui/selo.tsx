@@ -11,9 +11,9 @@ const TONS: Record<Tom, string> = {
   vermelho: "bg-negativo-claro text-negativo border-negativo/20",
 };
 
-export function Selo({ tom = "neutro", children, titulo }: { tom?: Tom; children: ReactNode; titulo?: string }) {
+export function Selo({ tom = "neutro", children, titulo, quebrar }: { tom?: Tom; children: ReactNode; titulo?: string; quebrar?: boolean }) {
   return (
-    <span title={titulo} className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONS[tom])}>
+    <span title={titulo} className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium", quebrar ? "rounded-md text-right whitespace-normal" : "whitespace-nowrap", TONS[tom])}>
       {children}
     </span>
   );

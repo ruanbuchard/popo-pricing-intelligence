@@ -174,6 +174,46 @@ Entradas CT-REF: C = R$ 100,00; T = 10%; V = 3%; G = 2% (Var = 15%); F = 15%; L 
 | CT-21 | Mesmas entradas duas vezes | Resultados idênticos |
 | CT-22 | Custo confirmado e tributo fictício | Status do preço: fictícia |
 
+## Precificação por modalidade de recebimento (motor 1.5.0, 14/12/2026)
+
+Pergunta respondida: **qual preço praticar em cada modalidade para atingir a mesma meta?** Função `precificarPorModalidade` (`modalidades.ts`), que reaproveita `calcularPrecos` linha a linha.
+
+| Símbolo | Significado | Varia entre modalidades? |
+| --- | --- | --- |
+| C | Custo efetivo da mercadoria (aquisição ou reposição) | **Não** |
+| T | Tributos sobre a venda | Não |
+| V | Despesas variáveis percentuais | Não |
+| G | Taxa efetiva da modalidade de recebimento | **Sim (único que muda)** |
+| F | Rateio estimado das despesas fixas | Não |
+| L | Margem operacional desejada | Não |
+
+- Limite de cobertura dos custos variáveis: `Pec = C ÷ [1 − (T + V + G)]`
+- Preço de equilíbrio operacional estimado: `Peo = C ÷ [1 − (T + V + G + F)]`
+- Preço-alvo: `Palvo = C ÷ [1 − (T + V + G + F + L)]`
+- Diferença para a referência: `Palvo − Palvo(referência)` e o mesmo dividido por `Palvo(referência)`
+
+Os três preços da tabela são arredondados **para cima** ao centavo (o Peo também, nesta tabela), para não ficarem abaixo do limite matemático.
+
+**Natureza dos valores.** Compras de fornecedores são pagas por boleto, sem tarifa, juros ou encargo presumido. PIX, débito e crédito são formas de **recebimento das vendas**: a taxa G é despesa financeira sobre a venda, nunca custo de aquisição. Encargos que existirem são classificados pela natureza econômica (aquisição, despesa fixa, variável, tributo ou taxa financeira). O PIX a 0% é só da demonstração: não se presume que seja gratuito na operação real.
+
+**Cenário de referência (VOL-60, C 350, T 10%, V 3%, F 15%, L 10%; valores fictícios, testados no motor e no banco local):**
+
+| Modalidade | G | Pec | Peo | Palvo |
+| --- | ---: | ---: | ---: | ---: |
+| PIX | 0% | 402,30 | 486,12 | 564,52 |
+| Débito | 1,20% | 407,93 | 494,36 | 575,66 |
+| Crédito à vista | 2,50% | 414,21 | 503,60 | 588,24 |
+| Crédito 3x | 4% | 421,69 | 514,71 | 603,45 |
+| Crédito 6x | 6% | 432,10 | 530,31 | 625,00 |
+| Crédito 10x | 9% | 448,72 | 555,56 | 660,38 |
+
+**Dois efeitos que não se misturam no simulador:**
+
+1. *Impacto do desconto:* mesma modalidade (a escolhida), só o desconto muda.
+2. *Preço uniforme:* mesmo preço e mesmo desconto em todas as modalidades, só a taxa muda (`compararCondicoes`).
+
+A tabela por modalidade (análise de precificação) é a terceira visão: mesma meta, preço diferente por modalidade.
+
 ## Realinhamento (motor 1.4.0, 14/12/2026)
 
 | Indicador | Fórmula | Observação |

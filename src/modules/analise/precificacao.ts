@@ -21,6 +21,7 @@ import {
   sinalContribuicao,
   type SinalContribuicao,
   compararCondicoes,
+  precificarPorModalidade,
   descontoEquivalente,
   lerDecimal,
   percentualVariavelDe,
@@ -129,6 +130,24 @@ export interface AnaliseProduto {
     erros: string[];
   };
   memoria: LinhaMemoria[];
+  /** Precificação por modalidade de recebimento: mesmo C, T, V, F e L; só G muda. */
+  modalidades: Array<{
+    codigo: string;
+    nome: string;
+    modalidade: string;
+    parcelas: number;
+    prazoDias: number | null;
+    taxa: Texto;
+    taxaStatus: Dado["status"];
+    custo: Texto;
+    limiteCoberturaVariavel: Texto;
+    equilibrioOperacional: Texto;
+    precoAlvo: Texto;
+    diferencaReferencia: Texto;
+    diferencaReferenciaPercentual: Texto;
+    ehReferencia: boolean;
+    qualidade: Qualidade;
+  }>;
   simulacao: {
     desconto: string;
     descontoOrigem: "informado" | "preco_negociado";
@@ -316,6 +335,19 @@ export async function analisarProduto(client: SupabaseClient, o: OpcoesAnalise):
   );
 
 
+  // Mesmo C, T, V, F e L para todas as modalidades; G vem de cada linha.
+  const linhasModalidade = precificarPorModalidade(
+    {
+      custo,
+      tributos: entradas.tributos,
+      despesasVariaveis: entradas.despesasVariaveis,
+      despesasFixasRateadas: entradas.despesasFixasRateadas,
+      margemDesejada: entradas.margemDesejada,
+    },
+    condicoes.map((c) => ({ codigo: c.codigo, nome: c.nome, taxa: c.taxa })),
+    condicaoReferencia,
+  );
+
   const condAtual = condicoes.find((c) => c.codigo === codigoCondicao);
   const dataBR = o.data.split("-").reverse().join("/");
   const parametro = (chave: string, nome: string, simbolo: string, tipo: "moeda" | "percentual", d: Dado, origem: string): ParametroUsado => ({
@@ -327,7 +359,7 @@ export async function analisarProduto(client: SupabaseClient, o: OpcoesAnalise):
     parametro("custoReposicao", "Custo de reposição", "C", "moeda", params.custoReposicao, `Cadastro de custos de reposição, registro mais recente até ${dataBR}`),
     parametro("tributos", "Tributos sobre a venda", "T", "percentual", entradas.tributos, `Soma dos tributos vigentes em ${dataBR}`),
     parametro("despesasVariaveis", "Despesas variáveis", "V", "percentual", entradas.despesasVariaveis, `Soma das despesas variáveis vigentes em ${dataBR}`),
-    parametro("condicaoPagamento", `Taxa da condição (${condAtual?.nome ?? codigoCondicao})`, "G", "percentual", entradas.condicaoPagamento, `Condições de pagamento, vigente em ${dataBR}`),
+    parametro("condicaoPagamento", `Taxa de recebimento (${condAtual?.nome ?? codigoCondicao})`, "G", "percentual", entradas.condicaoPagamento, `Taxas de recebimento, vigente em ${dataBR}`),
     parametro("percentualVariavel", "Percentual variável", "Var", "percentual", Var, "Calculado: T + V + G"),
     parametro("despesasFixasRateadas", "Rateio das despesas fixas", "F", "percentual", entradas.despesasFixasRateadas ?? { valor: null, status: "pendente" }, "Calculado: despesas fixas ÷ faturamento previsto (estimativa)"),
     parametro("margemDesejada", "Margem operacional desejada", "L", "percentual", entradas.margemDesejada ?? { valor: null, status: "pendente" }, `Metas de rentabilidade vigentes em ${dataBR}`),
@@ -395,6 +427,26 @@ export async function analisarProduto(client: SupabaseClient, o: OpcoesAnalise):
       erros: analise.erros.map((e) => e.mensagem),
     },
     memoria: [...pr.memoria, ...analise.memoria],
+    modalidades: linhasModalidade.map((l) => {
+      const c = condicoes.find((x) => x.codigo === l.codigo)!;
+      return {
+        codigo: l.codigo,
+        nome: l.nome,
+        modalidade: c.modalidade,
+        parcelas: c.parcelas,
+        prazoDias: c.prazoDias,
+        taxa: c.taxa.valor,
+        taxaStatus: c.taxa.status,
+        custo: t(l.custo),
+        limiteCoberturaVariavel: t(l.limiteCoberturaVariavel),
+        equilibrioOperacional: t(l.equilibrioOperacional),
+        precoAlvo: t(l.precoAlvo),
+        diferencaReferencia: t(l.diferencaReferencia),
+        diferencaReferenciaPercentual: t(l.diferencaReferenciaPercentual),
+        ehReferencia: l.ehReferencia,
+        qualidade: l.qualidade.alvo,
+      };
+    }),
     simulacao: {
       desconto,
       descontoOrigem,

@@ -31,6 +31,13 @@ O Popô Pricing Intelligence é uma plataforma de **inteligência financeira, ge
 - O tratamento econômico da bateria usada continua implementado, mas saiu do fluxo principal. Volta só depois de validada a sua relevância econômica para custo e rentabilidade.
 - Próximas entregas: Fase 07 (dashboard financeiro), Fase 08 (analista financeiro com OpenAI) e Fase 09 (homologação final). O escopo não cresce antes da integração com IA.
 
+## Fluxo financeiro confirmado (14/12/2026)
+
+- Compras de fornecedores: boleto bancário, sem encargo presumido.
+- Vendas aos clientes: recebidas por PIX, cartão de débito ou cartão de crédito. As taxas das máquinas incidem sobre a venda.
+- Objetivo central: mostrar ao gestor o preço necessário para vender cada bateria em cada modalidade de recebimento, com custo, tributos, despesas variáveis, taxa, rateio estimado e margem operacional desejada.
+- Fora do escopo: contas a pagar, controle de boletos, conciliação bancária, gestão de recebíveis, integração com máquinas de cartão, frente de caixa, controle de vendas e gestão comercial.
+
 ## Propósitos do projeto
 
 1. Portfólio profissional para entrevistas na área de inteligência artificial.

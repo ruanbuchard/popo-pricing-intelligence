@@ -44,7 +44,7 @@ export function FormularioFiltros({
           </Selecao>
         </div>
         <div>
-          <Rotulo htmlFor="filtro-condicao">Condição de pagamento</Rotulo>
+          <Rotulo htmlFor="filtro-condicao">Modalidade de recebimento</Rotulo>
           <Selecao id="filtro-condicao" name="condicao" defaultValue={condicao}>
             {condicoes.map((c) => (
               <option key={c.codigo} value={c.codigo}>
