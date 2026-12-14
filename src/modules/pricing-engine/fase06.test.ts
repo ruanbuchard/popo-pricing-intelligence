@@ -117,6 +117,8 @@ describe("Fase 06: simulador de descontos (cenários 6 a 9, 18 a 23)", () => {
     // 465 × 0,845 − 350 = 42,925; redução 29,575; perda 29,575 / 72,5 = 40,79%; volume 72,5 / 42,925 − 1 = 68,90%
     expect(d7.precoCobrado!.toFixed(2)).toBe("465.00");
     expect(d7.margemContribuicao!.toFixed(3)).toBe("42.925");
+    // Despesas variáveis = 465 × 0,155 = 72,075
+    expect(d7.despesasVariaveis!.toFixed(3)).toBe("72.075");
     expect(d7.reducaoMargem!.toFixed(3)).toBe("29.575");
     expect(d7.perdaMargem!.toFixed(4)).toBe("0.4079");
     expect(d7.volumeAdicional!.toFixed(4)).toBe("0.6890");

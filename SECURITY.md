@@ -21,8 +21,8 @@ Encontrou uma falha de segurança? Não abra uma issue pública. Envie uma mensa
 | `perfis` | lê e altera todos | lê o próprio | lê o próprio |
 | Baterias e fornecedores | lê e altera | lê e altera | não acessa |
 | Custos e parâmetros | lê e altera | lê e altera | não acessa |
-| Cálculos e simulações | lê e cria | lê e cria | não acessa |
-| `tabela_precos_vendedor` | lê | lê e publica | lê (só preço de venda) |
+| Precificação e simulador financeiro | usa | usa | não acessa (tela própria, só comercial) |
+| Projeção comercial (`comercial_*`) | executa | executa | executa (só preço, limite, adicional e condições sem taxa) |
 | `log_auditoria` | lê | lê | não acessa |
 | Exclusão de registros | não há (inativação) | não há | não há |
 
@@ -34,7 +34,8 @@ Detalhes técnicos:
 - O papel do usuário é lido por `private.papel_atual()`, uma função `SECURITY DEFINER` com `search_path` vazio, chamada como `(select private.papel_atual())` para o Postgres calcular uma vez por consulta.
 - O schema `private` não é exposto pela API do Supabase.
 - Um gatilho impede remover ou desativar o último administrador ativo.
-- O vendedor nunca lê custo, margem nem preço mínimo. Ele lê uma tabela separada (`tabela_precos_vendedor`), em vez de colunas escondidas, porque RLS filtra linhas e não colunas.
+- O vendedor nunca lê custo, margem nem preço de equilíbrio. Na Fase 06 ele consulta a projeção comercial (funções `comercial_produtos`, `comercial_politica` e `comercial_condicoes`, ver [ADR 0011](docs/adr/0011-projecao-comercial-e-historico.md)), que não tem coluna financeira. A tela do Vendedor no servidor só chama essas funções, então nenhum dado proibido chega ao navegador, nem escondido no HTML. Testes: pgTAP (colunas e privilégios), integração (JSON sem custo) e Playwright (HTML sem custo nem margem).
+- F05-R02: `verificar_prontidao_banco()` é executável só por `anon` e `service_role` (revogado de `authenticated` e `PUBLIC`), não tem parâmetros, SQL dinâmico nem escrita e devolve só `true`.
 
 ## Chaves e variáveis de ambiente
 

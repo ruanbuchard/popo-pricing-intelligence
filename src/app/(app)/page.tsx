@@ -29,8 +29,6 @@ function Indicador({ rotulo, valor, icone, href, tom }: { rotulo: string; valor:
 }
 
 const FASES = [
-  { nome: "Precificação com memória de cálculo", fase: "Fase 06" },
-  { nome: "Simulador comercial", fase: "Fase 06" },
   { nome: "Analista IA (explica, não calcula)", fase: "Fase 08" },
 ];
 
@@ -44,7 +42,10 @@ export default async function Dashboard() {
           <p className="text-sm">
             Você entrou como <strong>{ROTULO_PAPEL[usuario.papel]}</strong>. Custos, despesas, margens e parâmetros financeiros são visíveis só para o Gestor e o Administrador.
           </p>
-          <p className="mt-2 text-sm text-suave">O simulador comercial para o balcão chega na Fase 06.</p>
+          <p className="mt-2 text-sm text-suave">
+            Para consultar preços, descontos e o adicional da bateria usada, abra{" "}
+            <Link href="/inteligencia/simulador" className="font-medium text-primaria underline-offset-2 hover:underline">Simulador comercial</Link>.
+          </p>
         </Card>
       </>
     );
@@ -94,7 +95,7 @@ export default async function Dashboard() {
       <CabecalhoPagina
         titulo="Dashboard"
         grupo="Visão geral"
-        descricao="Situação dos cadastros e da qualidade dos dados. Indicadores financeiros e gráficos chegam com a precificação (Fase 06)."
+        descricao="Situação dos cadastros e da qualidade dos dados. A análise de preços está em Precificação e Simulador comercial."
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador rotulo="Baterias ativas" valor={ativos.length} href="/cadastros/baterias" icone={<BatteryCharging className="size-4" aria-hidden />} />

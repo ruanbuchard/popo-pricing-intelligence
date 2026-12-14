@@ -78,7 +78,7 @@ jobs:
       - name: Testes de integracao (numeric -> texto -> Dado -> motor; RLS por perfil)
         run: |
           eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
-          POPO_INTEGRACAO_URL="$API_URL" POPO_INTEGRACAO_CHAVE="$PUBLISHABLE_KEY" npx vitest run src/modules/dados
+          POPO_INTEGRACAO_URL="$API_URL" POPO_INTEGRACAO_CHAVE="$PUBLISHABLE_KEY" npx vitest run src/modules/dados src/modules/analise
       - name: Build e inicio da aplicacao apontando para o Supabase local
         run: |
           eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"

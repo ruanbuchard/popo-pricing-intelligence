@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import { EmDesenvolvimento } from "@/components/app/pagina";
+import { PaginaSimulador } from "@/components/analise/pagina-simulador";
 
 export const metadata: Metadata = { title: "Simulador comercial" };
 
-export default function Pagina() {
-  return (
-    <EmDesenvolvimento
-      grupo="Inteligência financeira"
-      titulo="Simulador comercial"
-      fase="Fase 06"
-      descricao="Simulação de descontos, condições de pagamento e devolução da bateria usada no balcão, com os limites de aprovação do Vendedor."
-    />
-  );
+export default function Pagina({ searchParams }: PageProps<"/inteligencia/simulador">) {
+  return <PaginaSimulador searchParams={searchParams} />;
 }

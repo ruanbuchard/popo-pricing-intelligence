@@ -1,0 +1,219 @@
+import { AcessoRestrito, CabecalhoPagina } from "@/components/app/pagina";
+import { AvisoFicticio } from "@/components/app/aviso-ficticio";
+import { Card, CabecalhoCard } from "@/components/ui/card";
+import { Selo, SeloQualidade } from "@/components/ui/selo";
+import { exigirUsuario, podeVerFinanceiro } from "@/lib/auth";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { type Busca, lerFiltros } from "@/modules/analise/parametros-url";
+import { type AnaliseProduto, analisarProduto, listarCondicoes, listarProdutos } from "@/modules/analise/precificacao";
+import { hojeSP } from "@/modules/cadastros/formatar";
+import { Aviso, CartaoIndicador, Linha, Nota, QualidadeCurta, TOM_CLASSIFICACAO } from "./blocos";
+import { FormularioFiltros } from "./filtros";
+import { ROTULO_BASE, dataBR, markup, moeda, percentual } from "./formato";
+import { MemoriaCalculo, ResultadoEstruturado } from "./memoria";
+
+const CATEGORIA: Record<string, string> = { automotiva: "Automotiva", motocicleta: "Motocicleta", pesada: "Pesada", estacionaria: "Estacionária" };
+
+export async function PaginaPrecificacao({ searchParams }: { searchParams: Promise<Busca> }) {
+  const usuario = await exigirUsuario();
+  if (!podeVerFinanceiro(usuario.papel)) return <AcessoRestrito />;
+  const filtros = lerFiltros(await searchParams, hojeSP());
+  const client = await createSupabaseServerClient();
+  const [produtos, condicoes] = await Promise.all([listarProdutos(client), listarCondicoes(client, filtros.data)]);
+  const produtoId = filtros.produtoId ?? produtos.find((p) => p.ativo)?.id ?? produtos[0]?.id;
+
+  let analise: AnaliseProduto | null = null;
+  let erro: string | null = null;
+  if (produtoId) {
+    try {
+      analise = await analisarProduto(client, { produtoId, data: filtros.data, base: filtros.base, condicao: filtros.condicao });
+    } catch (e) {
+      erro = e instanceof Error ? e.message : "Falha ao calcular.";
+    }
+  }
+
+  return (
+    <>
+      <CabecalhoPagina
+        grupo="Inteligência financeira"
+        titulo="Precificação"
+        descricao="Quanto custa vender uma bateria, qual preço cobre as despesas e qual preço atinge a margem desejada. Todos os números vêm do motor financeiro, com os dados cadastrados."
+        acoes={<AvisoFicticio />}
+      />
+      {produtos.length === 0 ? (
+        <Aviso tom="neutro" titulo="Nenhuma bateria cadastrada">Cadastre baterias em Cadastros › Baterias.</Aviso>
+      ) : (
+        <FormularioFiltros
+          acao="/inteligencia/precificacao"
+          produtos={produtos}
+          condicoes={condicoes}
+          filtros={filtros}
+          produtoId={produtoId ?? ""}
+          base={analise?.contexto.baseCusto ?? filtros.base ?? "aquisicao"}
+          condicao={analise?.contexto.condicao ?? filtros.condicao ?? ""}
+        />
+      )}
+      {filtros.erros.map((e) => (
+        <div key={e} className="mb-4"><Aviso tom="atencao" titulo={e} papel="note" /></div>
+      ))}
+      {erro ? <Aviso tom="negativo" titulo="Não foi possível analisar esta bateria">{erro}</Aviso> : null}
+      {analise ? <Conteudo a={analise} /> : null}
+    </>
+  );
+}
+
+function Conteudo({ a }: { a: AnaliseProduto }) {
+  const p = a.preco;
+  const cls = TOM_CLASSIFICACAO[p.classificacao];
+  return (
+    <div className="flex flex-col gap-6">
+      <Card className="p-5" aria-labelledby="produto-titulo">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium text-suave">{a.produto.codigo}</p>
+            <h2 id="produto-titulo" className="text-lg font-semibold">{a.produto.marca} {a.produto.modelo}</h2>
+            {a.produto.descricao ? <p className="text-sm text-suave">{a.produto.descricao}</p> : null}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <Selo tom={a.produto.ativo ? "verde" : "neutro"}>{a.produto.ativo ? "Ativa" : "Inativa"}</Selo>
+            <Selo>{CATEGORIA[a.produto.categoria] ?? a.produto.categoria}</Selo>
+            <Selo>{a.produto.capacidadeAh.replace(".", ",")} Ah</Selo>
+          </div>
+        </div>
+        <dl className="mt-3 grid gap-x-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <Linha rotulo="Fornecedor" valor={a.produto.fornecedor ?? "Não informado"} />
+          <Linha rotulo="Categoria de devolução" valor={a.produto.categoriaDevolucao ?? "Não informada"} />
+          <Linha rotulo="Preço de tabela vigente" valor={moeda(p.precoTabela)} forte />
+          <Linha rotulo="Referência" valor={`${dataBR(a.contexto.dataReferencia)} · ${a.contexto.condicaoNome}`} />
+        </dl>
+      </Card>
+
+      <section aria-label="Indicadores principais" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <CartaoIndicador titulo="Preço atual (tabela)" valor={moeda(p.precoTabela)} ajuda="Preço cadastrado, com devolução da bateria usada." qualidade={p.indicadores.tabelaContribuicao} />
+        <CartaoIndicador titulo="Preço-alvo" valor={moeda(p.precoAlvoComercial)} ajuda="Cobre custo, despesas, rateio estimado e a margem desejada. Arredondado para cima." qualidade={p.indicadores.alvo} />
+        <CartaoIndicador
+          titulo="Margem de contribuição (no preço de tabela)"
+          valor={moeda(p.tabela.margemContribuicao)}
+          destaque={<p className="text-sm font-medium tabular-nums text-suave">{percentual(p.tabela.margemContribuicaoPercentual)} do preço</p>}
+          ajuda="O que sobra de cada venda depois do custo e das despesas variáveis."
+          qualidade={p.indicadores.tabelaContribuicao}
+        />
+        <CartaoIndicador titulo="Markup multiplicador" valor={markup(p.markupMultiplicador)} ajuda="Custo × markup = preço-alvo. Não é margem: é um multiplicador sobre o custo." qualidade={p.indicadores.alvo} />
+      </section>
+
+      <Aviso tom={cls} titulo={`Situação do preço atual: ${p.classificacaoTitulo}`}>
+        {p.classificacaoExplicacao} Com dados fictícios ou estimados, esta é uma leitura de simulação, não uma recomendação definitiva.
+      </Aviso>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CabecalhoCard titulo="Composição financeira" descricao={`Base de custo: ${ROTULO_BASE[a.contexto.baseCusto]}${a.contexto.baseCustoPolitica && a.contexto.baseCustoPolitica !== a.contexto.baseCusto ? " (a política usa a outra base; alterado para análise)" : " (base da política vigente)"}.`} />
+          <dl className="px-5 py-2">
+            {a.parametros.filter((x) => !["beneficio", "despesasAdicional", "adicional", "precoTabela"].includes(x.chave)).map((x) => (
+              <Linha
+                key={x.chave}
+                rotulo={`${x.nome} (${x.simbolo})`}
+                ajuda={x.origem}
+                valor={
+                  <span className="flex items-center justify-end gap-2">
+                    <SeloQualidade status={x.status} />
+                    {x.valor === null ? <span className="text-negativo">Pendente</span> : x.tipo === "moeda" ? moeda(x.valor) : percentual(x.valor)}
+                  </span>
+                }
+              />
+            ))}
+          </dl>
+        </Card>
+
+        <Card>
+          <CabecalhoCard titulo="Preço atual × preço-alvo" descricao="Os mesmos indicadores calculados sobre cada preço." />
+          <div className="overflow-x-auto px-5 py-3">
+            <table className="w-full text-sm">
+              <caption className="sr-only">Comparação entre preço de tabela e preço-alvo</caption>
+              <thead className="text-left text-xs text-suave">
+                <tr>
+                  <th scope="col" className="py-1 font-medium">Indicador</th>
+                  <th scope="col" className="py-1 text-right font-medium">No preço de tabela</th>
+                  <th scope="col" className="py-1 text-right font-medium">No preço-alvo</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {(
+                  [
+                    ["Preço", moeda(p.precoTabela), moeda(p.precoAlvoComercial)],
+                    ["Margem de contribuição", moeda(p.tabela.margemContribuicao), moeda(p.alvo.margemContribuicao)],
+                    ["Margem de contribuição %", percentual(p.tabela.margemContribuicaoPercentual), percentual(p.alvo.margemContribuicaoPercentual)],
+                    ["Resultado operacional estimado", moeda(p.tabela.resultadoOperacional), moeda(p.alvo.resultadoOperacional)],
+                    ["Margem operacional estimada", percentual(p.tabela.margemOperacional), percentual(p.alvo.margemOperacional)],
+                    ["Acréscimo sobre o custo", percentual(p.tabela.acrescimoSobreCusto), percentual(p.alvo.acrescimoSobreCusto)],
+                  ] as const
+                ).map(([r, a1, a2]) => (
+                  <tr key={r} className="border-t border-borda/60">
+                    <th scope="row" className="py-2 text-left font-normal text-suave">{r}</th>
+                    <td className="py-2 text-right">{a1}</td>
+                    <td className="py-2 text-right">{a2}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <dl className="mt-3 rounded-md bg-fundo px-3">
+              <Linha rotulo="Diferença (tabela − alvo)" valor={moeda(p.diferencaAbsoluta)} forte />
+              <Linha rotulo="Diferença percentual sobre o alvo" valor={percentual(p.diferencaPercentual)} />
+            </dl>
+            <div className="mt-3 space-y-1">
+              <Nota>Resultado operacional estimado = margem de contribuição − rateio estimado das despesas fixas. Não é lucro líquido.</Nota>
+              <Nota>Margem de contribuição é % do preço; acréscimo sobre o custo é % do custo. São conceitos diferentes.</Nota>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <Card>
+        <CabecalhoCard titulo="Preços de equilíbrio e markup" descricao="Referências para negociação. Cada uma mostra a qualidade dos dados de que depende." />
+        <div className="grid gap-6 px-5 py-4 md:grid-cols-3">
+          <div>
+            <dl>
+              <Linha rotulo="Equilíbrio da contribuição (Pec)" ajuda="Abaixo dele, a venda não cobre custo e despesas variáveis." valor={moeda(p.precoEquilibrioContribuicao)} forte />
+              <Linha rotulo="Preço mínimo praticável" ajuda="Pec arredondado para cima." valor={moeda(p.precoMinimoPraticavel)} />
+            </dl>
+            <QualidadeCurta q={p.indicadores.contribuicao} />
+          </div>
+          <div>
+            <dl>
+              <Linha rotulo="Equilíbrio operacional estimado (Peo)" ajuda="Cobre também o rateio estimado das despesas fixas." valor={moeda(p.precoEquilibrioOperacional)} forte />
+            </dl>
+            <QualidadeCurta q={p.indicadores.operacional} />
+          </div>
+          <div>
+            <dl>
+              <Linha rotulo="Markup divisor" ajuda="1 − (Var + F + L)" valor={markup(p.markupDivisor)} />
+              <Linha rotulo="Markup multiplicador" ajuda="1 ÷ markup divisor" valor={markup(p.markupMultiplicador)} forte />
+              <Linha rotulo="Preço-alvo exato" valor={moeda(p.precoAlvo)} />
+            </dl>
+            <QualidadeCurta q={p.indicadores.alvo} />
+          </div>
+        </div>
+      </Card>
+
+      <Card>
+        <CabecalhoCard titulo="Qualidade das informações" descricao="Validade matemática, confiabilidade dos dados e uso empresarial são avaliados separadamente." />
+        <div className="space-y-3 px-5 py-4">
+          {a.faltantes.length > 0 ? (
+            <Aviso tom="atencao" titulo="Informações faltantes" papel="note">
+              <ul className="list-disc pl-5">
+                {a.faltantes.map((f) => <li key={f}>{f}</li>)}
+              </ul>
+              <p className="mt-1">Só os indicadores que dependem desses dados ficam bloqueados. Nada é tratado como zero nem estimado automaticamente.</p>
+            </Aviso>
+          ) : (
+            <Aviso tom="positivo" titulo="Nenhum dado faltante para esta análise" papel="note">Os dados existem, mas são fictícios ou estimados: os resultados servem só para simulação.</Aviso>
+          )}
+          {p.erros.length > 0 ? <Aviso tom="negativo" titulo="Inconsistências encontradas">{p.erros.join(" ")}</Aviso> : null}
+        </div>
+      </Card>
+
+      <MemoriaCalculo a={a} />
+      <ResultadoEstruturado a={a} />
+    </div>
+  );
+}

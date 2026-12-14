@@ -36,6 +36,8 @@ export interface ResultadoDesconto {
   precoCobrado: Decimal | null;
   /** Desconto que o cliente recebe de fato depois do arredondamento: 1 − cobrado / Ptab. */
   descontoEfetivo: Decimal | null;
+  /** Despesas variáveis da venda em reais: cobrado × Var (tributos, despesas e taxa). Fase 06. */
+  despesasVariaveis: Decimal | null;
   margemContribuicao: Decimal | null;
   margemContribuicaoPercentual: Decimal | null;
   /** Margem de contribuição no preço de tabela, com o Var de tabela (Fase 06). */
@@ -124,6 +126,7 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
     precoCobrado: null,
     precoMinimoVendedor: null,
     descontoEfetivo: null,
+    despesasVariaveis: null,
     margemContribuicao: null,
     margemContribuicaoPercentual: null,
     margemContribuicaoTabela: null,
@@ -170,6 +173,7 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
       const Pec = C.div(UM.minus(Var));
       r.precoCobrado = cobrado;
       r.descontoEfetivo = UM.minus(cobrado.div(Ptab));
+      r.despesasVariaveis = cobrado.times(Var);
       r.margemContribuicao = MCd;
       r.margemContribuicaoPercentual = MCd.div(cobrado);
       r.precoEquilibrio = Pec;

@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Fase 06: precificação e simulador comercial (versão 0.4.0, publicada só em homologação)
+
+- Tela **Precificação** (Gestor e Administrador): seleção de bateria, data, base de custo e condição de pagamento; identificação do produto; composição financeira com qualidade por item; cartões de preço atual, preço-alvo, margem de contribuição e markup; indicadores no preço de tabela e no preço-alvo lado a lado; classificação do preço; preços de equilíbrio; informações faltantes; memória de cálculo gerada pelo motor; resultado estruturado para o futuro analista de IA.
+- Tela **Simulador comercial** (Gestor e Administrador): atalhos de 0%, 7% e 10%, desconto personalizado ou preço negociado (desconto equivalente calculado pelo motor), devolução da bateria usada, comparação de cenários, comparação de condições de pagamento e cenários com e sem devolução. O preço cadastrado nunca é alterado.
+- **Visão do Vendedor** (consulta de preço) alimentada só pela projeção comercial do banco: preço, desconto, adicional, total e indicação "dentro da política demonstrativa", "necessária autorização do gestor" ou "dados insuficientes".
+- Motor 1.3.0: `analisarPreco`, `classificarPreco`, `descontoEquivalente`, `compararCondicoes`, `percentualVariavelDe`, `juntarQualidade`, `simularVendaVendedor`; `simularDesconto` passa a devolver margem de tabela, redução da contribuição, despesas variáveis em reais e resultado operacional estimado.
+- Migration `20261214200000_projecao_comercial_vendedor.sql` (funções `comercial_*`) e ADR 0011.
+- F05-R02: migration `20261214180000_prontidao_menor_privilegio.sql` e 12 testes pgTAP da função de prontidão.
+- F05-R03: `lerNumeroBR` com convenção brasileira estrita e 15 testes unitários.
+- F05-R04: script `scripts/testes/testar-idempotencia-demo.sh` no CI prova que recarregar a demonstração não duplica, não sobrescreve e não reativa registros.
+
 ### Fase 05: cadastros, custos e parâmetros financeiros (versão 0.3.0, publicada só em homologação)
 
 - Login e logout com Supabase Auth, sessão renovada pelo `proxy.ts`, rotas protegidas e perfil conferido no servidor. Usuário inativo ou sem perfil não entra.
