@@ -21,6 +21,11 @@ export interface EntradasDesconto {
    * "não configurado", e então o Vendedor NÃO pode aplicar desconto (AUD-04).
    */
   limiteVendedor: string | null;
+  /**
+   * F: despesas fixas rateadas, % do preço (Fase 06). Opcional: quando
+   * informado, calcula o resultado operacional estimado da venda.
+   */
+  despesasFixasRateadas?: Dado;
 }
 
 export interface ResultadoDesconto {
@@ -33,8 +38,16 @@ export interface ResultadoDesconto {
   descontoEfetivo: Decimal | null;
   margemContribuicao: Decimal | null;
   margemContribuicaoPercentual: Decimal | null;
+  /** Margem de contribuição no preço de tabela, com o Var de tabela (Fase 06). */
+  margemContribuicaoTabela: Decimal | null;
+  /** Redução da contribuição em reais: MCtab − MCd (Fase 06). */
+  reducaoMargem: Decimal | null;
   /** Fração da margem de contribuição de tabela perdida com o desconto. */
   perdaMargem: Decimal | null;
+  /** Resultado operacional estimado da venda: MCd − F × cobrado (Fase 06). Não é lucro líquido. */
+  resultadoOperacional: Decimal | null;
+  /** Resultado operacional estimado em % do preço cobrado. */
+  margemOperacional: Decimal | null;
   /** Volume adicional para manter a contribuição total: MCtab / MCd − 1. */
   volumeAdicional: Decimal | null;
   /** true quando nenhum volume compensa (margem com desconto ≤ 0). */
@@ -56,7 +69,7 @@ export interface ResultadoDesconto {
    * - comparacaoTabela: perda de margem e volume adicional (também Var de tabela)
    */
   qualidade: Qualidade;
-  indicadores: { venda: Qualidade; comparacaoTabela: Qualidade };
+  indicadores: { venda: Qualidade; comparacaoTabela: Qualidade; operacional: Qualidade };
 }
 
 /** Simula um desconto sobre o preço de tabela (RN-V01 a RN-V05). */
@@ -67,6 +80,7 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
     C: lerCampo("Custo", e.custo, erros),
     Var: lerCampo("Percentual variável", e.percentualVariavel, erros),
     VarTab: lerCampo("Percentual variável de tabela", e.percentualVariavelTabela ?? e.percentualVariavel, erros),
+    F: lerCampo("Despesas fixas rateadas", e.despesasFixasRateadas, erros),
   };
   const ld = lerDecimal(e.desconto);
   if (!ld.ok) erros.push({ codigo: "VALOR_INVALIDO", mensagem: `Desconto: ${ld.motivo}.` });
@@ -88,6 +102,10 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
     if (c.Ptab.valor?.lte(0)) c.Ptab.invalido = true;
     if (c.C.valor?.lte(0)) c.C.invalido = true;
   }
+  if (c.F.valor !== null && (c.F.valor.lt(0) || c.F.valor.gte(1))) {
+    erros.push({ codigo: "PERCENTUAL_INVALIDO", mensagem: "Despesas fixas rateadas precisam estar entre 0% e menos de 100%." });
+    c.F.invalido = true;
+  }
   for (const k of ["Var", "VarTab"] as const) {
     const p = c[k].valor;
     if (p !== null && (p.lt(0) || p.gte(1))) {
@@ -108,7 +126,11 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
     descontoEfetivo: null,
     margemContribuicao: null,
     margemContribuicaoPercentual: null,
+    margemContribuicaoTabela: null,
+    reducaoMargem: null,
     perdaMargem: null,
+    resultadoOperacional: null,
+    margemOperacional: null,
     volumeAdicional: null,
     impossivelCompensar: false,
     precoEquilibrio: null,
@@ -116,7 +138,11 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
     aprovadoParaVendedor: false,
     motivosBloqueio: [],
     qualidade: qualidadeDosCampos([], true),
-    indicadores: { venda: qualidadeDosCampos([], true), comparacaoTabela: qualidadeDosCampos([], true) },
+    indicadores: {
+      venda: qualidadeDosCampos([], true),
+      comparacaoTabela: qualidadeDosCampos([], true),
+      operacional: qualidadeDosCampos([], true),
+    },
   };
 
   const camposVenda: Campo[] = [c.Ptab, c.C, c.Var];
@@ -152,10 +178,18 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
 
       if (pronto([c.VarTab])) {
         const MCtab = margemContribuicao(Ptab, c.VarTab.valor!, C);
+        r.margemContribuicaoTabela = MCtab;
+        r.reducaoMargem = MCtab.minus(MCd);
         if (MCtab.gt(0)) {
           r.perdaMargem = UM.minus(MCd.div(MCtab));
           if (MCd.gt(0)) r.volumeAdicional = MCtab.div(MCd).minus(1);
         }
+      }
+
+      if (pronto([c.F]) && c.F.valor!.plus(Var).lt(1)) {
+        const MO = MCd.minus(c.F.valor!.times(cobrado));
+        r.resultadoOperacional = MO;
+        r.margemOperacional = MO.div(cobrado);
       }
 
       if (r.abaixoDoEquilibrio) {
@@ -183,6 +217,10 @@ export function simularDesconto(e: EntradasDesconto): ResultadoDesconto {
   r.indicadores = {
     venda: qualidadeDosCampos(camposVenda, invalidoGeral),
     comparacaoTabela: qualidadeDosCampos(camposTabela, invalidoGeral),
+    operacional: qualidadeDosCampos(
+      [...camposVenda, c.F],
+      invalidoGeral || (c.F.valor !== null && c.Var.valor !== null && c.F.valor.plus(c.Var.valor).gte(1)),
+    ),
   };
   r.qualidade = qualidadeDosCampos(camposTabela, erros.length > 0);
   return r;
