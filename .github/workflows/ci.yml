@@ -96,6 +96,10 @@ jobs:
       - name: Log da aplicacao em caso de falha
         if: failure()
         run: tail -100 /tmp/next.log || true
+      - name: F05-R04 idempotencia da carga de demonstracao
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: bash scripts/testes/testar-idempotencia-demo.sh
       - name: REV-06 concorrencia (duas transacoes na mesma categoria)
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
