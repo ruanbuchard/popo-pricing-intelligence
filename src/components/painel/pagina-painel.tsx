@@ -160,7 +160,7 @@ export function FiltrosDashboard({ f, p, opcoes }: { f: FiltrosPainel; p: Dashbo
 
 const TOM_ALERTA = { critica: "negativo", alta: "negativo", media: "atencao", informativa: "neutro" } as const;
 
-export function ConteudoPainel({ p }: { p: DashboardConsolidado }) {
+export function ConteudoPainel({ p, analista }: { p: DashboardConsolidado; analista?: ReactNode }) {
   const i = p.indicadores;
   const calculaveis = p.produtos.filter((x) => x.precoAtual !== null && x.precoAlvo !== null);
   const insuficientes = p.produtos.filter((x) => x.precoAtual === null || x.precoAlvo === null);
@@ -209,6 +209,7 @@ export function ConteudoPainel({ p }: { p: DashboardConsolidado }) {
         />
       </section>
       <Nota>Os cards não são categorias exclusivas: um produto abaixo do equilíbrio operacional também está abaixo do preço-alvo. Produtos sem o indicador calculável ficam fora das médias e são contados à parte.</Nota>
+      {analista}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <CartaoGrafico
@@ -262,7 +263,7 @@ export function ConteudoPainel({ p }: { p: DashboardConsolidado }) {
 
       <Card>
         <details>
-          <summary className="cursor-pointer px-5 py-4 text-sm font-semibold">Resultado estruturado do dashboard (preparação para o analista de IA da Fase 08)</summary>
+          <summary className="cursor-pointer px-5 py-4 text-sm font-semibold">Detalhe técnico: resultado estruturado usado pelo analista de IA</summary>
           <div className="border-t border-borda px-5 py-4">
             <p className="mb-2 text-xs text-suave">Objeto consolidado, já calculado pelo motor, que a IA vai interpretar no futuro. A IA não recalcula indicadores e nada é enviado a serviços externos nesta fase.</p>
             <pre className="max-h-96 overflow-auto rounded-md bg-fundo p-3 text-xs">{JSON.stringify(p, null, 2)}</pre>

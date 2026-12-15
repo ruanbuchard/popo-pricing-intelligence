@@ -17,6 +17,8 @@ import { moeda, percentual } from "./formato";
 import { MemoriaCalculo } from "./memoria";
 import { PaginaVendedor } from "./pagina-vendedor";
 import { TabelaModalidades } from "./tabela-modalidades";
+import { AnaliseIA } from "@/components/ia/analise-ia";
+import { estadoIA } from "@/modules/ia/config";
 
 export async function PaginaSimulador({ searchParams }: { searchParams: Promise<Busca> }) {
   const usuario = await exigirUsuario();
@@ -87,7 +89,26 @@ export async function PaginaSimulador({ searchParams }: { searchParams: Promise<
       ))}
       {erro ? <Aviso tom="negativo" titulo="Não foi possível simular">{erro}</Aviso> : null}
       {a ? <Resultado a={a} /> : null}
+      {a ? <SecaoIA a={a} desconto={filtros.descontoTexto} preco={filtros.precoNegociadoTexto} /> : null}
     </>
+  );
+}
+
+function SecaoIA({ a, desconto, preco }: { a: AnaliseProduto; desconto: string; preco: string }) {
+  const ia = estadoIA();
+  const parametros: Record<string, string> = { produto: a.produto.id, data: a.contexto.dataReferencia, base: a.contexto.baseCusto, condicao: a.contexto.condicao };
+  if (desconto) parametros.desconto = desconto;
+  if (preco) parametros.preco = preco;
+  return (
+    <div className="mt-8">
+      <AnaliseIA
+        tipo="simulacao"
+        rotulo="Interpretar esta simulação com IA"
+        parametros={parametros}
+        disponivel={ia.ativa}
+        motivoIndisponivel={ia.ativa ? undefined : ia.motivo}
+      />
+    </div>
   );
 }
 

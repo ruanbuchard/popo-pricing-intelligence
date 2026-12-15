@@ -30,6 +30,16 @@ export const serverEnvSchema = z.object({
   OPENAI_API_KEY: textoOpcional,
   OPENAI_MODEL: textoOpcional,
   AI_ENABLED: booleanFromString,
+  // Fase 08: limites do analista de IA (todos opcionais, com padrão em src/modules/ia/config.ts).
+  AI_MAX_OUTPUT_TOKENS: z.preprocess(vazioComoAusente, z.coerce.number().int().min(500).max(16000).optional()),
+  AI_TIMEOUT_MS: z.preprocess(vazioComoAusente, z.coerce.number().int().min(5000).max(120000).optional()),
+  AI_LIMITE_USUARIO_HORA: z.preprocess(vazioComoAusente, z.coerce.number().int().min(1).max(200).optional()),
+  AI_LIMITE_GLOBAL_DIA: z.preprocess(vazioComoAusente, z.coerce.number().int().min(1).max(5000).optional()),
+  AI_REASONING_EFFORT: z.preprocess(vazioComoAusente, z.enum(["none", "low", "medium", "high"]).optional()),
+  // Produção só liga a IA com autorização explícita (decisão do proprietário, Fase 08).
+  AI_PRODUCAO_AUTORIZADA: booleanFromString,
+  // Provedor simulado para testes de interface, permitido só em development.
+  AI_PROVEDOR: z.preprocess(vazioComoAusente, z.enum(["openai", "mock"]).default("openai")),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -45,7 +55,7 @@ export function checkServerEnv(
   const parsed = serverEnvSchema.safeParse(source);
   if (parsed.success) {
     const env = parsed.data;
-    if (env.AI_ENABLED) {
+    if (env.AI_ENABLED && env.AI_PROVEDOR === "openai") {
       const faltam = (["OPENAI_API_KEY", "OPENAI_MODEL"] as const).filter((nome) => !env[nome]);
       if (faltam.length > 0) return { ok: false, missingOrInvalid: [...faltam] };
     }

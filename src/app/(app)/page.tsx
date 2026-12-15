@@ -15,6 +15,8 @@ import { paraDadoSeguro } from "@/modules/dados/numerico";
 import { Aviso } from "@/components/analise/blocos";
 import { CabecalhoPainel, ConteudoPainel, FiltrosDashboard } from "@/components/painel/pagina-painel";
 import { carregarDashboard, lerFiltrosPainel } from "@/modules/analise/painel";
+import { AnaliseIA } from "@/components/ia/analise-ia";
+import { estadoIA } from "@/modules/ia/config";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -28,6 +30,14 @@ function Indicador({ rotulo, valor, icone, href }: { rotulo: string; valor: numb
       <p className="mt-2 text-2xl font-semibold tabular-nums">{valor}</p>
     </Link>
   );
+}
+
+function parametrosPainel(p: Awaited<ReturnType<typeof carregarDashboard>>["painel"]): Record<string, string> {
+  const c = p.contexto;
+  const q: Record<string, string> = { data: c.dataReferencia, condicao: c.modalidade.codigo, base: c.baseCusto };
+  if (c.categoria) q.categoria = c.categoria;
+  if (c.fornecedor) q.fornecedor = c.fornecedor.id;
+  return q;
 }
 
 export default async function Dashboard({ searchParams }: PageProps<"/">) {
@@ -49,6 +59,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
   }
 
   const supabase = await createSupabaseServerClient();
+  const ia = estadoIA();
   const hoje = hojeSP();
   const filtros = lerFiltrosPainel(await searchParams, hoje);
   let painel: Awaited<ReturnType<typeof carregarDashboard>> | null = null;
@@ -102,7 +113,18 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
       {painel ? (
         <>
           <FiltrosDashboard f={filtros} p={painel.painel} opcoes={painel.opcoes} />
-          <ConteudoPainel p={painel.painel} />
+          <ConteudoPainel
+            p={painel.painel}
+            analista={
+              <AnaliseIA
+                tipo="catalogo"
+                rotulo="Analisar com IA"
+                parametros={parametrosPainel(painel.painel)}
+                disponivel={ia.ativa}
+                motivoIndisponivel={ia.ativa ? undefined : ia.motivo}
+              />
+            }
+          />
         </>
       ) : (
         <Aviso tom="negativo" titulo="Não foi possível montar o dashboard">{erroPainel}</Aviso>
