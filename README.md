@@ -30,17 +30,20 @@ Plataforma de inteligência financeira para formação de preços e análise de 
 | 06.2 — Precificação por modalidade de recebimento | Concluída, em produção (v0.5.0) |
 | 07 — Dashboard de inteligência financeira | Concluída, em produção (v0.5.0) |
 | 08 — Analista financeiro com OpenAI | Concluída em homologação (v0.6.0) |
-| 09 — Homologação final | Planejada |
+| 09 — Homologação final do MVP | Planejada |
+| 10 — DRE gerencial e lucratividade | Planejada |
+| 11 — Rentabilidade e investimentos | Planejada |
+| 12 — Implantação empresarial com dados reais | Planejada |
 
 ### Menu
 
 - **Visão gerencial:** Dashboard.
 - **Inteligência financeira:** Precificação, Simulador financeiro, Analista IA.
 - **Produtos e custos:** Baterias, Fornecedores, Histórico de custos.
-- **Configurações financeiras:** Tributos, Despesas variáveis, Despesas fixas e faturamento, Taxas de recebimento, Metas de rentabilidade.
+- **Configurações financeiras:** Tributos, Despesas variáveis (operacionais e financeiras, incluindo as taxas de recebimento), Despesas fixas e faturamento, Metas de rentabilidade.
 - **Administração:** Auditoria, Configurações.
 
-O público do MVP é o proprietário e o gestor financeiro. Não é ERP nem sistema de vendas.
+O público do MVP é o proprietário e o gestor financeiro. Não é ERP nem sistema de vendas. A visão de longo prazo é um CFO Digital para pequenas e médias empresas (ver [ROADMAP.md](ROADMAP.md)).
 
 ## Tecnologias
 

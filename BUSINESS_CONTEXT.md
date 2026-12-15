@@ -31,6 +31,10 @@ O Popô Pricing Intelligence é uma plataforma de **inteligência financeira, ge
 - O tratamento econômico da bateria usada continua implementado, mas saiu do fluxo principal. Volta só depois de validada a sua relevância econômica para custo e rentabilidade.
 - Próximas entregas: Fase 07 (dashboard financeiro), Fase 08 (analista financeiro com OpenAI) e Fase 09 (homologação final). O escopo não cresce antes da integração com IA.
 
+## Visão de longo prazo (15/12/2026)
+
+Evoluir de forma incremental para um **CFO Digital** de pequenas e médias empresas, com cinco pilares: gestão de custos, precificação, margens e lucratividade, rentabilidade e retorno sobre investimentos, e IA aplicada à decisão. O escopo financeiro inicial é o segmento de baterias; as demais atividades da Popô Baterias entram depois de validados os critérios de alocação das despesas. Plano em [ROADMAP.md](ROADMAP.md) (Fases 10 a 12, ainda não autorizadas).
+
 ## Fluxo financeiro confirmado (14/12/2026)
 
 - Compras de fornecedores: boleto bancário, sem encargo presumido.

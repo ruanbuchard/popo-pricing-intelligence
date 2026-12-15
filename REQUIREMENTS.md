@@ -51,7 +51,7 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | 4 | Despesas fixas | P0 |
 | 5 | Despesas variáveis | P0 |
 | 6 | Parâmetros tributários | P0 |
-| 7 | Condições de pagamento | P0 |
+| 7 | Taxas de recebimento (despesas variáveis financeiras, na tela de Despesas variáveis desde 15/12/2026) | P0 |
 | 8 | Centros de custo e resultado | P1 (pré-cadastrados no MVP) |
 | 9 | Critérios documentados de rateio | P0 |
 | 10 | Histórico de faturamento | P0 |
@@ -67,6 +67,10 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | 20 | Analista financeiro com OpenAI | P0 |
 | 21 | Importação controlada de planilhas | P1 |
 | 22 | Rastreabilidade e auditoria | P0 |
+| 27 | DRE gerencial projetada | P1, Fase 10 (planejada) |
+| 28 | Simulador de resultado empresarial, ponto de equilíbrio mensal e sensibilidade | P1, Fase 10 (planejada) |
+| 29 | Composição do custo efetivo de aquisição | P1, Fase 10 (planejada) |
+| 30 | Capital investido, rentabilidade, margem de segurança, ROI e payback | P2, Fase 11 (planejada) |
 
 ## Requisitos não funcionais
 

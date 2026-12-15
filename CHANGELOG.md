@@ -4,6 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Realinhamento da inteligência financeira (15/12/2026)
+
+- Taxas de recebimento deixam de ser item próprio no menu e passam à tela **Despesas variáveis**, em duas seções: operacionais (comissão, garantia) e financeiras (taxas por modalidade de recebimento). Mesmas tabelas, vigências, qualidade e cálculos; o endereço antigo redireciona para a seção financeira.
+- Memória de cálculo: "Despesas variáveis operacionais" (V) e "Taxa de recebimento (despesa variável financeira)" (G).
+- Roadmap: Fases 10 (DRE gerencial e lucratividade), 11 (rentabilidade e investimentos) e 12 (implantação com dados reais), Product Backlog P0/P1/P2 e fórmulas planejadas (nada implementado). Nenhuma migration.
+
 ## [0.6.0] - 2026-12-15
 
 ### Fase 08: analista financeiro com IA (publicada só em homologação)

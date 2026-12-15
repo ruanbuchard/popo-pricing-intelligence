@@ -52,7 +52,7 @@ Cada regra tem um código usado nos nomes dos testes automatizados. Regras marca
 
 ## Condições de pagamento (RN-P)
 
-> Na interface este cadastro se chama **Taxas de recebimento** (14/12/2026): são despesas financeiras sobre as vendas (PIX, débito, crédito), não custo da mercadoria. A tabela no banco continua `condicoes_pagamento`.
+> Na interface este cadastro aparece como **Despesas variáveis financeiras (taxas de recebimento)**, na tela de Despesas variáveis (15/12/2026; antes, item próprio "Taxas de recebimento"): são despesas financeiras sobre as vendas (PIX, débito, crédito), não custo da mercadoria. A tabela no banco continua `condicoes_pagamento`.
 
 | Código | Regra confirmada em 14/12/2026 |
 | --- | --- |
@@ -161,3 +161,16 @@ Regras usadas no MVP que **ainda não são fatos da empresa**. Cada uma precisa 
 - H-03, H-05, H-06 e H-08 continuam como hipóteses não validadas.
 
 Observação ligada à H-01: como hoje ninguém confere o que cai na conta, a taxa efetiva real não está comprovada. Uma conferência do extrato contra as vendas (conciliação) fica registrada como sugestão para depois do MVP, fora do escopo atual.
+
+## Regras planejadas (Fases 10 e 11, NÃO implementadas)
+
+| Código | Regra |
+| --- | --- |
+| RN-PL01 | DRE gerencial é projeção: nunca é apresentada como demonstração contábil realizada |
+| RN-PL02 | Resultado operacional projetado não é lucro líquido; lucro líquido só com todos os componentes de apuração |
+| RN-PL03 | Despesas fixas entram em valor absoluto na DRE; nunca junto com o rateio percentual |
+| RN-PL04 | Margem global vem de margem informada ou do mix previsto; nunca da média simples do catálogo |
+| RN-PL05 | Simulações empresariais não alteram parâmetros cadastrados e não presumem reação da demanda a preços |
+| RN-PL06 | ROI e payback não garantem retorno; nenhum ganho é atribuído a um investimento sem evidência |
+| RN-PL07 | Custo efetivo de aquisição sem encargo presumido por boleto e sem dupla contagem com despesas variáveis |
+| RN-PL08 | Escopo inicial: segmento de baterias; outras atividades só após validar critérios de alocação |
