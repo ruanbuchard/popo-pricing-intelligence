@@ -9,11 +9,19 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, ResponsiveContai
 
 const SERIE_1 = "#257de0"; // preço atual
 const SERIE_2 = "#f47230"; // preço-alvo
-const STATUS = { positiva: "#0aac23", nula: "#fbb315", negativa: "#dc3c3d" } as const;
+// Verde só para quem atinge a meta. Contribuição positiva abaixo da meta fica neutra:
+// cobrir custos variáveis não é lucro nem rentabilidade satisfatória.
+const FAIXA = {
+  meta: { cor: "#0aac23", rotulo: "Atinge a meta" },
+  positiva: { cor: "#64748b", rotulo: "Contribuição positiva, abaixo da meta" },
+  nula: { cor: "#fbb315", rotulo: "Contribuição nula" },
+  negativa: { cor: "#dc3c3d", rotulo: "Contribuição negativa" },
+} as const;
+export type FaixaMargem = keyof typeof FAIXA;
 const EIXO = { fontSize: 12, fill: "#5b6779" };
 
 export interface PontoPreco { codigo: string; atual: string; alvo: string; atualTexto: string; alvoTexto: string; reajusteTexto: string }
-export interface PontoMargem { codigo: string; margem: string; margemTexto: string; sinal: "positiva" | "nula" | "negativa" }
+export interface PontoMargem { codigo: string; margem: string; margemTexto: string; faixa: FaixaMargem }
 export interface PontoDesconto { rotulo: string; margem: string; margemTexto: string }
 export interface PontoDistribuicao { titulo: string; quantidade: number }
 
@@ -51,7 +59,17 @@ export function GraficoPrecos({ dados }: { dados: PontoPreco[] }) {
 
 export function GraficoMargens({ dados }: { dados: PontoMargem[] }) {
   const linhas = dados.map((d) => ({ ...d, n: Number(d.margem) * 100 }));
+  const presentes = (Object.keys(FAIXA) as FaixaMargem[]).filter((f) => dados.some((d) => d.faixa === f));
   return (
+    <>
+    <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 px-2 text-xs text-suave" aria-label="Legenda das cores">
+      {presentes.map((f) => (
+        <li key={f} className="flex items-center gap-1.5">
+          <span className="inline-block size-2.5 rounded-sm" style={{ background: FAIXA[f].cor }} aria-hidden />
+          {FAIXA[f].rotulo}
+        </li>
+      ))}
+    </ul>
     <ResponsiveContainer width="100%" height={altura(dados.length)}>
       <BarChart data={linhas} layout="vertical" margin={{ left: 8, right: 16, top: 4, bottom: 4 }}>
         <CartesianGrid horizontal={false} stroke="#e3e8ef" />
@@ -59,13 +77,14 @@ export function GraficoMargens({ dados }: { dados: PontoMargem[] }) {
         <YAxis type="category" dataKey="codigo" tick={EIXO} width={72} />
         <Tooltip
           cursor={{ fill: "#f5f7fa" }}
-          formatter={(_v, _n, item) => [`${(item.payload as PontoMargem).margemTexto} (contribuição ${(item.payload as PontoMargem).sinal})`, "Margem de contribuição"]}
+          formatter={(_v, _n, item) => [`${(item.payload as PontoMargem).margemTexto} (${FAIXA[(item.payload as PontoMargem).faixa].rotulo.toLowerCase()})`, "Margem de contribuição"]}
         />
         <Bar dataKey="n" name="Margem de contribuição %" radius={[0, 4, 4, 0]} isAnimationActive={false}>
-          {linhas.map((d) => <Cell key={d.codigo} fill={STATUS[d.sinal]} />)}
+          {linhas.map((d) => <Cell key={d.codigo} fill={FAIXA[d.faixa].cor} />)}
         </Bar>
       </BarChart>
     </ResponsiveContainer>
+    </>
   );
 }
 

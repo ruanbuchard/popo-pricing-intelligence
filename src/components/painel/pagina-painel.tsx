@@ -9,9 +9,43 @@ import { Rotulo, Selecao, Entrada } from "@/components/ui/campo";
 import { Card, CabecalhoCard } from "@/components/ui/card";
 import { Selo, SeloQualidade } from "@/components/ui/selo";
 import { cn } from "@/lib/utils";
-import { CATEGORIAS, type DashboardConsolidado, type FiltrosPainel, ORDENS, type OpcoesFiltro } from "@/modules/analise/painel";
+import { CATEGORIAS, type DashboardConsolidado, type FiltrosPainel, ORDENS, type OpcoesFiltro, type PremissaTexto } from "@/modules/analise/painel";
 import type { OrdemRanking } from "@/modules/pricing-engine";
-import { GraficoDescontos, GraficoDistribuicao, GraficoMargens, GraficoPrecos } from "./graficos";
+import { type FaixaMargem, GraficoDescontos, GraficoDistribuicao, GraficoMargens, GraficoPrecos } from "./graficos";
+
+function faixaMargem(x: DashboardConsolidado["produtos"][number]): FaixaMargem {
+  if (x.classificacao === "atinge_meta") return "meta";
+  return x.sinalContribuicao ?? "nula";
+}
+
+function Premissa({ rotulo, d, formato }: { rotulo: string; d: PremissaTexto; formato: (v: string) => string }) {
+  return (
+    <div className="min-w-36">
+      <p className="text-xs text-suave">{rotulo}</p>
+      <p className="mt-0.5 font-semibold tabular-nums">{d.valor === null ? "Pendente" : formato(d.valor)}</p>
+      <SeloQualidade status={d.status} />
+      {d.valor === null && d.motivo ? <p className="mt-1 text-xs text-negativo">{d.motivo}</p> : null}
+    </div>
+  );
+}
+
+/** Faixa compacta com as premissas vigentes na data de referência (não mistura com parâmetros atuais). */
+export function FaixaPremissas({ p }: { p: DashboardConsolidado }) {
+  const r = p.premissas;
+  return (
+    <Card className="px-5 py-4">
+      <section aria-label="Premissas financeiras">
+        <p className="text-xs font-medium text-suave">Premissas financeiras vigentes em {dataBR(r.dataReferencia)}</p>
+        <div className="mt-2 flex flex-wrap gap-x-8 gap-y-3">
+          <Premissa rotulo="Despesas fixas atribuídas às baterias (mês)" d={r.despesasFixas} formato={(v) => moeda(v)} />
+          <Premissa rotulo="Faturamento previsto (mês)" d={r.faturamentoPrevisto} formato={(v) => moeda(v)} />
+          <Premissa rotulo="Rateio estimado das despesas fixas" d={r.rateioDespesasFixas} formato={(v) => percentual(v)} />
+          <Premissa rotulo="Margem operacional desejada" d={r.margemOperacionalDesejada} formato={(v) => percentual(v)} />
+        </div>
+      </section>
+    </Card>
+  );
+}
 
 const SELO_TOM = { positivo: "verde", atencao: "ambar", negativo: "vermelho", neutro: "neutro" } as const;
 const ROTULO_DESCONTO: Record<string, string> = { "0": "Sem desconto", "0.07": "Desconto de 7%", "0.10": "Desconto de 10%" };
@@ -135,6 +169,7 @@ export function ConteudoPainel({ p }: { p: DashboardConsolidado }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
+      <FaixaPremissas p={p} />
       <p className="text-sm text-suave" aria-label="Contexto da análise">
         Referência <strong className="text-texto">{dataBR(ctx.dataReferencia)}</strong> · Modalidade <strong className="text-texto">{ctx.modalidade.nome}</strong>
         {ctx.modalidade.ehReferencia ? " (referência das metas)" : ""} · <strong className="text-texto">{ROTULO_BASE[ctx.baseCusto]}</strong>
@@ -191,11 +226,11 @@ export function ConteudoPainel({ p }: { p: DashboardConsolidado }) {
 
         <CartaoGrafico
           titulo="Margem de contribuição por produto"
-          descricao="Margem % simulada no preço de tabela. Verde: positiva; amarelo: nula; vermelho: negativa."
+          descricao="Margem % simulada no preço de tabela. Contribuição positiva não é lucro: só fica verde a bateria que atinge a meta."
           tabela={<TabelaSimples legenda="Margem de contribuição por bateria" cabecalho={["Bateria", "Margem (R$)", "Margem (%)", "Contribuição"]} linhas={comMargem.map((x) => [x.codigo, moeda(x.margemContribuicao), percentual(x.margemContribuicaoPercentual), x.sinalContribuicao ?? AUSENTE])} />}
         >
           {comMargem.length ? (
-            <GraficoMargens dados={comMargem.filter((x) => x.sinalContribuicao !== null).map((x) => ({ codigo: x.codigo, margem: x.margemContribuicaoPercentual!, margemTexto: percentual(x.margemContribuicaoPercentual), sinal: x.sinalContribuicao! }))} />
+            <GraficoMargens dados={comMargem.filter((x) => x.sinalContribuicao !== null).map((x) => ({ codigo: x.codigo, margem: x.margemContribuicaoPercentual!, margemTexto: percentual(x.margemContribuicaoPercentual), faixa: faixaMargem(x) }))} />
           ) : <p className="px-2 py-6 text-sm text-suave">Nenhuma margem calculável.</p>}
           {p.produtos.length > comMargem.length ? (
             <p className="px-2 pt-2 text-xs text-atencao">Sem margem calculável: {p.produtos.filter((x) => x.margemContribuicaoPercentual === null).map((x) => x.codigo).join(", ")}.</p>

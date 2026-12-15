@@ -31,6 +31,35 @@ test.describe("Dashboard (Gestor)", () => {
     await expect(page.getByRole("region", { name: "Indicadores principais" })).not.toContainText(/lucro líquido|faturamento realizado|DRE/i);
   });
 
+  test("encerramento da Fase 07: premissas, cores, sem duplicidade nem bateria usada", async ({ page }) => {
+    await page.goto(`/?data=${DATA}`);
+    const premissas = page.getByRole("region", { name: "Premissas financeiras" });
+    await expect(premissas).toContainText("01/06/2026");
+    await expect(premissas.getByText("Despesas fixas atribuídas às baterias (mês)").locator("..")).toContainText("R$ 30.000,00");
+    await expect(premissas.getByText("Faturamento previsto (mês)").locator("..")).toContainText("R$ 200.000,00");
+    await expect(premissas.getByText("Rateio estimado das despesas fixas").locator("..")).toContainText("15,00%");
+    await expect(premissas.getByText("Margem operacional desejada").locator("..")).toContainText("10,00%");
+    // Verde só para quem atinge a meta: aqui nenhuma bateria atinge, então a legenda não tem verde.
+    const legenda = page.getByRole("list", { name: "Legenda das cores" });
+    await expect(legenda).toContainText("Contribuição positiva, abaixo da meta");
+    await expect(legenda).not.toContainText("Atinge a meta");
+    // Sem duplicidade de cards, sem "Próximas entregas" e sem bateria usada na qualidade dos dados.
+    await expect(page.getByText("Próximas entregas")).toHaveCount(0);
+    await expect(page.getByText("Baterias ativas", { exact: true })).toHaveCount(0);
+    await page.getByText("Parâmetros e qualidade dos dados").click();
+    const qualidade = page.getByRole("table").filter({ hasText: "Cadastro" });
+    await expect(qualidade).toContainText("Custos de aquisição");
+    await expect(qualidade).not.toContainText(/bateria usada/i);
+  });
+
+  test("data histórica sem parâmetros: premissas pendentes", async ({ page }) => {
+    await page.goto("/?data=2025-06-01");
+    const premissas = page.getByRole("region", { name: "Premissas financeiras" });
+    await expect(premissas).toContainText("01/06/2025");
+    await expect(premissas).not.toContainText("15,00%");
+    await expect(premissas).toContainText("Pendente");
+  });
+
   test("filtros: PIX e motocicleta mudam cards e ranking", async ({ page }) => {
     await page.goto(`/?data=${DATA}`);
     await page.getByRole("form", { name: "Filtros do dashboard" }).getByLabel("Modalidade de recebimento").selectOption("PIX");

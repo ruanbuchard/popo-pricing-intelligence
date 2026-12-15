@@ -201,6 +201,12 @@ Os cards **não são exclusivos**: um produto abaixo do equilíbrio também est�
 
 **Não apresentado (sem dados para isso):** faturamento realizado, lucro líquido, DRE, rentabilidade global efetiva, margem ponderada por vendas, perdas mensais ou anuais, projeções, estoque e indicadores de vendedores.
 
+### Premissas e leitura do dashboard (encerramento da Fase 07)
+
+- A faixa de premissas mostra os parâmetros **vigentes na data de referência**: despesas fixas operacionais atribuídas às baterias, faturamento previsto, rateio (despesas ÷ faturamento, sempre estimado) e margem operacional desejada. Sem vigência na data, o valor aparece como pendente; nunca se usa o parâmetro atual para uma data histórica.
+- Cores do gráfico de margem: verde só para "atinge a meta"; contribuição positiva abaixo da meta em cinza neutro; nula em amarelo; negativa em vermelho. Contribuição positiva cobre os custos variáveis, mas não é lucro.
+- O resultado estruturado traz `avisosInterpretacao` para o analista de IA: dados fictícios, resultados simulados, médias aritméticas simples não ponderadas por vendas, sem faturamento realizado, sem apuração de lucro líquido, reajuste médio que não é recomendação de aumento uniforme, resultado operacional estimado e efeitos da bateria usada ainda não validados.
+
 ## Precificação por modalidade de recebimento (motor 1.5.0, 14/12/2026)
 
 Pergunta respondida: **qual preço praticar em cada modalidade para atingir a mesma meta?** Função `precificarPorModalidade` (`modalidades.ts`), que reaproveita `calcularPrecos` linha a linha.

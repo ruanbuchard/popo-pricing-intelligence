@@ -31,6 +31,14 @@ test("capturas da Fase 07", async ({ page }) => {
   await secao(page, "Distribuição da situação financeira", "06-grafico-distribuicao");
   await secao(page, "Ranking de atenção financeira", "07-ranking-risco");
   await secao(page, "Central de riscos e oportunidades", "08-central-riscos");
+  // Encerramento da Fase 07: premissas, seção expansível e resultado para a IA.
+  await page.getByRole("region", { name: "Premissas financeiras" }).screenshot({ path: `${pasta}/14-premissas-financeiras.png` });
+  await page.getByText("Parâmetros e qualidade dos dados").click();
+  await page.getByText("Parâmetros e qualidade dos dados").locator("..").screenshot({ path: `${pasta}/15-parametros-e-qualidade.png` });
+  await page.getByText("Resultado estruturado do dashboard", { exact: false }).click();
+  await page.getByText("Resultado estruturado do dashboard", { exact: false }).locator("..").screenshot({ path: `${pasta}/16-resultado-estruturado-ia.png` });
+  await abrir(page, `/?data=2025-06-01`);
+  await page.getByRole("region", { name: "Premissas financeiras" }).screenshot({ path: `${pasta}/17-premissas-data-historica.png` });
   await abrir(page, `/?${D}&ordem=reajuste`);
   await secao(page, "Ranking de atenção financeira", "09-ranking-reajuste");
   await abrir(page, `/?${D}&condicao=PIX&base=reposicao&categoria=motocicleta`);
