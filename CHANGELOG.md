@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Encerramento do MVP demonstrável (15/12/2026)
+
+- Registro do encerramento do MVP v0.9.0 no roadmap e no README. Pré-release v0.9.0 marcada no commit `e3f2716` (homologação). Produção continua na v0.5.0, sem IA. Fases 10 a 12 seguem planejadas, sem início automático.
+
 ## [0.9.0] - 2026-12-15 (candidata ao MVP, somente homologação)
 
 ### Fase 09: homologação final do MVP

@@ -2,6 +2,10 @@
 
 Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões, arquivos, testes, evidências, riscos, próxima etapa, conceitos) e separa o que foi **planejado**, **implementado**, **testado** e **publicado**.
 
+## Encerramento do MVP demonstrável (15/12/2026)
+
+A v0.9.0 encerra o MVP demonstrável, publicado só em homologação, com dados fictícios e IA ativa apenas nesse ambiente. Produção segue na v0.5.0, sem IA e sem dados fictícios. A v1.0.0 só será declarada após a implantação com dados reais (Fase 12). As Fases 10, 11 e 12 continuam planejadas e só começam com autorização explícita do Product Owner.
+
 | Fase | Entrega | Situação |
 | --- | --- | --- |
 | 00 | Diagnóstico e plano | Concluída |
@@ -17,7 +21,7 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 06.2 | Precificação por modalidade de recebimento | Concluída, em produção (v0.5.0) |
 | 07 | Dashboard de inteligência financeira | Concluída, em produção (v0.5.0) |
 | 08 | Analista financeiro integrado à OpenAI API ([OPENAI.md](docs/OPENAI.md)) | Concluída em homologação (v0.6.0); IA desligada em produção |
-| 09 | Homologação final do MVP | Em homologação (v0.9.0, candidata ao MVP) |
+| 09 | Homologação final do MVP | Concluída em homologação: MVP demonstrável v0.9.0 (pré-release), sem validação com dados reais |
 | 10 | DRE gerencial projetada e inteligência de lucratividade | Planejada (depende de autorização) |
 | 11 | Rentabilidade e investimentos (capital investido, ROI, payback) | Planejada (depende de autorização) |
 | 12 | Implantação empresarial e validação dos dados reais | Planejada (depende de autorização) |
@@ -32,7 +36,7 @@ Legenda das situações: **planejada** (só documentada), **implementada** (no c
 | --- | --- | --- | --- |
 | P0 | Concluir a integração com a OpenAI (avaliação real em homologação) | 08 | Implementada e publicada em homologação; avaliação real em andamento |
 | P0 | Taxas de recebimento dentro de Despesas variáveis (seção financeira), sem item próprio no menu | 08 | Implementada e testada; publicação em homologação no PR do realinhamento |
-| P0 | Homologação final do MVP | 09 | Em homologação (v0.9.0) |
+| P0 | Homologação final do MVP | 09 | Concluída em homologação (v0.9.0) |
 | P1 | DRE gerencial projetada (segmento de baterias, dados fictícios) | 10 | Planejada |
 | P1 | Simulador de resultado empresarial (cenário inicial × simulado) | 10 | Planejada |
 | P1 | Ponto de equilíbrio mensal com margem global informada ou derivada do mix | 10 | Planejada |
