@@ -172,14 +172,121 @@ describe("validação da resposta", () => {
     expect(v.referenciasInvalidas).toEqual(["indicador.inventado"]);
     expect(v.produtosInvalidos).toEqual(["XYZ-99"]);
     expect(v.itensSemEvidencia).toBe(1);
-    expect(v.resposta.fatos[0]!.evidencias).toEqual([]);
+    expect(v.resposta.fatos).toEqual([]);
+    expect(v.naoValidados).toEqual([{ secao: "fato", texto: "Fato.", motivo: "sem indicador oficial do motor associado" }]);
     expect(v.avisos.join(" ")).toContain("XYZ-99");
   });
 
   it("aponta números que não vieram do motor (ex.: lucro inventado)", () => {
     const v = validarResposta(resposta({ resumoExecutivo: "O lucro foi de R$ 12.345,00 e a margem de 42%." }), contexto, "pergunta");
     expect(v.numerosNaoEncontrados).toEqual(["R$ 12.345,00", "42%"]);
-    expect(v.avisos.join(" ")).toContain("não constam dos resultados oficiais");
+    expect(v.resposta.resumoExecutivo).toBe("O lucro foi de [valor não confirmado] e a margem de [valor não confirmado].");
+    expect(v.avisos.join(" ")).toContain("retirados do texto");
+  });
+});
+
+describe("validação de evidências (Fase 09, F08-R01)", () => {
+  const catalogo: ContextoIA = {
+    ...contexto,
+    tipo: "catalogo",
+    titulo: "Diagnóstico do catálogo",
+    evidencias: [
+      ...contexto.evidencias,
+      { id: "produto.TEN-100.custo", rotulo: "TEN-100: custo de aquisição", valor: null, exibicao: "pendente", unidade: "moeda", natureza: "premissa", status: "pendente" },
+    ],
+    produtos: [...contexto.produtos, { codigo: "TEN-100", nome: "Bateria Tensor 100Ah", situacao: "Dados pendentes", qualidade: "Pendente" }],
+    hipoteses: ["H-01: vendas no cartão recebidas antecipadamente, com a taxa já descontada."],
+    pendencias: ["TEN-100: falta custo de aquisição, preço de tabela"],
+  };
+
+  it("caso real do PO: recomendação apoiada em hipótese cita o fundamento e fica condicional, sem alerta de falta de evidência", () => {
+    const v = validarResposta(
+      resposta({
+        recomendacoes: [
+          { prioridade: "media", acao: "Obter contratos das condições de recebimento.", justificativa: "A hipótese de antecipação carece de comprovação.", evidencias: ["hipotese.1"], condicoes: "Não presumir taxas." },
+        ],
+      }),
+      catalogo,
+      "Quais informações financeiras ainda preciso levantar?",
+    );
+    expect(v.situacaoRecomendacoes).toEqual(["condicional"]);
+    expect(v.itensSemEvidencia).toBe(0);
+    expect(v.referenciasInvalidas).toEqual([]);
+    expect(v.avisos).toEqual([]);
+  });
+
+  it("recomendação sem nenhuma referência é marcada sem fundamento e gera aviso", () => {
+    const v = validarResposta(resposta({ recomendacoes: [{ prioridade: "alta", acao: "Aumentar todos os preços.", justificativa: "Intuição.", evidencias: [], condicoes: "" }] }), contexto, "p");
+    expect(v.situacaoRecomendacoes).toEqual(["sem_fundamento"]);
+    expect(v.avisos.join(" ")).toContain("sem fundamento identificado");
+  });
+
+  it("recomendação com indicador oficial fica fundamentada em indicadores", () => {
+    const v = validarResposta(resposta(), contexto, "p");
+    expect(v.situacaoRecomendacoes).toEqual(["indicadores"]);
+    expect(v.situacaoRiscos).toEqual(["indicadores"]);
+  });
+
+  it("fato apoiado só em hipótese não vira constatação validada", () => {
+    const v = validarResposta(resposta({ fatos: [{ texto: "O cartão é recebido antecipadamente.", evidencias: ["hipotese.1"] }] }), catalogo, "p");
+    expect(v.resposta.fatos).toEqual([]);
+    expect(v.naoValidados[0]!.secao).toBe("fato");
+  });
+
+  it("número presente no contexto, mas fora das evidências do item, é retirado do texto", () => {
+    const v = validarResposta(
+      resposta({ fatos: [{ texto: "A margem de contribuição é de R$ 72,50.", evidencias: ["produto.VOL-60.precoAlvo"] }] }),
+      contexto,
+      "p",
+    );
+    expect(v.resposta.fatos[0]!.texto).toBe("A margem de contribuição é de [valor não confirmado].");
+    expect(v.numerosNaoEncontrados).toEqual(["R$ 72,50"]);
+  });
+
+  it("número que vem da pergunta do gestor ou dos parâmetros é aceito no item", () => {
+    const v = validarResposta(
+      resposta({ estimativas: [{ texto: "Com 10% de desconto, o preço-alvo segue R$ 588,24.", evidencias: ["produto.VOL-60.precoAlvo"] }] }),
+      contexto,
+      "E se eu der 10% de desconto?",
+    );
+    expect(v.resposta.estimativas[0]!.texto).toContain("10%");
+    expect(v.numerosNaoEncontrados).toEqual([]);
+  });
+
+  it("catálogo: fato sobre um produto que cita indicador de outro produto não é validado", () => {
+    const v = validarResposta(
+      resposta({ fatos: [{ texto: "O TEN-100 tem margem de R$ 72,50.", evidencias: ["produto.VOL-60.margemContribuicao"] }] }),
+      catalogo,
+      "p",
+    );
+    expect(v.resposta.fatos).toEqual([]);
+    expect(v.naoValidados[0]!.motivo).toContain("TEN-100");
+  });
+
+  it("catálogo: recomendação sobre um produto apoiada na pendência desse produto é aceita", () => {
+    const v = validarResposta(
+      resposta({ recomendacoes: [{ prioridade: "alta", acao: "Cadastrar o custo do TEN-100.", justificativa: "Indicadores pendentes.", evidencias: ["pendencia.1", "produto.TEN-100.custo"], condicoes: "" }] }),
+      catalogo,
+      "p",
+    );
+    expect(v.situacaoRecomendacoes).toEqual(["indicadores"]);
+    expect(v.avisos).toEqual([]);
+  });
+
+  it("a interface recebe os valores oficiais do contexto, não o texto do modelo", () => {
+    const v = validarResposta(resposta({ fatos: [{ texto: "A margem é R$ 99,99.", evidencias: ["produto.VOL-60.margemContribuicao"] }] }), contexto, "p");
+    expect(v.resposta.fatos[0]!.texto).toBe("A margem é [valor não confirmado].");
+    expect(contexto.evidencias.find((e) => e.id === "produto.VOL-60.margemContribuicao")!.exibicao).toBe("R$ 72,50");
+  });
+
+  it("o modelo recebe hipóteses, pendências e alertas com ids citáveis", () => {
+    const m = contextoParaModelo(catalogo);
+    expect(m.fundamentos).toEqual([
+      { id: "hipotese.1", tipo: "hipotese", texto: catalogo.hipoteses[0] },
+      { id: "pendencia.1", tipo: "pendencia", texto: catalogo.pendencias[0] },
+      { id: "alerta.1", tipo: "alerta", texto: catalogo.alertas[0] },
+    ]);
+    expect(INSTRUCOES).toContain("hipotese.N");
   });
 
   it("limita o tamanho da resposta no servidor", () => {

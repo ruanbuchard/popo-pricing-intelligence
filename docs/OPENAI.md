@@ -1,4 +1,4 @@
-# Integração com a OpenAI (Fase 08)
+# Integração com a OpenAI (Fases 08 e 09)
 
 O analista financeiro interpreta resultados que o motor já calculou. **O código calcula, os dados fundamentam, a IA interpreta e o gestor decide.**
 
@@ -16,9 +16,24 @@ Navegador (só filtros: produto, data, base, modalidade, desconto, pergunta)
        ├─ contexto.ts: evidências com ids estáveis (ex.: produto.VOL-60.precoAlvo)
        ├─ provedor.ts: OpenAI Responses API + Structured Outputs (store: false)
        ├─ esquema.ts: Zod valida o JSON; limites de tamanho no servidor
-       └─ validacao.ts: descarta ids e produtos inexistentes; avisa números
-            que não vieram do motor
+       └─ validacao.ts: confere a resposta contra as evidências (ver abaixo)
 ```
+
+## Validação de evidências (Fase 09, F08-R01)
+
+| Situação na resposta | O que o servidor faz | O que a tela mostra |
+| --- | --- | --- |
+| Id de evidência ou produto inexistente | Descarta a referência | Aviso na verificação automática |
+| Fato ou estimativa sem nenhum indicador oficial | Retira das constatações | Seção "Afirmações não validadas", com o motivo |
+| Fato ou estimativa sobre um produto, citando só indicadores de outro (catálogo) | Retira das constatações | "Afirmações não validadas" |
+| Risco ou recomendação apoiado só em hipótese, pendência ou alerta (`hipotese.N`, `pendencia.N`, `alerta.N`) | Mantém | Selo "Condicionada a hipótese ou pendência" e o texto do fundamento |
+| Risco ou recomendação sem nenhuma referência | Mantém e conta | Selo "Sem fundamento identificado" e aviso |
+| Número que não está nas evidências citadas pelo próprio item (mesmo que exista em outro ponto do contexto) | Troca por "[valor não confirmado]" | Aviso com os valores retirados |
+| Número em texto livre (resumo, resposta) que não existe no contexto | Troca por "[valor não confirmado]" | Aviso |
+
+Números da pergunta do gestor e dos parâmetros da análise (ex.: "desconto de 10%") são aceitos em qualquer item. Os valores das evidências exibidos ao lado de cada item vêm sempre do motor.
+
+Origem do ajuste: na análise real do PO em homologação (15/12/2026), a recomendação "Obter contratos e extratos das condições de recebimento" se apoiava na hipótese H-01, que não tinha id citável, e por isso apareceu como "sem evidência". Agora hipóteses, pendências e alertas têm ids, e a recomendação aparece como condicionada. Essas regras reduzem, mas não eliminam, o risco de alucinação e de prompt injection.
 
 - O navegador **não** envia números financeiros. O servidor monta o contexto a partir dos filtros.
 - O modelo não tem ferramentas, não acessa o Supabase, não roda SQL e não grava nada.
@@ -46,7 +61,20 @@ O modelo é configurável por `OPENAI_MODEL`, sem mudar código.
 | `AI_PRODUCAO_AUTORIZADA` | `false` | Em `production` a IA só liga com `true`. Não configurado: produção sem IA. |
 | `AI_PROVEDOR` | `openai` | `mock` só é aceito em `development` (testes de interface). |
 
-Os limites ficam na memória do processo (uma instância na Railway). Um reinício zera as contagens. **O teto real de gasto é o orçamento do projeto na OpenAI.**
+Os limites ficam na memória do processo (uma instância na Railway). **Um reinício ou novo deploy zera as contagens, e eles não são um limite global persistente** (com mais de uma instância, cada uma teria a sua contagem). **O teto real de gasto é o limite de orçamento do projeto na OpenAI.**
+
+## Controle de consumo (Fase 09, F08-R02)
+
+Conferido pelo Product Owner, sem compartilhar credenciais (ver relatório da Fase 09):
+
+| Controle | Situação |
+| --- | --- |
+| Orçamento do projeto `popo-homologacao` | US$ 5 |
+| Limite rígido (bloqueio ao atingir) | Ver relatório da Fase 09 |
+| Validade da chave de homologação | Ver relatório da Fase 09 (recomendado: 90 dias) |
+| Permissões da chave | Restrita: só "Model capabilities: Request" |
+| Alertas de consumo por e-mail | Ver relatório da Fase 09 |
+| Segregação | Chave só no projeto de homologação, na Railway `staging` e no environment `staging` do GitHub; produção sem chave e com `AI_ENABLED` desligado |
 
 ## Configurar a chave em homologação
 
@@ -73,7 +101,7 @@ Com US$ 5, são cerca de 200 a 300 análises com o `terra`. Os tokens reais de c
 Cada análise grava no log do servidor (sem pergunta, valores financeiros ou chave):
 
 ```json
-{"evento":"ia.analise","tipo":"produto","provedor":"openai","modelo":"...","promptVersao":"analista-financeiro-v1.0.0","ambiente":"staging","status":"ok","requestId":"req_...","duracaoMs":8200,"tokensEntrada":5100,"tokensSaida":1800,"tokensRaciocinio":600,"referenciasInvalidas":0,"numerosNaoEncontrados":0}
+{"evento":"ia.analise","tipo":"produto","provedor":"openai","modelo":"...","promptVersao":"analista-financeiro-v1.1.0","ambiente":"staging","status":"ok","requestId":"req_...","duracaoMs":8200,"tokensEntrada":5100,"tokensSaida":1800,"tokensRaciocinio":600,"referenciasInvalidas":0,"numerosNaoEncontrados":0,"naoValidados":0,"itensSemEvidencia":0}
 ```
 
 ## Retenção de dados
