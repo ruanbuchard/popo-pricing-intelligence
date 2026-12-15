@@ -227,3 +227,57 @@ export async function carregarHistoricoCustos(client: SupabaseClient, produtoId:
   };
   return [...montar(aq, "aquisicao"), ...montar(rep, "reposicao")];
 }
+
+// ---------------------------------------------------------------------------
+// Fase 11 (F10-R01): cadastro de projeções
+// ---------------------------------------------------------------------------
+
+export interface ProjecaoCadastro extends ProjecaoResumo {
+  ativo: boolean;
+}
+
+/** Todas as projeções, inclusive arquivadas (para o cadastro). */
+export async function listarProjecoesCadastro(client: SupabaseClient): Promise<ProjecaoCadastro[]> {
+  const linhas = await ler(
+    client
+      .from("projecoes_resultado")
+      .select("id,codigo,nome,competencia,modo,status_dado,observacoes,ativo")
+      .order("ativo", { ascending: false })
+      .order("competencia", { ascending: false })
+      .order("codigo", { ascending: true }),
+  );
+  return linhas.map((l) => ({ ...resumo(l), ativo: l.ativo === true }));
+}
+
+export interface ProjecaoParaEdicao {
+  cabecalho: Record<string, string | null>;
+  itens: Array<{ produto_id: string; quantidade: string; preco_venda: string | null; desconto: string; custo_unitario: string | null }>;
+  modalidades: Array<{ condicao_codigo: string; participacao: string }>;
+}
+
+/** Valores gravados como texto decimal, sem cálculo, para preencher o formulário. */
+export async function carregarProjecaoParaEdicao(client: SupabaseClient, id: string): Promise<ProjecaoParaEdicao | null> {
+  const [cab] = await ler(
+    client
+      .from("projecoes_resultado")
+      .select(selecionarComTexto([...COLUNAS_AGREGADAS], ["id", "codigo", "nome", "competencia", "modo", "status_dado", "origem", "data_referencia", "responsavel", "observacoes"]))
+      .eq("id", id),
+  );
+  if (!cab) return null;
+  const [itens, mods] = await Promise.all([
+    ler(client.from("projecao_itens").select(selecionarComTexto(["quantidade", "preco_venda", "desconto", "custo_unitario"], ["produto_id"])).eq("projecao_id", id)),
+    ler(client.from("projecao_modalidades").select(selecionarComTexto(["participacao"], ["condicao_codigo"])).eq("projecao_id", id)),
+  ]);
+  const s = (x: unknown) => (x === null || x === undefined ? null : String(x));
+  return {
+    cabecalho: Object.fromEntries(Object.entries(cab).map(([k, v]) => [k, s(v)])),
+    itens: itens.map((i) => ({
+      produto_id: String(i.produto_id),
+      quantidade: String(i.quantidade),
+      preco_venda: s(i.preco_venda),
+      desconto: String(i.desconto ?? "0"),
+      custo_unitario: s(i.custo_unitario),
+    })),
+    modalidades: mods.map((m) => ({ condicao_codigo: String(m.condicao_codigo), participacao: String(m.participacao) })),
+  };
+}

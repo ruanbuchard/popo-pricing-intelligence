@@ -25,6 +25,7 @@ import { ROTULOS_AJUSTES } from "@/modules/pricing-engine";
 import { AnaliseIA } from "@/components/ia/analise-ia";
 import { estadoIA } from "@/modules/ia/config";
 import { GraficoSensibilidade } from "./graficos-dre";
+import { CadastroProjecoes } from "./cadastro-projecoes";
 
 const AJUDA: Record<string, string> = {
   faturamento: "Receita bruta menos descontos previstos. Base dos percentuais gerenciais.",
@@ -397,6 +398,7 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
         </>
       )}
 
+      <CadastroProjecoes client={client} busca={busca} />
     </>
   );
 }
