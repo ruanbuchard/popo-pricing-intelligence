@@ -174,6 +174,33 @@ Entradas CT-REF: C = R$ 100,00; T = 10%; V = 3%; G = 2% (Var = 15%); F = 15%; L 
 | CT-21 | Mesmas entradas duas vezes | Resultados idênticos |
 | CT-22 | Custo confirmado e tributo fictício | Status do preço: fictícia |
 
+## Dashboard de inteligência financeira (motor 1.6.0, Fase 07)
+
+Função `montarPainel` (`painel.ts`). Cada bateria ativa que atende aos filtros passa por `analisarPreco` e `simularDesconto`; o painel só **conta** e faz **médias aritméticas simples** dos resultados válidos, com Decimal.js. Não há ponderação por vendas (não existem dados de volume) e nada ausente vira zero.
+
+Todos os indicadores usam a **mesma** data, modalidade de recebimento e base de custo (as das metas vigentes, salvo filtro), identificadas no topo do painel.
+
+| KPI | Definição | Fórmula / regra |
+| --- | --- | --- |
+| Produtos ativos | Baterias ativas nos filtros | contagem |
+| Produtos com dados financeiros pendentes | Falta algum dado de que a comparação com a meta depende (C, Ptab, T, V, G, F ou L) | contagem de produtos com `faltantes` |
+| Abaixo do equilíbrio operacional estimado | Resultado operacional estimado no preço de tabela < 0 | `MO = MC − F·Ptab < 0`; informa quantos foram avaliados |
+| Abaixo do preço-alvo | `Ptab < Palvo comercial` | contagem; informa quantos foram avaliados |
+| Margem de contribuição média simulada | Média simples das MC% no preço de tabela | `Σ(MC/Ptab) ÷ n`, só produtos com MC% calculável; informa `n` |
+| Reajuste médio necessário | Média simples do reajuste entre os abaixo do alvo | `Σ((Palvo − Ptab)/Ptab) ÷ n`, só produtos com `Ptab < Palvo` e dados suficientes |
+
+Os cards **não são exclusivos**: um produto abaixo do equilíbrio também está abaixo do alvo.
+
+**Gráficos.** (1) preço atual × preço-alvo por produto, com os sem dados listados à parte; (2) MC% por produto, colorida por sinal (positiva, nula, negativa); (3) MC% média simples em 0%, 7% e 10% de desconto, sempre com o **mesmo conjunto** de produtos elegíveis (os que têm MC% nos três cenários); (4) distribuição em seis situações **mutuamente exclusivas** (`classificarPreco`): dados insuficientes, contribuição negativa, contribuição nula, abaixo do equilíbrio operacional, abaixo da meta (acima ou no equilíbrio) e atinge a meta.
+
+**Ranking.** Ordens: maior risco (ordem das situações, depois menor resultado operacional, depois maior reajuste), maior reajuste, menor MC% e maior MC%. Indicador ausente vai para o fim, nunca vira zero.
+
+**Alertas.** Regras fixas, sem IA. Cada produto entra só no alerta da sua situação mais grave (negativa > nula > abaixo do equilíbrio > abaixo do alvo); dados pendentes e parâmetros gerais ausentes ou inválidos (T, V, G, F, L) são alertas à parte, um por parâmetro.
+
+**Valores de referência (carga fictícia, crédito à vista, custo de aquisição, calculados fora do motor):** 10 ativos; 1 pendente (TEN-100); 5 abaixo do equilíbrio; 9 abaixo do alvo; MC média 15,5985% (n = 9); reajuste médio 15,8024% (n = 9); MC média com 0%/7%/10%: 15,60% / 10,41% / 7,94%.
+
+**Não apresentado (sem dados para isso):** faturamento realizado, lucro líquido, DRE, rentabilidade global efetiva, margem ponderada por vendas, perdas mensais ou anuais, projeções, estoque e indicadores de vendedores.
+
 ## Precificação por modalidade de recebimento (motor 1.5.0, 14/12/2026)
 
 Pergunta respondida: **qual preço praticar em cada modalidade para atingir a mesma meta?** Função `precificarPorModalidade` (`modalidades.ts`), que reaproveita `calcularPrecos` linha a linha.

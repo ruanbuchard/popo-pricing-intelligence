@@ -204,12 +204,12 @@ export async function listarCondicoes(client: SupabaseClient, data: string): Pro
 
 export const DESCONTOS_PADRAO = ["0", "0.07", "0.10"] as const;
 
-const HIPOTESES = [
+export const HIPOTESES = [
   "H-01: vendas no cartão, inclusive parceladas, são recebidas em D+1 com a taxa já descontada (confirmado verbalmente pelo proprietário; falta evidência documental). A taxa de cada condição já inclui a antecipação, sem custo financeiro extra.",
   "O rateio das despesas fixas usa o faturamento previsto: é sempre uma estimativa.",
 ];
 
-const LIMITACOES = [
+export const LIMITACOES = [
   "Todos os dados do MVP são fictícios: nenhum resultado é preço definitivo nem autorização de venda real.",
   "O resultado operacional é uma estimativa unitária; não é lucro líquido nem considera impostos sobre o lucro.",
   "O simulador não grava vendas nem altera o preço cadastrado.",

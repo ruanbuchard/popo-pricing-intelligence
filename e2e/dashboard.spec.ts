@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+import { entrar } from "./apoio";
+
+/** Fase 07: dashboard de inteligência financeira (carga fictícia local). */
+// Data anterior aos registros que os testes de cadastros criam (vigência a partir de hoje).
+const DATA = "2026-06-01";
+
+test.describe("Dashboard (Gestor)", () => {
+  test.beforeEach(async ({ page }) => {
+    await entrar(page, "gestor@popo.local");
+  });
+
+  test("seis cards, quatro gráficos, ranking e central de riscos", async ({ page }) => {
+    await page.goto(`/?data=${DATA}`);
+    await expect(page.getByRole("heading", { name: "Dashboard de inteligência financeira", level: 1 })).toBeVisible();
+    const cards = page.getByRole("region", { name: "Indicadores principais" });
+    await expect(cards.getByText("Produtos abaixo do equilíbrio operacional estimado").locator("..")).toContainText("5");
+    await expect(cards.getByText("Margem de contribuição média simulada").locator("..")).toContainText("15,60%");
+    await expect(cards.getByText("Reajuste médio necessário (abaixo do preço-alvo)").locator("..")).toContainText("15,80%");
+    await expect(cards).toContainText("Média simples de 9 produto(s)");
+    await expect(page.getByText("Os cards não são categorias exclusivas", { exact: false })).toBeVisible();
+    for (const t of ["Preço atual × preço-alvo", "Margem de contribuição por produto", "Impacto dos descontos", "Distribuição da situação financeira"]) {
+      await expect(page.getByRole("heading", { name: t })).toBeVisible();
+    }
+    await expect(page.getByText(/Dados insuficientes \(fora do gráfico\): .*TEN-100/)).toBeVisible();
+    const ranking = page.getByRole("table", { name: "Ranking de atenção financeira" });
+    await expect(ranking.locator("tbody tr").first()).toContainText("KRO-60E");
+    await expect(page.getByRole("heading", { name: "Central de riscos e oportunidades" })).toBeVisible();
+    await expect(page.getByText("Abaixo do equilíbrio operacional estimado (5)")).toBeVisible();
+    // Limites financeiros: nada de lucro líquido, faturamento realizado ou DRE como indicador.
+    await expect(page.getByRole("region", { name: "Indicadores principais" })).not.toContainText(/lucro líquido|faturamento realizado|DRE/i);
+  });
+
+  test("filtros: PIX e motocicleta mudam cards e ranking", async ({ page }) => {
+    await page.goto(`/?data=${DATA}`);
+    await page.getByRole("form", { name: "Filtros do dashboard" }).getByLabel("Modalidade de recebimento").selectOption("PIX");
+    await page.getByRole("form", { name: "Filtros do dashboard" }).getByLabel("Categoria").selectOption("motocicleta");
+    await page.getByRole("button", { name: "Aplicar filtros" }).click();
+    await expect(page.getByLabel("Contexto da análise")).toContainText("PIX");
+    const ranking = page.getByRole("table", { name: "Ranking de atenção financeira" });
+    await expect(ranking.locator("tbody tr")).toHaveCount(2);
+    await expect(ranking).not.toContainText("VOL-60");
+  });
+
+  test("ordenação do ranking e atalho para a precificação com os filtros", async ({ page }) => {
+    await page.goto(`/?data=${DATA}&base=reposicao`);
+    await page.getByRole("link", { name: "Maior margem de contribuição" }).click();
+    const ranking = page.getByRole("table", { name: "Ranking de atenção financeira" });
+    await expect(ranking.locator("tbody tr").first()).toContainText("TEN-M5");
+    await expect(ranking.locator("tbody tr").last()).toContainText("TEN-100");
+    await ranking.getByRole("link", { name: "TEN-M5" }).click();
+    await expect(page).toHaveURL(/inteligencia\/precificacao\?.*base=reposicao/);
+    await expect(page.getByRole("heading", { name: "Precificação", level: 1 })).toBeVisible();
+    await expect(page.getByRole("form", { name: "Parâmetros da análise" }).getByLabel("Base de custo")).toHaveValue("reposicao");
+  });
+
+  test("celular: a página não estoura a largura", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/?data=${DATA}`);
+    await expect(page.getByRole("heading", { name: "Dashboard de inteligência financeira" })).toBeVisible();
+    const larguras = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+    expect(larguras[0]).toBeLessThanOrEqual(larguras[1]! + 1);
+  });
+});
+
+test("Vendedor: nenhum indicador financeiro no dashboard", async ({ page }) => {
+  await entrar(page, "vendedor@popo.local");
+  await page.goto(`/?data=${DATA}`);
+  await expect(page.getByText("visíveis só para o Gestor e o Administrador", { exact: false })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Indicadores principais" })).toHaveCount(0);
+  const html = await page.content();
+  expect(html).not.toMatch(/margemContribuicao|Ranking de atenção financeira|588,24/);
+});

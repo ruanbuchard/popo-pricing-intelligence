@@ -71,7 +71,7 @@ export function Casca({ usuario, children }: { usuario: UsuarioAtual; children: 
             </div>
           </div>
         </header>
-        <main id="conteudo" className="flex-1 px-4 py-6 lg:px-8">
+        <main id="conteudo" className="min-w-0 flex-1 px-4 py-6 lg:px-8">
           {children}
         </main>
       </div>

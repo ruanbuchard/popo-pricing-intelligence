@@ -112,8 +112,8 @@ function Resultado({ a }: { a: AnaliseProduto }) {
         <CartaoIndicador
           titulo="Redução da contribuição"
           valor={moeda(c.reducaoMargem)}
-          destaque={<p className="text-sm font-medium tabular-nums text-suave">{percentual(c.perdaMargem)} da contribuição sem desconto</p>}
-          ajuda="Comparada à venda pelo preço de tabela, na mesma modalidade."
+          destaque={<p className="text-sm font-medium tabular-nums text-suave">{percentual(c.perdaMargem)} da margem de contribuição unitária (R$) sem desconto</p>}
+          ajuda="Queda da margem de contribuição unitária em reais, comparada à venda pelo preço de tabela na mesma modalidade. É uma variação percentual, não em pontos percentuais."
           qualidade={c.qualidade.comparacaoTabela}
         />
       </section>
@@ -141,18 +141,21 @@ function Resultado({ a }: { a: AnaliseProduto }) {
         </dl>
       </Card>
 
-      <section aria-labelledby="analise-desconto" className="flex flex-col gap-3">
-        <h2 id="analise-desconto" className="text-base font-semibold">Impacto do desconto</h2>
-        <Cenarios cenarios={s.cenarios} condicao={a.contexto.condicaoNome} />
-      </section>
-      <section aria-labelledby="analise-precificacao" className="flex flex-col gap-3">
-        <h2 id="analise-precificacao" className="text-base font-semibold">Análise de precificação: preço por modalidade para a mesma meta</h2>
-        <TabelaModalidades a={a} titulo="Preço necessário em cada modalidade" />
-      </section>
       <section aria-labelledby="analise-uniforme" className="flex flex-col gap-3">
         <h2 id="analise-uniforme" className="text-base font-semibold">Análise de preço uniforme: mesmo preço em todas as modalidades</h2>
         <Pagamentos a={a} />
       </section>
+      <section aria-labelledby="analise-desconto" className="flex flex-col gap-3">
+        <h2 id="analise-desconto" className="text-base font-semibold">Impacto do desconto</h2>
+        <Cenarios cenarios={s.cenarios} condicao={a.contexto.condicaoNome} />
+      </section>
+      <details className="rounded-lg border border-borda bg-white">
+        <summary className="cursor-pointer px-5 py-4 text-base font-semibold">Análise de precificação: preço por modalidade para a mesma meta</summary>
+        <div className="border-t border-borda p-3">
+          <TabelaModalidades a={a} titulo="Preço necessário em cada modalidade" />
+          <p className="px-2 pt-2 text-xs text-suave">A tabela completa também está na tela Precificação.</p>
+        </div>
+      </details>
       <MemoriaCalculo a={a} />
     </div>
   );
@@ -205,7 +208,7 @@ function Cenarios({ cenarios, condicao }: { cenarios: CenarioDesconto[]; condica
         </table>
         {dez && dez.perdaMargem !== null ? (
           <p className="mt-3 rounded-md bg-primaria-clara px-3 py-2 text-sm text-primaria-escura">
-            Um desconto de 10% no preço reduz a margem de contribuição em {percentual(dez.perdaMargem)}
+            Um desconto de 10% no preço reduz a margem de contribuição unitária em reais em {percentual(dez.perdaMargem)} (variação percentual, não pontos percentuais)
             {dez.volumeAdicional !== null ? ` e exige vender ${percentual(dez.volumeAdicional)} a mais para manter a mesma contribuição total.` : "."}
           </p>
         ) : null}

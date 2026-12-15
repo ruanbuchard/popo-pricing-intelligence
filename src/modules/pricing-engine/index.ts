@@ -17,3 +17,4 @@ export * from "./formatacao";
 export * from "./analise";
 export * from "./comercial";
 export * from "./modalidades";
+export * from "./painel";

@@ -15,7 +15,7 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 06 | Precificação e simulador financeiro | Em homologação (v0.4.0) |
 | 06.1 | Realinhamento estratégico do produto | Em homologação (v0.4.0) |
 | 06.2 | Precificação por modalidade de recebimento | Em homologação (v0.4.0) |
-| 07 | Dashboard financeiro | Próxima (aguarda autorização) |
+| 07 | Dashboard de inteligência financeira | Em homologação (v0.5.0) |
 | 08 | Analista financeiro integrado à OpenAI API | Planejada |
 | 09 | Homologação final | Planejada |
 

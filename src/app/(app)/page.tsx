@@ -13,6 +13,9 @@ import { hojeSP } from "@/modules/cadastros/formatar";
 import { listar } from "@/modules/cadastros/leitura";
 import { custoVigente } from "@/modules/dados/parametros";
 import { paraDadoSeguro } from "@/modules/dados/numerico";
+import { Aviso } from "@/components/analise/blocos";
+import { CabecalhoPainel, ConteudoPainel, FiltrosDashboard } from "@/components/painel/pagina-painel";
+import { carregarDashboard, lerFiltrosPainel } from "@/modules/analise/painel";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -29,10 +32,11 @@ function Indicador({ rotulo, valor, icone, href, tom }: { rotulo: string; valor:
 }
 
 const FASES = [
-  { nome: "Analista IA (explica, não calcula)", fase: "Fase 08" },
+  { nome: "Analista IA (interpreta o resultado estruturado, não calcula)", fase: "Fase 08" },
+  { nome: "Homologação final", fase: "Fase 09" },
 ];
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: PageProps<"/">) {
   const usuario = await exigirUsuario();
   if (!podeVerFinanceiro(usuario.papel)) {
     return (
@@ -52,6 +56,14 @@ export default async function Dashboard() {
 
   const supabase = await createSupabaseServerClient();
   const hoje = hojeSP();
+  const filtros = lerFiltrosPainel(await searchParams, hoje);
+  let painel: Awaited<ReturnType<typeof carregarDashboard>> | null = null;
+  let erroPainel: string | null = null;
+  try {
+    painel = await carregarDashboard(supabase, filtros);
+  } catch (e) {
+    erroPainel = e instanceof Error ? e.message : "Falha ao montar o dashboard.";
+  }
   const [produtos, fornecedores, condicoes, aquisicao, reposicao, precos, ...outras] = await Promise.all([
     listar(supabase, "produtos"),
     listar(supabase, "fornecedores"),
@@ -91,19 +103,27 @@ export default async function Dashboard() {
 
   return (
     <>
-      <CabecalhoPagina
-        titulo="Dashboard"
-        grupo="Visão gerencial"
-        descricao="Situação dos cadastros e da qualidade dos dados. A análise de preços está em Precificação e Simulador financeiro."
-      />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <CabecalhoPainel />
+      {filtros.erros.map((e) => (
+        <div key={e} className="mb-4"><Aviso tom="atencao" titulo={e} papel="note" /></div>
+      ))}
+      {painel ? (
+        <>
+          <FiltrosDashboard f={filtros} p={painel.painel} opcoes={painel.opcoes} />
+          <ConteudoPainel p={painel.painel} />
+        </>
+      ) : (
+        <Aviso tom="negativo" titulo="Não foi possível montar o dashboard">{erroPainel}</Aviso>
+      )}
+      <h2 className="mt-10 mb-3 text-base font-semibold">Base dos cálculos: cadastros e qualidade dos dados</h2>
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador rotulo="Baterias ativas" valor={ativos.length} href="/cadastros/baterias" icone={<BatteryCharging className="size-4" aria-hidden />} />
         <Indicador rotulo="Fornecedores ativos" valor={fornecedores.filter((f) => f.ativo !== false).length} href="/cadastros/fornecedores" icone={<Factory className="size-4" aria-hidden />} />
         <Indicador rotulo="Taxas de recebimento vigentes" valor={condicoes.filter(vigente).length} href="/configuracoes/condicoes-pagamento" icone={<CreditCard className="size-4" aria-hidden />} />
         <Indicador rotulo="Baterias com dados pendentes" valor={pendencias.length} href="/cadastros/custos" tom="ambar" icone={<CircleAlert className="size-4" aria-hidden />} />
       </div>
       <CartaoRateio />
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card>
           <CabecalhoCard titulo="Qualidade dos dados" descricao="Quantidade de registros por status. Resultados com dados estimados ou fictícios nunca são definitivos." />
           <div className="overflow-x-auto">

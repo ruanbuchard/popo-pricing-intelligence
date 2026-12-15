@@ -44,7 +44,7 @@ export function TabelaModalidades({ a, titulo = "Precificação por modalidade d
                 <td className="py-2 pr-3 text-right whitespace-nowrap">{moeda(m.limiteCoberturaVariavel)}</td>
                 <td className="py-2 pr-3 text-right whitespace-nowrap">{moeda(m.equilibrioOperacional)}</td>
                 <td className="py-2 pr-3 text-right font-semibold whitespace-nowrap">{moeda(m.precoAlvo)}</td>
-                <td className={cn("py-2 pr-3 text-right whitespace-nowrap", m.diferencaReferencia?.startsWith("-") ? "text-positivo" : m.ehReferencia ? "" : "text-negativo")}>
+                <td className="py-2 pr-3 text-right whitespace-nowrap text-texto">
                   {m.ehReferencia || m.diferencaReferencia === null
                     ? "—"
                     : `${m.diferencaReferencia.startsWith("-") ? "" : "+"}${moeda(m.diferencaReferencia)} (${m.diferencaReferencia.startsWith("-") ? "" : "+"}${percentual(m.diferencaReferenciaPercentual)})`}
@@ -55,6 +55,7 @@ export function TabelaModalidades({ a, titulo = "Precificação por modalidade d
           </tbody>
         </table>
         <div className="mt-3 space-y-1">
+          <Nota>A diferença do preço-alvo não indica rentabilidade melhor ou pior: só mostra quanto o preço precisa variar para manter a mesma meta naquela modalidade.</Nota>
           <Nota>A taxa de recebimento é despesa financeira sobre a venda. Ela não altera o custo de aquisição da mercadoria, que é o mesmo em todas as linhas.</Nota>
           <Nota>Limites arredondados para cima ao centavo. O limite de cobertura dos custos variáveis não é preço sustentável: nele nada sobra para as despesas fixas.</Nota>
           <Nota>Taxas fictícias. A taxa efetiva já inclui a antecipação, quando houver (H-01). O PIX não é presumido gratuito na operação real: o 0% é só da demonstração.</Nota>
