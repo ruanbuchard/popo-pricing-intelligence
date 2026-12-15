@@ -20,3 +20,5 @@ export * from "./modalidades";
 export * from "./painel";
 export * from "./custoEfetivo";
 export * from "./resultado";
+export * from "./rentabilidade";
+export * from "./investimentos";

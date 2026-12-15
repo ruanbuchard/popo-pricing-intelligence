@@ -15,8 +15,14 @@ insert into public.perfis (usuario_id, nome, papel) values
   ('00000000-0000-0000-0000-0000000000a2', 'Gestor Demo', 'gestor'),
   ('00000000-0000-0000-0000-0000000000a3', 'Vendedor Demo', 'vendedor');
 
+-- F10-R06: isola o teste de dados preexistentes (por exemplo, a carga de
+-- demonstracao). Dentro da transacao, os outros perfis ficam inativos; o
+-- rollback no fim desfaz tudo. Nenhuma regra de integridade e afrouxada.
+update public.perfis set ativo = false where usuario_id not in ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a3');
+
 select is(
-  (select count(*)::int from public.log_auditoria where tabela = 'perfis' and acao = 'INSERT'),
+  (select count(*)::int from public.log_auditoria where tabela = 'perfis' and acao = 'INSERT'
+     and dados_novos->>'usuario_id' in ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a3')),
   3,
   'RN-AU01: cada perfil criado gera um registro de auditoria'
 );
@@ -54,10 +60,13 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select is((select count(*)::int from public.perfis), 1, 'Gestor ve apenas o proprio perfil');
 select isnt_empty($$ select * from public.log_auditoria $$, 'Gestor le a auditoria');
 
--- Administrador
+-- Administrador (compara com o total real da tabela, para nao depender de outros dados)
+reset role;
+select set_config('teste.total_perfis', (select count(*)::text from public.perfis), true);
+set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
 
-select is((select count(*)::int from public.perfis), 3, 'Administrador ve todos os perfis');
+select is((select count(*)::int from public.perfis), current_setting('teste.total_perfis')::int, 'Administrador ve todos os perfis');
 select isnt_empty(
   $$ update public.perfis set nome = 'Gestor Renomeado' where usuario_id = '00000000-0000-0000-0000-0000000000a2' returning id $$,
   'Administrador altera outro perfil'

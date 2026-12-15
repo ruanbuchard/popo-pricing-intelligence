@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [0.11.0] - 2026-12-16 (somente homologação)
+
+### Fase 11: rentabilidade, ROI e investimentos
+
+- **Ajustes da Fase 10:** cadastro de projeções dentro da DRE (criar, editar, duplicar, arquivar; gravação transacional de cabeçalho, produtos e modalidades) (F10-R01); comportamento das despesas nas simulações e modalidades somando 100% (F10-R02); DRE fecha ao centavo, linhas arredondadas antes dos subtotais (F10-R03, DRE 1.1.0); grau de alavancagem operacional na sensibilidade (F10-R04); evolução dos custos movida para Histórico de custos (F10-R05); testes pgTAP isolados dos dados de demonstração (F10-R06).
+- **Rentabilidade** (`/inteligencia/rentabilidade`): capital operacional informado (por componente ou consolidado, médio ou posição de referência), margem operacional, giro do capital e retorno operacional sobre o capital, ligado à DRE do mesmo mês.
+- **ROI e investimentos** (`/inteligencia/investimentos`): projetos com fluxo constante ou variável, ROI, payback simples, interpolado e descontado, VPL, TIR com tratamento de múltiplas raízes, comparação sem vencedor automático e sensibilidade sem gravação.
+- **Analista IA:** contextos de rentabilidade e investimentos, perguntas rápidas próprias, prompt `analista-financeiro-v1.3.0` e 7 casos novos de avaliação real.
+- **Banco:** migrations aditivas `20261217100000_fase11_projecoes_transacionais.sql` e `20261217120000_fase11_capital_e_investimentos.sql` com RLS, auditoria e testes pgTAP.
+- **Testes:** cenários obrigatórios calculados à parte, regressão das Fases 00 a 10 e testes de interface das telas novas. Um teste de interface de tributos deixava uma alíquota vigente que alterava a DRE; passou a encerrar a vigência.
+- Produção continua na v0.5.0. Fase 12 não iniciada.
+
 ## [0.10.0] - 2026-12-16 (somente homologação)
 
 ### Fase 10: DRE gerencial e inteligência de lucratividade

@@ -9,13 +9,14 @@ import { useState } from "react";
 import { Botao } from "@/components/ui/botao";
 import { AreaTexto, Entrada, Rotulo, Selecao } from "@/components/ui/campo";
 import { Card } from "@/components/ui/card";
-import { PERGUNTAS_RAPIDAS, PERGUNTAS_RAPIDAS_DRE, TAMANHO_MAXIMO_PERGUNTA, type TipoContexto } from "@/modules/ia";
+import { PERGUNTAS_RAPIDAS, PERGUNTAS_RAPIDAS_DRE, PERGUNTAS_RAPIDAS_INVESTIMENTOS, PERGUNTAS_RAPIDAS_RENTABILIDADE, TAMANHO_MAXIMO_PERGUNTA, type TipoContexto } from "@/modules/ia";
 import { EstadoAnalise, useAnaliseIA } from "./analise-ia";
 
 interface Props {
   produtos: Array<{ id: string; rotulo: string }>;
   condicoes: Array<{ codigo: string; nome: string }>;
   projecoes: Array<{ id: string; rotulo: string }>;
+  investimentos: Array<{ id: string; rotulo: string }>;
   data: string;
   disponivel: boolean;
   motivoIndisponivel?: string;
@@ -26,12 +27,21 @@ const CONTEXTOS: Array<{ tipo: TipoContexto; rotulo: string; ajuda: string }> = 
   { tipo: "produto", rotulo: "Um produto", ajuda: "Precificação de uma bateria: custos, preço-alvo, markup e modalidades." },
   { tipo: "simulacao", rotulo: "Simulação de desconto", ajuda: "Efeito de um desconto em uma bateria, por modalidade de recebimento." },
   { tipo: "dre", rotulo: "DRE gerencial", ajuda: "Projeção mensal: margem global, resultado operacional, equilíbrio e sensibilidade." },
+  { tipo: "rentabilidade", rotulo: "Rentabilidade", ajuda: "Retorno operacional sobre o capital informado, margem e giro do capital." },
+  { tipo: "investimentos", rotulo: "ROI e investimentos", ajuda: "ROI, Payback, VPL e TIR de um projeto, com comparação entre todos os projetos ativos." },
 ];
 
-export function PainelAnalista({ produtos, condicoes, projecoes, data, disponivel, motivoIndisponivel }: Props) {
+const PERGUNTAS: Partial<Record<TipoContexto, readonly string[]>> = {
+  dre: PERGUNTAS_RAPIDAS_DRE,
+  rentabilidade: PERGUNTAS_RAPIDAS_RENTABILIDADE,
+  investimentos: PERGUNTAS_RAPIDAS_INVESTIMENTOS,
+};
+
+export function PainelAnalista({ produtos, condicoes, projecoes, investimentos, data, disponivel, motivoIndisponivel }: Props) {
   const [tipo, setTipo] = useState<TipoContexto>("catalogo");
   const [produto, setProduto] = useState(produtos[0]?.id ?? "");
   const [projecao, setProjecao] = useState(projecoes[0]?.id ?? "");
+  const [investimento, setInvestimento] = useState(investimentos[0]?.id ?? "");
   const [base, setBase] = useState("");
   const [condicao, setCondicao] = useState("");
   const [desconto, setDesconto] = useState("10");
@@ -39,7 +49,12 @@ export function PainelAnalista({ produtos, condicoes, projecoes, data, disponive
   const { resultado, pendente, analisar, limpar } = useAnaliseIA();
 
   const parametros = (): Record<string, string> => {
-    if (tipo === "dre") return projecao ? { projecao } : {};
+    if (tipo === "dre" || tipo === "rentabilidade") return projecao ? { projecao } : {};
+    if (tipo === "investimentos") {
+      // Compara o projeto escolhido com os demais projetos ativos (até 4).
+      const outros = investimentos.filter((i) => i.id !== investimento).slice(0, 3);
+      return investimento ? { projeto: investimento, ...Object.fromEntries([investimento, ...outros.map((o) => o.id)].map((id, i) => [`c${i + 1}`, id])) } : {};
+    }
     const p: Record<string, string> = { data };
     if (base) p.base = base;
     if (condicao) p.condicao = condicao;
@@ -82,7 +97,14 @@ export function PainelAnalista({ produtos, condicoes, projecoes, data, disponive
                 </label>
               ))}
             </div>
-            {tipo === "dre" ? (
+            {tipo === "investimentos" ? (
+              <div className="mt-3 max-w-md">
+                <Rotulo htmlFor="ia-investimento">Investimento</Rotulo>
+                <Selecao id="ia-investimento" value={investimento} onChange={(e) => setInvestimento(e.target.value)}>
+                  {investimentos.map((p) => <option key={p.id} value={p.id}>{p.rotulo}</option>)}
+                </Selecao>
+              </div>
+            ) : tipo === "dre" || tipo === "rentabilidade" ? (
               <div className="mt-3 max-w-md">
                 <Rotulo htmlFor="ia-projecao">Projeção</Rotulo>
                 <Selecao id="ia-projecao" value={projecao} onChange={(e) => setProjecao(e.target.value)}>
@@ -127,7 +149,7 @@ export function PainelAnalista({ produtos, condicoes, projecoes, data, disponive
           <fieldset>
             <legend className="text-sm font-semibold">2. Pergunta rápida</legend>
             <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Perguntas rápidas">
-              {(tipo === "dre" ? PERGUNTAS_RAPIDAS_DRE : PERGUNTAS_RAPIDAS).map((q) => (
+              {(PERGUNTAS[tipo] ?? PERGUNTAS_RAPIDAS).map((q) => (
                 <Botao
                   key={q}
                   type="button"

@@ -18,6 +18,7 @@ import {
   evolucaoCustos,
   projetarResultado,
   simularResultadoEmpresarial,
+  PREMISSA_GAO,
 } from "@/modules/pricing-engine";
 import { lerNumeroBR } from "@/modules/cadastros/validacao";
 import {
@@ -55,6 +56,8 @@ export interface DRETexto {
   modo: "consolidado" | "composicao";
   linhas: LinhaDRETexto[];
   indicadores: Record<ChaveIndicador, IndicadorTexto>;
+  /** F10-R04: grau de alavancagem operacional. */
+  alavancagem: { valor: string | null; situacao: "positivo" | "nulo" | "negativo" | "indisponivel"; razaoCalculada: string | null; explicacao: string; premissa: string };
   qualidade: Qualidade;
   erros: string[];
   avisos: string[];
@@ -77,6 +80,13 @@ export function dreParaTexto(r: ResultadoDRE): DRETexto {
       faltantes: l.faltantes,
     })),
     indicadores: Object.fromEntries(Object.entries(r.indicadores).map(([k, v]) => [k, ind(v)])) as Record<ChaveIndicador, IndicadorTexto>,
+    alavancagem: {
+      valor: t(r.alavancagem.valor),
+      situacao: r.alavancagem.situacao,
+      razaoCalculada: t(r.alavancagem.razaoCalculada),
+      explicacao: r.alavancagem.explicacao,
+      premissa: PREMISSA_GAO,
+    },
     qualidade: r.qualidade,
     erros: r.erros.map((e) => e.mensagem),
     avisos: r.avisos,

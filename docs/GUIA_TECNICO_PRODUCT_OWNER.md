@@ -13,6 +13,7 @@ Uma analogia ajuda em quase tudo: pense no sistema como uma **loja**. Há o balc
 5. [Inteligência artificial](#5-inteligência-artificial): LLM, Tokens, Prompt Engineering, Context Engineering, Structured Outputs, Grounding, Guardrails, Prompt Injection, Evals, Rate Limiting, Human in the Loop
 6. [Como explicar o projeto em 1 minuto](#6-como-explicar-o-projeto-em-1-minuto)
 7. [Conceitos da Fase 10](#7-conceitos-da-fase-10): DRE gerencial, Custo efetivo, CMV, Lucro bruto, Margem global, Ponto de equilíbrio mensal, Margem de segurança, Análise de sensibilidade, Projeção × realizado, Migration aditiva
+8. [Conceitos da Fase 11](#8-conceitos-da-fase-11): Lucratividade × rentabilidade, Capital operacional, Giro do capital, Fluxo de caixa incremental, ROI, Payback, VPL, TIR, TMA, GAO
 
 ---
 
@@ -297,3 +298,26 @@ Uma analogia ajuda em quase tudo: pense no sistema como uma **loja**. Há o balc
 **Projeção × realizado.** Projeção é plano; realizado é o que aconteceu. O sistema não registra vendas realizadas: a IA e as telas sempre dizem "projetado".
 
 **Migration aditiva.** Mudança no banco que só acrescenta (colunas opcionais, tabelas novas), sem apagar nada. Assim os dados e as migrations antigas continuam intactos e a mudança pode ir para homologação sem risco de perda.
+
+
+## 8. Conceitos da Fase 11
+
+**Lucratividade × rentabilidade.** Lucratividade compara o resultado com as vendas: R$ 20 mil de resultado sobre R$ 200 mil vendidos = 10%. Rentabilidade compara o resultado com o dinheiro que a operação precisa ter parado: R$ 20 mil sobre R$ 320 mil de capital = 6,25% no mês. Uma empresa pode ter margem alta e rentabilidade baixa, se precisar de muito estoque.
+
+**Capital operacional.** O que a operação usa para funcionar (estoque, contas a receber, caixa necessário, equipamentos, veículos) menos o que os fornecedores financiam. Não é capital social nem patrimônio líquido. No sistema ele é informado por mês; se faltar, o retorno não é calculado.
+
+**Giro do capital.** Faturamento ÷ capital: quantas vezes o capital "gira" em vendas no mês (0,625 no exemplo). Retorno = margem × giro. Não é giro de estoque.
+
+**Fluxo de caixa incremental.** O dinheiro que entra e sai *por causa* do projeto. Lucro não é caixa: o resultado da DRE não é usado para pagar um investimento.
+
+**ROI.** Ganho líquido do projeto ÷ investimento, no horizonte analisado. R$ 10 mil que viram R$ 12 mil em 2 meses: ROI 20% em 2 meses. ROI de 2 meses e ROI de 2 anos não se comparam direto.
+
+**Payback.** Quanto tempo leva para recuperar o investimento. Se não recupera no horizonte, o sistema diz isso; não mostra zero.
+
+**VPL (valor presente líquido).** Traz os fluxos futuros para hoje usando a TMA e subtrai o investimento. VPL positivo: o projeto rende mais que a TMA. Negativo: rende menos que o exigido (o que não significa, sozinho, prejuízo).
+
+**TIR (taxa interna de retorno).** A taxa que deixa o VPL igual a zero. Se os fluxos são mensais, a TIR é mensal: 13,07% ao mês não é 13,07% ao ano. Alguns fluxos têm mais de uma TIR; o sistema avisa em vez de escolher uma.
+
+**TMA (taxa mínima de atratividade).** O retorno mínimo que o gestor exige, o custo de oportunidade. O sistema nunca inventa essa taxa.
+
+**GAO (grau de alavancagem operacional).** Margem de contribuição ÷ resultado operacional. Com 2,5, se o volume subir 10%, o resultado sobe cerca de 25% (e cai na mesma proporção). Só faz sentido com resultado positivo.

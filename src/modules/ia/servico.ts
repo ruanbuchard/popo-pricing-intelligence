@@ -19,7 +19,7 @@ import { type ResultadoValidacao, validarResposta } from "./validacao";
 import { z } from "zod";
 
 export const esquemaPedido = z.object({
-  tipo: z.enum(["catalogo", "produto", "simulacao", "dre"]),
+  tipo: z.enum(["catalogo", "produto", "simulacao", "dre", "rentabilidade", "investimentos"]),
   parametros: z.record(z.string().max(40), z.string().max(80)).refine((o) => Object.keys(o).length <= 10, "Parâmetros demais."),
   pergunta: z.string().trim().max(TAMANHO_MAXIMO_PERGUNTA).optional(),
 });

@@ -14,6 +14,11 @@ insert into public.perfis (usuario_id, nome, papel) values
   ('00000000-0000-0000-0000-0000000000b1', 'Admin Um', 'admin'),
   ('00000000-0000-0000-0000-0000000000b2', 'Admin Dois', 'admin');
 
+-- F10-R06: isola o teste de dados preexistentes (por exemplo, a carga de
+-- demonstracao). Dentro da transacao, os outros perfis ficam inativos; o
+-- rollback no fim desfaz tudo. Nenhuma regra de integridade e afrouxada.
+update public.perfis set ativo = false where usuario_id not in ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b2');
+
 select lives_ok(
   $$ delete from public.perfis where usuario_id = '00000000-0000-0000-0000-0000000000b2' $$,
   'Com dois administradores, um deles pode ser removido'

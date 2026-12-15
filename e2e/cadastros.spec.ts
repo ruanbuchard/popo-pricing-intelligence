@@ -62,9 +62,15 @@ test("tributo com percentual brasileiro é gravado sem perder precisão", async 
   await page.goto("/configuracoes/tributos?acao=novo&ent=tributos_venda");
   await page.getByLabel("Nome").fill(nome);
   await page.getByLabel("Alíquota (%)").fill("1,2345");
+  await page.getByLabel("Início da vigência").fill("2001-01-01");
   await page.getByLabel("Origem").fill("Teste de interface");
   await page.getByRole("button", { name: "Registrar" }).click();
   await expect(page.getByRole("row", { name: new RegExp(nome) })).toContainText("1,2345%");
+  // Encerra a vigência no passado: um tributo de teste vigente mudaria a DRE dos testes seguintes.
+  await page.getByRole("row", { name: new RegExp(nome) }).getByRole("link", { name: "Encerrar vigência" }).click();
+  await page.getByLabel("Último dia de vigência").fill("2001-12-31");
+  await page.getByRole("button", { name: "Encerrar vigência" }).click();
+  await expect(page.getByRole("row", { name: new RegExp(nome) })).toContainText("Encerrada");
 });
 
 test("REV-06: regra sobreposta na mesma categoria é recusada com mensagem clara", async ({ page }) => {
@@ -92,7 +98,7 @@ test("custo corrigido vira registro novo e o original continua no histórico", a
   await expect(page.getByRole("status")).toBeVisible();
 
   await page.goto("/cadastros/custos?acao=novo&ent=custos_aquisicao");
-  await page.getByLabel("Bateria").selectOption({ label: `${codigo} · Teste Correcao` });
+  await page.locator("#campo-produto_id").selectOption({ label: `${codigo} · Teste Correcao` });
   await page.getByLabel("Custo unitário (R$)").fill("300,00");
   await page.getByLabel("Origem").fill("Nota fictícia");
   await page.getByRole("button", { name: "Registrar" }).click();

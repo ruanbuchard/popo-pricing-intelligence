@@ -78,9 +78,9 @@ describe("Contexto de DRE para o analista (Fase 10)", () => {
   });
 });
 
-describe("Prompt v1.2.0 com regras da DRE", () => {
+describe("Prompt com regras da DRE", () => {
   it("versão nova e regras de projeção, lucro líquido e equilíbrio", () => {
-    expect(PROMPT_VERSAO).toBe("analista-financeiro-v1.2.0");
+    expect(PROMPT_VERSAO).toBe("analista-financeiro-v1.3.0");
     expect(INSTRUCOES).toMatch(/não resultado realizado/);
     expect(INSTRUCOES).toMatch(/Lucro líquido nunca existe/);
     expect(INSTRUCOES).toMatch(/ponto de equilíbrio mensal/);

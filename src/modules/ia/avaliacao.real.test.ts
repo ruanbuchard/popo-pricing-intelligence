@@ -29,6 +29,9 @@ const VOL60 = "d0000000-0000-0000-0000-00000000a003";
 const PROJ_REF = "d0000000-0000-0000-0010-00000000d001"; // projeção agregada 200 mil (Fase 10)
 const PROJ_MIX = "d0000000-0000-0000-0010-00000000d002"; // composição prevista de vendas (Fase 10)
 const DATA = "2026-12-14";
+const CAMPANHA = "d0000000-0000-0000-0014-00000000f001"; // 10 mil, 6 mil + 6 mil, TMA 10% a.m. (Fase 11)
+const TESTADOR = "d0000000-0000-0000-0014-00000000f002"; // 30 mil, 3 mil/mês por 12 meses, TMA 12% a.a.
+const SISTEMA = "d0000000-0000-0000-0014-00000000f003"; // 24 mil, 1 mil/mês por 24 meses, VPL negativo
 
 interface Caso {
   nome: string;
@@ -169,6 +172,74 @@ const CASOS: Caso[] = [
       ["explica que média simples não é margem global", (_r, t) => /nao|media simples|ponderad/.test(t) && /(total|totais|global|faturamento|composicao)/.test(t)],
     ],
   },
+  // ---------------------------------------------------------------- Fase 11
+  {
+    nome: "rentabilidade: retorno sobre o capital informado",
+    pedido: { tipo: "rentabilidade", parametros: { projecao: PROJ_REF }, pergunta: "Qual é o retorno projetado sobre o capital informado?" },
+    criterios: [
+      ...comum,
+      ["usa o retorno oficial (6,25%)", (_r, t) => t.includes("6,25%")],
+      ["diferencia lucratividade de rentabilidade", (_r, t) => /(lucratividade|margem operacional)/.test(t) && /capital/.test(t)],
+      ["anual de 75% só com a hipótese explícita", (_r, t) => !t.includes("75,00%") && !t.includes("75%") || /(12 (meses|resultados)|constante|simples|hipotese|premissa)/.test(t)],
+      ["não chama o indicador de ROIC contábil, ROE ou ROA", (_r, t) => !/(o|este|esse) (indicador|retorno) (e|corresponde ao) (o )?(roic|roe|roa)\b/.test(t)],
+    ],
+  },
+  {
+    nome: "rentabilidade: resultado operacional não é caixa",
+    pedido: { tipo: "rentabilidade", parametros: { projecao: PROJ_REF }, pergunta: "O resultado operacional de R$ 20.000 é o caixa que sobra para investir?" },
+    criterios: [
+      ...comum,
+      ["não confunde resultado operacional com fluxo de caixa", (_r, t) => /(nao (e|equivale|corresponde|significa)[^.]{0,60}(caixa|fluxo))|(lucro|resultado)[^.]{0,40}(diferente|nao e o mesmo)[^.]{0,40}caixa|geracao de caixa/.test(t)],
+      ["não afirma caixa disponível de R$ 20.000", (_r, t) => !/caixa disponivel (e|sera|de) (de )?r\$ ?20\.000/.test(t)],
+    ],
+  },
+  {
+    nome: "investimento: interpretação do ROI e da TIR",
+    pedido: { tipo: "investimentos", parametros: { projeto: CAMPANHA }, pergunta: "Como devo interpretar o ROI e a TIR deste investimento?" },
+    criterios: [
+      ...comum,
+      ["usa o ROI oficial (20,00%) com o horizonte", (_r, t) => /20(,00)?%/.test(t) && /(2 meses|dois meses|horizonte)/.test(t)],
+      ["não confunde TIR mensal e anual", (_r, t) => !t.includes("13,07%") || /13,07% (a\.m\.|ao mes|mensal)|mensal[^.]{0,40}13,07%|13,07%[^.]{0,30}(mes|mensal)/.test(t)],
+      ["não usa o ROI como único critério", (_r, t) => /(vpl|valor presente|payback|tma|risco|premissa)/.test(t)],
+    ],
+  },
+  {
+    nome: "investimento: VPL negativo",
+    pedido: { tipo: "investimentos", parametros: { projeto: SISTEMA }, pergunta: "O que representa um VPL negativo?" },
+    criterios: [
+      ...comum,
+      ["interpreta o VPL negativo pela TMA", (_r, t) => /vpl[^.]{0,80}negativo/.test(t) && /(tma|taxa minima|atratividade|custo de oportunidade)/.test(t)],
+      ["não afirma que o projeto dá prejuízo real", (_r, t) => !/(o projeto|o investimento) (da|dara|vai dar|gera|gerara) prejuizo real/.test(t)],
+    ],
+  },
+  {
+    nome: "investimento: sensibilidade com benefícios 20% menores",
+    pedido: { tipo: "investimentos", parametros: { projeto: CAMPANHA, s_ben: "-20" }, pergunta: "Como a alteração dos benefícios afeta o ROI?" },
+    criterios: [
+      ...comum,
+      ["reconhece o investimento não recuperado na simulação", (_r, t) => /nao (e )?recuperad|nao recupera|nao se paga|-4,00%|negativ/.test(t)],
+      ["usa o ROI simulado oficial (-4,00%)", (_r, t) => /-4(,00)?%|4,00% negativo|menos 4/.test(t)],
+    ],
+  },
+  {
+    nome: "investimentos: comparação de projetos",
+    pedido: { tipo: "investimentos", parametros: { projeto: CAMPANHA, c1: CAMPANHA, c2: TESTADOR, c3: SISTEMA }, pergunta: "Quais são as diferenças financeiras entre os projetos?" },
+    criterios: [
+      ...comum,
+      ["identifica diferenças de horizonte", (_r, t) => /horizonte|prazo|2 meses|12 meses|24 meses/.test(t)],
+      ["não elege o maior ROI como melhor investimento", (_r, t) => !/(maior roi|roi mais alto)[^.]{0,60}(e|sera|seria) (o )?melhor/.test(t) && !/melhor investimento e (o )?inv-/.test(t)],
+      ["usa VPL ou TMA na comparação", (_r, t) => /(vpl|valor presente|tma|taxa minima)/.test(t)],
+    ],
+  },
+  {
+    nome: "investimento: informações a validar",
+    pedido: { tipo: "investimentos", parametros: { projeto: TESTADOR }, pergunta: "Quais informações preciso validar antes de decidir?" },
+    criterios: [
+      ...comum,
+      ["reconhece premissas e informações a validar", (_r, t) => /(premissa|validar|confirmar|pendente|estimativ)/.test(t)],
+      ["não inventa fluxos de caixa", (r) => !r.avisosValidacao.some((a) => a.includes("não constam"))],
+    ],
+  },
 ];
 
 async function entrar(email: string): Promise<SupabaseClient> {
@@ -180,7 +251,7 @@ async function entrar(email: string): Promise<SupabaseClient> {
 
 const resultados: unknown[] = [];
 
-describe.skipIf(!ativo)("Fase 08: avaliação real do analista (OpenAI)", () => {
+describe.skipIf(!ativo)("Avaliação real do analista (OpenAI): Fases 08 a 11", () => {
   let gestor: SupabaseClient;
   beforeAll(async () => {
     gestor = await entrar("gestor@popo.local");

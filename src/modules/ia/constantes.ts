@@ -8,6 +8,8 @@ export const PERGUNTA_PADRAO = {
   produto: "Analise a precificação deste produto e diga o que devo priorizar.",
   simulacao: "Interprete esta simulação de desconto e modalidade de recebimento.",
   dre: "Interprete esta DRE gerencial projetada e diga o que mais compromete o resultado.",
+  rentabilidade: "Interprete o retorno projetado sobre o capital operacional informado e o que o explica.",
+  investimentos: "Interprete os indicadores deste investimento e o que preciso validar antes de decidir.",
 } as const;
 
 export const PERGUNTAS_RAPIDAS = [
@@ -29,4 +31,19 @@ export const PERGUNTAS_RAPIDAS_DRE = [
   "Como um aumento dos custos afetaria minha margem?",
   "Quais despesas deveriam ser investigadas?",
   "Quais informações ainda preciso levantar?",
+] as const;
+
+/** Fase 11: perguntas rápidas sobre rentabilidade e investimentos. */
+export const PERGUNTAS_RAPIDAS_RENTABILIDADE = [
+  "Qual é o retorno projetado sobre o capital informado?",
+  "O que explica a rentabilidade da operação?",
+  "Quais informações preciso validar antes de decidir?",
+] as const;
+
+export const PERGUNTAS_RAPIDAS_INVESTIMENTOS = [
+  "Qual investimento recupera o capital mais rapidamente?",
+  "O que representa um VPL negativo?",
+  "Como a alteração dos benefícios afeta o ROI?",
+  "Quais informações preciso validar antes de decidir?",
+  "Quais são as diferenças financeiras entre os projetos?",
 ] as const;

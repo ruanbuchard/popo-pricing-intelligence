@@ -21,7 +21,7 @@ import { pontoEquilibrio } from "./equilibrio";
 import type { ErroCalculo } from "./erros";
 import { type Dado, type Qualidade, type StatusDado, avaliarQualidade, lerDado, piorStatus } from "./qualidade";
 
-export const VERSAO_DRE = "1.0.0";
+export const VERSAO_DRE = "1.1.0";
 
 /** Um valor de entrada com a origem identificada (de onde veio o número). */
 export interface ValorComOrigem {
@@ -152,9 +152,68 @@ export interface ResultadoDRE {
     margemSeguranca: IndicadorDRE;
     margemSegurancaPercentual: IndicadorDRE;
   };
+  /** F10-R04: grau de alavancagem operacional (MC ÷ resultado operacional). */
+  alavancagem: AlavancagemOperacional;
   qualidade: Qualidade;
   erros: ErroCalculo[];
   avisos: string[];
+}
+
+/**
+ * Grau de alavancagem operacional (GAO) = margem de contribuição ÷ resultado operacional.
+ * Só é lido como multiplicador quando o resultado operacional é positivo, e sempre
+ * pressupõe a mesma estrutura de custos, preços e composição de vendas.
+ */
+export interface AlavancagemOperacional {
+  /** GAO; nulo quando o resultado é zero, negativo ou indisponível. */
+  valor: Decimal | null;
+  situacao: "positivo" | "nulo" | "negativo" | "indisponivel";
+  /** Razão MC ÷ RO calculada mesmo com prejuízo, apenas para transparência; não é multiplicador. */
+  razaoCalculada: Decimal | null;
+  explicacao: string;
+}
+
+export const PREMISSA_GAO =
+  "O GAO pressupõe a mesma estrutura de custos, os mesmos preços e a mesma composição de vendas; vale para pequenas variações de volume a partir do cenário projetado.";
+
+/** F10-R04: GAO a partir da margem de contribuição e do resultado operacional. */
+export function grauAlavancagemOperacional(mc: Decimal | null, ro: Decimal | null): AlavancagemOperacional {
+  if (mc === null || ro === null) {
+    return { valor: null, situacao: "indisponivel", razaoCalculada: null, explicacao: "Depende da margem de contribuição e do resultado operacional, que estão incompletos." };
+  }
+  if (ro.isZero()) {
+    return {
+      valor: null,
+      situacao: "nulo",
+      razaoCalculada: null,
+      explicacao: "Resultado operacional igual a zero: o GAO não é definido (divisão por zero). A operação está exatamente no ponto de equilíbrio.",
+    };
+  }
+  const razao = mc.div(ro);
+  if (ro.lt(0)) {
+    return {
+      valor: null,
+      situacao: "negativo",
+      razaoCalculada: razao,
+      explicacao:
+        "Resultado operacional negativo: a razão entre margem de contribuição e resultado não deve ser lida como multiplicador do lucro. Com prejuízo, a referência útil é a distância até o ponto de equilíbrio.",
+    };
+  }
+  return {
+    valor: razao,
+    situacao: "positivo",
+    razaoCalculada: razao,
+    explicacao: `Com a mesma estrutura de custos, preços e composição de vendas, cada 1% de variação no faturamento por volume altera o resultado operacional em cerca de ${razao.toDecimalPlaces(2).toString().replace(".", ",")}%.`,
+  };
+}
+
+/**
+ * F10-R03: cada linha-base da DRE é um valor em reais e é arredondada para
+ * centavos (meio para cima) quando é formada. Subtotais e indicadores saem
+ * das linhas já arredondadas, de modo que a DRE sempre fecha ao centavo.
+ */
+function emCentavos(c: Componente): Componente {
+  return c.valor === null ? c : { ...c, valor: c.valor.toDecimalPlaces(2, Decimal.ROUND_HALF_UP) };
 }
 
 const ROTULOS: Record<ChaveLinhaDRE, string> = {
@@ -366,7 +425,18 @@ function indicador(valor: Decimal | null, status: StatusDado[], faltantes: strin
 }
 
 /** Monta a DRE gerencial a partir do agregado. */
-export function calcularDRE(a: Agregado, erros: ErroCalculo[] = []): ResultadoDRE {
+export function calcularDRE(bruto: Agregado, erros: ErroCalculo[] = []): ResultadoDRE {
+  const a: Agregado = {
+    ...bruto,
+    receitaBruta: emCentavos(bruto.receitaBruta),
+    descontos: emCentavos(bruto.descontos),
+    tributos: emCentavos(bruto.tributos),
+    cmv: emCentavos(bruto.cmv),
+    despesasVariaveisPercentuais: emCentavos(bruto.despesasVariaveisPercentuais),
+    despesasVariaveisUnitarias: emCentavos(bruto.despesasVariaveisUnitarias),
+    taxasFinanceiras: emCentavos(bruto.taxasFinanceiras),
+    despesasFixas: emCentavos(bruto.despesasFixas),
+  };
   const comp = (valor: Decimal | null, origem: string, ...base: Componente[]): Componente => {
     const s = soma(...base);
     return { valor, status: s.status, origem, faltante: s.faltantes.length ? s.faltantes.join("; ") : null };
@@ -475,6 +545,7 @@ export function calcularDRE(a: Agregado, erros: ErroCalculo[] = []): ResultadoDR
       margemSeguranca: indicador(ms, statusPE, faltPE, motivoMS, inv),
       margemSegurancaPercentual: indicador(msPct, statusPE, faltPE, motivoMS, inv),
     },
+    alavancagem: inv ? grauAlavancagemOperacional(null, null) : grauAlavancagemOperacional(mc.valor, ro.valor),
     qualidade,
     erros,
     avisos,

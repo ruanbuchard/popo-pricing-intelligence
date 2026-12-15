@@ -54,6 +54,15 @@ test.describe("Analista de IA (Gestor, provedor simulado)", () => {
     await expect(page.getByLabel("Análise gerada por IA")).toContainText("Resposta simulada", { timeout: 20_000 });
   });
 
+  test("Fase 11: rentabilidade e investimentos têm o botão do analista", async ({ page }) => {
+    await page.goto("/inteligencia/rentabilidade?projecao=d0000000-0000-0000-0010-00000000d001");
+    await page.getByRole("button", { name: "Interpretar a rentabilidade com IA" }).click();
+    await expect(page.getByLabel("Análise gerada por IA")).toContainText("Resposta simulada", { timeout: 20_000 });
+    await page.goto("/inteligencia/investimentos?projeto=d0000000-0000-0000-0014-00000000f001");
+    await page.getByRole("button", { name: "Interpretar o investimento com IA" }).click();
+    await expect(page.getByLabel("Análise gerada por IA")).toContainText("Resposta simulada", { timeout: 20_000 });
+  });
+
   test("tela Analista IA: contexto, pergunta rápida e pergunta personalizada", async ({ page }) => {
     await page.goto("/inteligencia/analista-ia");
     await expect(page.getByRole("heading", { name: "Analista IA", level: 1 })).toBeVisible();

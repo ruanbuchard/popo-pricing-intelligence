@@ -34,8 +34,10 @@ Dar ao gestor, para cada bateria, o preço que cobre os custos, o preço que ati
 | Precificação | Limite de cobertura dos custos variáveis, equilíbrio operacional estimado, preço-alvo, markup, margem de contribuição e reajuste necessário, com memória de cálculo |
 | Preço por modalidade | Tabela de preços para PIX, débito, crédito à vista e parcelado: mesmo custo e mesma meta, muda só a taxa |
 | Simulador financeiro | Desconto ou preço negociado, impacto na margem, volume adicional necessário e comparação entre modalidades |
-| DRE gerencial (v0.10.0) | Projeção mensal do segmento: receita, CMV, lucro bruto, margem de contribuição global, despesas fixas, resultado operacional, ponto de equilíbrio e margem de segurança; simulador empresarial, 8 cenários de sensibilidade e evolução registrada dos custos |
-| Analista IA | Diagnóstico do catálogo, de um produto, de uma simulação ou da DRE projetada, com perguntas rápidas ou personalizadas |
+| DRE gerencial (v0.10.0) | Projeção mensal do segmento: receita, CMV, lucro bruto, margem de contribuição global, despesas fixas, resultado operacional, ponto de equilíbrio e margem de segurança; cadastro de projeções, simulador empresarial, 8 cenários de sensibilidade e grau de alavancagem operacional |
+| Rentabilidade (v0.11.0) | Capital operacional informado (por componente ou consolidado), margem operacional, giro do capital e retorno operacional sobre o capital, ligado à DRE do mesmo mês |
+| ROI e investimentos (v0.11.0) | Projetos com fluxo de caixa incremental: ROI, payback simples e descontado, VPL, TIR, comparação de projetos e sensibilidade |
+| Analista IA | Diagnóstico do catálogo, de um produto, de uma simulação, da DRE projetada, da rentabilidade ou de investimentos, com perguntas rápidas ou personalizadas |
 | Cadastros | Baterias, fornecedores, histórico de custos (consolidado ou com custo efetivo detalhado), tributos, despesas variáveis (percentuais, em reais por unidade e financeiras), despesas fixas e faturamento, metas de rentabilidade, todos com vigência e qualidade do dado |
 | Administração | Perfis (Administrador, Gestor, Vendedor restrito) e trilha de auditoria |
 
@@ -143,7 +145,7 @@ As capturas são do ambiente local com IA simulada. O roteiro completo de 18 flu
 | 08 — Analista financeiro com OpenAI | Concluída em homologação (v0.6.0) |
 | 09 — Homologação final do MVP | Concluída: MVP demonstrável v0.9.0 em homologação (pré-release) |
 | 10 — DRE gerencial e lucratividade | Concluída em homologação (v0.10.0) |
-| 11 — Rentabilidade e investimentos (ROI, payback) | Planejada |
+| 11 — Rentabilidade, ROI e investimentos | Concluída em homologação (v0.11.0) |
 | 12 — Implantação empresarial com dados reais | Planejada |
 
 A v1.0.0 só será declarada depois da implantação com dados reais. Detalhes em [ROADMAP.md](ROADMAP.md).

@@ -9,9 +9,10 @@
 import type { DashboardConsolidado } from "@/modules/analise/painel";
 import type { AnaliseProduto, CenarioDesconto } from "@/modules/analise/precificacao";
 import type { AnaliseDRE, DRETexto } from "@/modules/analise/resultado";
-import { CLASSIFICACOES, type StatusDado, formatarMarkup, formatarMoeda, formatarPercentual } from "@/modules/pricing-engine";
+import type { AnaliseInvestimentos, AnaliseRentabilidade, IndicadoresInvestimentoTexto } from "@/modules/analise/rentabilidade";
+import { CLASSIFICACOES, Decimal, type StatusDado, formatarMarkup, formatarMoeda, formatarPercentual } from "@/modules/pricing-engine";
 
-export type TipoContexto = "catalogo" | "produto" | "simulacao" | "dre";
+export type TipoContexto = "catalogo" | "produto" | "simulacao" | "dre" | "rentabilidade" | "investimentos";
 export type Unidade = "moeda" | "percentual" | "quantidade" | "multiplicador" | "texto";
 /** fato_simulado: resultado do motor com os dados cadastrados; estimativa: depende de previsão (rateio); premissa: parâmetro cadastrado. */
 export type Natureza = "fato_simulado" | "estimativa" | "premissa";
@@ -61,7 +62,7 @@ function exibir(valor: string | null, unidade: Unidade): string {
   }
 }
 
-function ev(id: string, rotulo: string, valor: string | number | null, unidade: Unidade, natureza: Natureza, status: StatusDado | null = null): Evidencia {
+export function ev(id: string, rotulo: string, valor: string | number | null, unidade: Unidade, natureza: Natureza, status: StatusDado | null = null): Evidencia {
   const v = valor === null ? null : String(valor);
   return { id, rotulo, valor: v, exibicao: exibir(v, unidade), unidade, natureza, status };
 }
@@ -299,6 +300,9 @@ function evidenciasDRE(d: DRETexto, prefixo: string, rotuloPrefixo: string): Evi
 export function contextoDRE(a: AnaliseDRE): ContextoIA {
   const p = a.projecao;
   const e = evidenciasDRE(a.dre, "dre", "");
+  if (a.dre.alavancagem.valor !== null) {
+    e.push(ev("dre.indicador.grauAlavancagemOperacional", "Grau de alavancagem operacional (margem de contribuição ÷ resultado operacional)", a.dre.alavancagem.valor, "multiplicador", "estimativa"));
+  }
   for (const s of a.sensibilidade) {
     if (s.codigo === "base") continue;
     const b = `sensibilidade.${s.codigo}`;
@@ -318,6 +322,8 @@ export function contextoDRE(a: AnaliseDRE): ContextoIA {
     { rotulo: "Despesas fixas", valor: a.criterioDespesasFixas },
   ];
   const alertas = [...a.dre.avisos, ...a.dre.erros];
+  if (a.dre.alavancagem.situacao !== "positivo") alertas.push(`Grau de alavancagem operacional: ${a.dre.alavancagem.explicacao}`);
+  else parametros.push({ rotulo: "Premissa do GAO", valor: a.dre.alavancagem.premissa });
   for (const [k, ind] of Object.entries(a.dre.indicadores)) if (ind.motivo) alertas.push(`${NOME_INDICADOR[k]?.rotulo ?? k}: ${ind.motivo}`);
   if (a.simulacao) {
     parametros.push({ rotulo: "Simulação", valor: a.simulacao.premissas.join(" ") || "Sem variações" });
@@ -347,7 +353,7 @@ export function contextoDRE(a: AnaliseDRE): ContextoIA {
     pendencias,
     hipoteses,
     limitacoes: [
-      "Sem ROI, payback ou rentabilidade sobre o capital nesta fase.",
+      "Rentabilidade sobre o capital, ROI, Payback, VPL e TIR ficam nas telas Rentabilidade e ROI e investimentos, não nesta DRE.",
       "Outras atividades e serviços da empresa não entram: só o segmento de baterias.",
     ],
     avisos: AVISOS_DRE,
@@ -378,5 +384,125 @@ export function contextoParaModelo(c: ContextoIA) {
     fundamentos: fundamentosDoContexto(c),
     limitacoes: c.limitacoes,
     avisos: c.avisos,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Fase 11: rentabilidade operacional e investimentos
+// ---------------------------------------------------------------------------
+
+export const AVISOS_FASE11 = [
+  "Todos os dados são fictícios, criados para demonstração. Não representam a Popô Baterias.",
+  "Projeções não são resultados realizados nem garantia de retorno.",
+  "Lucratividade (margem sobre as vendas) é diferente de rentabilidade (retorno sobre o capital empregado).",
+  "Resultado operacional não é lucro líquido nem fluxo de caixa.",
+];
+
+export function contextoRentabilidade(a: AnaliseRentabilidade): ContextoIA {
+  const p = a.projecao;
+  const e: Evidencia[] = [
+    ev("rentabilidade.faturamento", "Faturamento projetado do mês", a.faturamento, "moeda", "estimativa", a.qualidadeDRE),
+    ev("rentabilidade.margemContribuicao", "Margem de contribuição projetada do mês", a.margemContribuicao, "moeda", "estimativa", a.qualidadeDRE),
+    ev("rentabilidade.resultadoOperacional", "Resultado operacional projetado do mês", a.resultadoOperacional, "moeda", "estimativa", a.qualidadeDRE),
+    ev("rentabilidade.margemOperacional", "Margem operacional (resultado ÷ faturamento)", a.margemOperacional, "percentual", "estimativa", a.qualidadeDRE),
+    ev("rentabilidade.capital", a.capitalBase.tipo === "medio" ? "Capital operacional médio do período" : "Capital operacional informado (posição de referência)", a.capitalBase.valor, "moeda", "premissa", a.capitalBase.status),
+    ev("rentabilidade.giroCapital", "Giro do capital no mês (faturamento ÷ capital)", a.giroCapital, "multiplicador", "estimativa"),
+    ev("rentabilidade.retornoOperacional", "Retorno operacional mensal sobre o capital informado", a.retornoOperacional, "percentual", "estimativa"),
+    ev("rentabilidade.retornoAnualSimples", "Retorno anual simples (mensal × 12, premissa de 12 meses iguais e capital constante)", a.retornoAnualSimples, "percentual", "estimativa"),
+  ];
+  for (const pos of a.posicoes) {
+    for (const c of pos.componentes) e.push(ev(`capital.${pos.momento}.${c.chave}`, `${c.tipo === "passivo" ? "Passivo operacional" : "Ativo operacional"}: ${c.rotulo}`, c.valor, "moeda", "premissa", pos.status));
+    e.push(ev(`capital.${pos.momento}.liquido`, `Capital operacional líquido (${pos.momento})`, pos.capital, "moeda", "premissa", pos.status));
+  }
+  const alertas = [...a.capitalBase.erros, ...(a.motivo ? [a.motivo] : [])];
+  return {
+    tipo: "rentabilidade",
+    titulo: `Rentabilidade operacional projetada ${p.codigo}`,
+    versaoMotor: `Rentabilidade ${a.versao}`,
+    parametros: [
+      { rotulo: "Projeção da DRE", valor: `${p.codigo} · ${p.nome}` },
+      { rotulo: "Mês", valor: dataBR(p.competencia).slice(3) },
+      { rotulo: "Segmento", valor: a.segmento },
+      { rotulo: "Base do capital", valor: a.capitalBase.descricao },
+    ],
+    evidencias: e,
+    produtos: [],
+    alertas,
+    pendencias: [...new Set(a.capitalBase.faltantes)],
+    hipoteses: a.premissas,
+    limitacoes: [
+      "Não é ROIC contábil, ROE nem ROA: o capital é o capital operacional informado, não o patrimônio líquido nem o ativo total.",
+      "Não há lucro líquido apurado: não existe rentabilidade líquida.",
+      "Giro do capital não é giro de estoque.",
+    ],
+    avisos: AVISOS_FASE11,
+  };
+}
+
+function evidenciasInvestimento(prefixo: string, nome: string, i: IndicadoresInvestimentoTexto, periodicidade: "mensal" | "anual"): Evidencia[] {
+  const per = periodicidade === "mensal" ? "meses" : "anos";
+  const lista = [
+    ev(`${prefixo}.investimentoTotal`, `${nome}: investimento total no período 0`, i.investimentoTotal, "moeda", "premissa"),
+    ev(`${prefixo}.beneficioLiquido`, `${nome}: soma dos fluxos incrementais do horizonte`, i.beneficioLiquidoAcumulado, "moeda", "estimativa"),
+    ev(`${prefixo}.ganhoLiquido`, `${nome}: ganho líquido (fluxos − investimento)`, i.ganhoLiquido, "moeda", "estimativa"),
+    ev(`${prefixo}.roi`, `${nome}: ROI acumulado no horizonte`, i.roi, "percentual", "estimativa"),
+    ev(`${prefixo}.payback`, `${nome}: Payback simples (${per}, fluxos no fim do período)`, i.paybackPeriodo, "quantidade", "estimativa"),
+    ev(`${prefixo}.paybackInterpolado`, `${nome}: Payback interpolado (${per}, só sob hipótese de fluxo uniforme)`, i.paybackInterpolado === null ? null : new Decimal(i.paybackInterpolado).toFixed(2), "quantidade", "estimativa"),
+    ev(`${prefixo}.vpl`, `${nome}: VPL à TMA informada`, i.vpl, "moeda", "estimativa"),
+    ev(`${prefixo}.taxa`, `${nome}: TMA por período usada no VPL`, i.taxaPeriodo, "percentual", "premissa"),
+    ev(`${prefixo}.tir`, `${nome}: TIR ${periodicidade}`, i.tir, "percentual", "estimativa"),
+    ev(`${prefixo}.tirAnual`, `${nome}: TIR anual equivalente (composta)`, i.tirAnualEquivalente, "percentual", "estimativa"),
+  ];
+  if (i.paybackDescontadoPeriodo !== null) lista.push(ev(`${prefixo}.paybackDescontado`, `${nome}: Payback descontado (${per})`, i.paybackDescontadoPeriodo, "quantidade", "estimativa"));
+  return lista;
+}
+
+export function contextoInvestimentos(a: AnaliseInvestimentos): ContextoIA {
+  const s = a.selecionado;
+  if (!s) throw new Error("Nenhum investimento cadastrado");
+  const e: Evidencia[] = [
+    ev("investimento.horizonte", `${s.codigo}: horizonte (${s.periodicidade === "mensal" ? "meses" : "anos"})`, s.horizonte, "quantidade", "premissa"),
+    ...evidenciasInvestimento("investimento", s.codigo, s.indicadores, s.periodicidade),
+  ];
+  s.indicadores.fluxos.forEach((f, n) => e.push(ev(`investimento.fluxo.${n}`, `${s.codigo}: fluxo incremental do período ${n}${n === 0 ? " (investimento)" : ""}`, f, "moeda", "estimativa")));
+  const parametros = [
+    { rotulo: "Investimento", valor: `${s.codigo} · ${s.nome} (${s.categoriaRotulo})` },
+    { rotulo: "Periodicidade dos fluxos", valor: s.periodicidade },
+    { rotulo: "TMA informada", valor: s.tmaInformada === null ? "não informada (VPL não calculado)" : `${formatarPercentual(s.tmaInformada)} ${s.tmaPeriodicidade === "mensal" ? "ao mês" : "ao ano"}` },
+  ];
+  const alertas = [...s.indicadores.erros, ...s.indicadores.avisos];
+  if (s.indicadores.paybackMensagem) alertas.push(s.indicadores.paybackMensagem);
+  if (s.indicadores.tirSituacao !== "unica") alertas.push(`TIR: ${s.indicadores.tirMensagem}`);
+  const hipoteses = [...s.indicadores.premissas, ...(s.premissasProjeto ? [`Premissas do projeto: ${s.premissasProjeto}`] : [])];
+  if (a.simulacao) {
+    parametros.push({ rotulo: "Simulação", valor: a.simulacao.premissas.join(" ") });
+    e.push(...evidenciasInvestimento("simulacao", `${s.codigo} simulado`, a.simulacao.indicadores, s.periodicidade));
+    alertas.push(...a.simulacao.erros);
+  }
+  if (a.comparacao) {
+    for (const p of a.comparacao.projetos) {
+      if (p.id === s.id) continue;
+      e.push(ev(`comparacao.${p.codigo}.horizonte`, `${p.codigo}: horizonte (${p.periodicidade === "mensal" ? "meses" : "anos"})`, p.horizonte, "quantidade", "premissa"));
+      e.push(...evidenciasInvestimento(`comparacao.${p.codigo}`, p.codigo, p.indicadores, p.periodicidade));
+    }
+    alertas.push(...a.comparacao.avisos);
+    parametros.push({ rotulo: "Comparação", valor: a.comparacao.projetos.map((p) => p.codigo).join(", ") });
+  }
+  return {
+    tipo: "investimentos",
+    titulo: `Investimento ${s.codigo}${a.comparacao ? " (com comparação)" : ""}`,
+    versaoMotor: `Investimentos ${a.versao}`,
+    parametros,
+    evidencias: e,
+    produtos: [],
+    alertas: [...new Set(alertas)],
+    pendencias: s.status === "pendente" ? ["Premissas do investimento pendentes de confirmação"] : [],
+    hipoteses,
+    limitacoes: [
+      "Fluxos de caixa incrementais projetados pelo gestor; o resultado operacional da DRE não é usado como fluxo.",
+      "Sem análise probabilística: a sensibilidade é determinística.",
+      "Não inclui investimentos financeiros, compra de ativos nem integração bancária.",
+    ],
+    avisos: AVISOS_FASE11,
   };
 }

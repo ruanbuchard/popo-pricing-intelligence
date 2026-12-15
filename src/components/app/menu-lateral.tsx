@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BadgePercent, BatteryCharging, Bot, Calculator, ClipboardList, CreditCard, Factory, FileSpreadsheet, Gauge, History,
+  BadgePercent, BatteryCharging, Bot, Calculator, ClipboardList, CreditCard, Factory, FileSpreadsheet, Gauge, PiggyBank, TrendingUp, History,
   Landmark, type LucideIcon, Receipt, Recycle, Settings, SlidersHorizontal, Wallet,
 } from "lucide-react";
 import Link from "next/link";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { type IconeNav, NAVEGACAO } from "./navegacao";
 
 const ICONES: Record<IconeNav, LucideIcon> = {
-  dashboard: Gauge, precificacao: Calculator, simulador: SlidersHorizontal, dre: FileSpreadsheet, ia: Bot, baterias: BatteryCharging,
+  dashboard: Gauge, precificacao: Calculator, simulador: SlidersHorizontal, dre: FileSpreadsheet, rentabilidade: TrendingUp, investimentos: PiggyBank, ia: Bot, baterias: BatteryCharging,
   fornecedores: Factory, custos: History, tributos: Landmark, variaveis: BadgePercent, fixas: Wallet,
   pagamento: CreditCard, usadas: Recycle, politica: Receipt, auditoria: ClipboardList, configuracoes: Settings,
 };
