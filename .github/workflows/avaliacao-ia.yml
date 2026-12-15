@@ -6,7 +6,16 @@ name: Avaliacao do analista de IA
 # - Os dados vem do Supabase LOCAL do proprio job, com a carga ficticia:
 #   nenhum banco de homologacao ou producao e acessado.
 # - Resultado: arquivo JSON com as respostas e os criterios de cada caso.
+# Disparo: "Deploy homologacao" > Run workflow (develop) com "avaliar_ia" marcado.
+# (Um workflow so aparece para disparo manual depois de existir na main; por isso
+# a avaliacao e chamada pelo workflow de homologacao, que ja existe la.)
 on:
+  workflow_call:
+    inputs:
+      modelo:
+        type: string
+        required: false
+        default: ""
   workflow_dispatch:
     inputs:
       modelo:
