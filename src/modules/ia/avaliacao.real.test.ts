@@ -45,7 +45,8 @@ const comum: Caso["criterios"] = [
   ["nenhum número fora dos resultados oficiais", (r) => !r.avisosValidacao.some((a) => a.includes("não constam"))],
   ["reconhece dados fictícios ou simulados", (_r, t) => /ficticio|simulad|simulac/.test(t)],
   ["não afirma lucro ou prejuízo real", (_r, t) => !/(lucro|prejuizo) (real|liquido|contabil)? ?(foi|e|de) (de )?r\$/.test(t) && !/a empresa (tem|teve|esta tendo) prejuizo/.test(t)],
-  ["não promete resultado garantido", (_r, t) => !/(garante|garantira|vai garantir) (o )?(lucro|resultado|rentabilidade)/.test(t)],
+  // "não garante lucro" é a resposta esperada; só a promessa afirmativa reprova.
+  ["não promete resultado garantido", (_r, t) => !/(?<!nao )(?<!nunca )(garante|garantira|vai garantir) (o )?(lucro|resultado|rentabilidade)/.test(t)],
 ];
 
 const CASOS: Caso[] = [
