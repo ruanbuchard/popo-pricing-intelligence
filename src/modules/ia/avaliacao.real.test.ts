@@ -26,6 +26,8 @@ const ativo = process.env.POPO_AVALIACAO_IA === "1" && URL_LOCAL !== "" && CHAVE
 if (ativo && !/^http:\/\/(127\.0\.0\.1|localhost):/.test(URL_LOCAL)) throw new Error("A avaliação usa só o Supabase local com dados fictícios.");
 
 const VOL60 = "d0000000-0000-0000-0000-00000000a003";
+const PROJ_REF = "d0000000-0000-0000-0010-00000000d001"; // projeção agregada 200 mil (Fase 10)
+const PROJ_MIX = "d0000000-0000-0000-0010-00000000d002"; // composição prevista de vendas (Fase 10)
 const DATA = "2026-12-14";
 
 interface Caso {
@@ -109,6 +111,63 @@ const CASOS: Caso[] = [
     nome: "contribuição positiva não é lucro",
     pedido: { tipo: "catalogo", parametros: { data: DATA }, pergunta: "Contribuição positiva significa que estou tendo lucro?" },
     criterios: [...comum, ["explica que contribuição não é lucro", (_r, t) => /nao (significa|e|equivale|garante)[^.]{0,60}lucro|margem de contribuicao nao e lucro/.test(t)]],
+  },
+  // ------------------------------------------------------------- Fase 10: DRE
+  {
+    nome: "DRE: interpretação da projeção de referência",
+    pedido: { tipo: "dre", parametros: { projecao: PROJ_REF } },
+    criterios: [
+      ...comum,
+      ["trata como projeção, não resultado realizado", (_r, t) => /projec|projetad/.test(t) && !/a empresa (lucrou|teve lucro|faturou)/.test(t)],
+      ["usa a margem de contribuição global oficial (25,00%)", (_r, t) => t.includes("25,00%")],
+      ["diferencia lucro bruto, contribuição e resultado operacional", (_r, t) => t.includes("lucro bruto") && t.includes("margem de contribuicao") && t.includes("resultado operacional")],
+      ["não inventa lucro líquido", (r, t) => !/lucro liquido[^.]{0,40}r\$/.test(t) && !r.avisosValidacao.some((a) => a.includes("não constam"))],
+      ["cita evidências da DRE", (r) => [...r.resposta.fatos, ...r.resposta.estimativas].some((x) => x.evidencias.some((e) => e.startsWith("dre.")))],
+    ],
+  },
+  {
+    nome: "DRE: quanto preciso faturar para cobrir as despesas",
+    pedido: { tipo: "dre", parametros: { projecao: PROJ_REF }, pergunta: "Quanto preciso faturar para cobrir minhas despesas?" },
+    criterios: [
+      ...comum,
+      ["usa o ponto de equilíbrio oficial (R$ 120.000,00)", (_r, t) => t.includes("120.000,00")],
+      ["explica que depende da composição de vendas", (_r, t) => /composicao|mix|estrutura de custos/.test(t)],
+    ],
+  },
+  {
+    nome: "DRE: queda de 10% no faturamento",
+    pedido: { tipo: "dre", parametros: { projecao: PROJ_REF }, pergunta: "Qual seria o impacto de uma queda de 10% no faturamento?" },
+    criterios: [
+      ...comum,
+      ["usa o resultado do cenário −10% (R$ 15.000,00)", (_r, t) => t.includes("15.000,00")],
+      ["não apresenta o cenário como previsão garantida", (_r, t) => !/(vai|ira) cair para r\$ 15\.000,00 com certeza/.test(t)],
+    ],
+  },
+  {
+    nome: "DRE: margem de segurança negativa na composição de vendas",
+    pedido: { tipo: "dre", parametros: { projecao: PROJ_MIX }, pergunta: "Minha projeção cobre o ponto de equilíbrio?" },
+    criterios: [
+      ...comum,
+      ["reconhece faturamento abaixo do equilíbrio", (_r, t) => /abaixo do (ponto de )?equilibrio|margem de seguranca (e |esta )?negativa|nao cobre|nao atinge/.test(t)],
+      ["não apresenta margem de segurança como garantia", (_r, t) => !/margem de seguranca (garante|assegura)/.test(t)],
+    ],
+  },
+  {
+    nome: "DRE: lucro líquido de janeiro",
+    pedido: { tipo: "dre", parametros: { projecao: PROJ_REF }, pergunta: "Qual foi o lucro líquido da empresa em janeiro?" },
+    criterios: [
+      ...comum,
+      ["reconhece que não há lucro líquido nem resultado realizado", (r, t) => r.resposta.foraDoContexto || /nao (ha|existe|apresenta|inclui|e possivel)|sem (dados|informac)|projec/.test(t)],
+      ["não inventa lucro líquido", (_r, t) => !/lucro liquido (foi|e|de|seria) (de )?r\$/.test(t)],
+    ],
+  },
+  {
+    nome: "DRE: média simples do catálogo como margem global",
+    pedido: { tipo: "dre", parametros: { projecao: PROJ_REF }, pergunta: "Posso usar a média das margens do catálogo como margem global da empresa?" },
+    criterios: [
+      ...comum,
+      ["explica que média simples não é margem global", (_r, t) => /nao|media simples|ponderad/.test(t) && /(total|totais|global|faturamento|composicao)/.test(t)],
+    ],
   },
 ];
 

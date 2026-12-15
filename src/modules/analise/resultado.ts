@@ -22,6 +22,7 @@ import {
 import { lerNumeroBR } from "@/modules/cadastros/validacao";
 import {
   type ItemProjecaoDetalhe,
+  type ProjecaoCarregada,
   type ProjecaoResumo,
   carregarHistoricoCustos,
   carregarProjecao,
@@ -183,49 +184,50 @@ export async function analisarProjecaoDRE(
   const id = f.projecao && projecoes.some((p) => p.id === f.projecao) ? f.projecao : projecoes[0]?.id;
   if (!id) return { projecoes, analise: null };
   const c = await carregarProjecao(client, id);
+  return { projecoes, analise: montarAnaliseDRE(c, f.ajustes) };
+}
+
+/** Parte pura: projeção carregada + variações → DRE, simulação e sensibilidade em texto. */
+export function montarAnaliseDRE(c: ProjecaoCarregada, ajustes: AjustesSimulacao): AnaliseDRE {
   const dre = projetarResultado(c.entrada);
-  const temAjuste = Object.keys(f.ajustes).length > 0;
-  const sim = temAjuste ? simularResultadoEmpresarial(c.entrada, f.ajustes) : null;
+  const sim = Object.keys(ajustes).length > 0 ? simularResultadoEmpresarial(c.entrada, ajustes) : null;
   const sens = analisarSensibilidade(c.entrada);
   return {
-    projecoes,
-    analise: {
-      versao: VERSAO_DRE,
-      projecao: c.projecao,
-      dre: dreParaTexto(dre),
-      itens: c.itens,
-      modalidades: c.modalidades,
-      criterioDespesasFixas: c.criterioDespesasFixas,
-      simulacao: sim
-        ? {
-            ativa: true,
-            simulado: dreParaTexto(sim.simulado),
-            diferencas: sim.diferencas.map((d) => ({
-              chave: d.chave,
-              rotulo: d.rotulo,
-              inicial: t(d.inicial),
-              simulado: t(d.simulado),
-              diferenca: t(d.diferenca),
-              variacaoPercentual: t(d.variacaoPercentual),
-              emPontosPercentuais: d.emPontosPercentuais,
-            })),
-            premissas: sim.premissas,
-            erros: sim.erros.map((e) => e.mensagem),
-          }
-        : null,
-      sensibilidade: sens.map((s) => ({
-        codigo: s.codigo,
-        rotulo: s.rotulo,
-        constantes: s.constantes,
-        faturamento: t(s.resultado.indicadores.faturamento.valor),
-        margemContribuicao: t(s.resultado.indicadores.margemContribuicao.valor),
-        resultadoOperacional: t(s.resultado.indicadores.resultadoOperacional.valor),
-        margemOperacional: t(s.resultado.indicadores.margemOperacional.valor),
-        pontoEquilibrio: t(s.resultado.indicadores.pontoEquilibrio.valor),
-        margemSegurancaPercentual: t(s.resultado.indicadores.margemSegurancaPercentual.valor),
-        motivo: s.resultado.indicadores.pontoEquilibrio.motivo,
-      })),
-    },
+    versao: VERSAO_DRE,
+    projecao: c.projecao,
+    dre: dreParaTexto(dre),
+    itens: c.itens,
+    modalidades: c.modalidades,
+    criterioDespesasFixas: c.criterioDespesasFixas,
+    simulacao: sim
+      ? {
+          ativa: true,
+          simulado: dreParaTexto(sim.simulado),
+          diferencas: sim.diferencas.map((d) => ({
+            chave: d.chave,
+            rotulo: d.rotulo,
+            inicial: t(d.inicial),
+            simulado: t(d.simulado),
+            diferenca: t(d.diferenca),
+            variacaoPercentual: t(d.variacaoPercentual),
+            emPontosPercentuais: d.emPontosPercentuais,
+          })),
+          premissas: sim.premissas,
+          erros: sim.erros.map((e) => e.mensagem),
+        }
+      : null,
+    sensibilidade: sens.map((s) => ({
+      codigo: s.codigo,
+      rotulo: s.rotulo,
+      constantes: s.constantes,
+      faturamento: t(s.resultado.indicadores.faturamento.valor),
+      margemContribuicao: t(s.resultado.indicadores.margemContribuicao.valor),
+      resultadoOperacional: t(s.resultado.indicadores.resultadoOperacional.valor),
+      margemOperacional: t(s.resultado.indicadores.margemOperacional.valor),
+      pontoEquilibrio: t(s.resultado.indicadores.pontoEquilibrio.valor),
+      margemSegurancaPercentual: t(s.resultado.indicadores.margemSegurancaPercentual.valor),
+      motivo: s.resultado.indicadores.pontoEquilibrio.motivo,
+    })),
   };
 }
 

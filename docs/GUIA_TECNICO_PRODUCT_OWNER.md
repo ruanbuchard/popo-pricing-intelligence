@@ -12,6 +12,7 @@ Uma analogia ajuda em quase tudo: pense no sistema como uma **loja**. Há o balc
 4. [Como sabemos que funciona](#4-como-sabemos-que-funciona): Testes unitários, de integração, E2E, Mocks
 5. [Inteligência artificial](#5-inteligência-artificial): LLM, Tokens, Prompt Engineering, Context Engineering, Structured Outputs, Grounding, Guardrails, Prompt Injection, Evals, Rate Limiting, Human in the Loop
 6. [Como explicar o projeto em 1 minuto](#6-como-explicar-o-projeto-em-1-minuto)
+7. [Conceitos da Fase 10](#7-conceitos-da-fase-10): DRE gerencial, Custo efetivo, CMV, Lucro bruto, Margem global, Ponto de equilíbrio mensal, Margem de segurança, Análise de sensibilidade, Projeção × realizado, Migration aditiva
 
 ---
 
@@ -272,3 +273,27 @@ Uma analogia ajuda em quase tudo: pense no sistema como uma **loja**. Há o balc
 ## 6. Como explicar o projeto em 1 minuto
 
 > "O Popô Pricing Intelligence calcula o preço que cada bateria precisa ter para cobrir custos, taxas e despesas e atingir a meta de rentabilidade. O cálculo é feito por código testado, com precisão decimal. Uma IA da OpenAI lê esses resultados e escreve um diagnóstico com riscos e recomendações, sempre citando os indicadores oficiais. O sistema confere a resposta e separa o que não tem evidência. A decisão final é do gestor. Tudo roda com testes automáticos, ambientes separados e dados fictícios, e a próxima etapa é a DRE gerencial e a implantação com dados reais."
+
+---
+
+## 7. Conceitos da Fase 10
+
+**DRE gerencial.** Demonstração do resultado feita para decidir, não para a contabilidade. No sistema ela é uma *projeção* mensal do segmento de baterias: mostra o que se espera, nunca o que aconteceu. Por isso não há lucro líquido: faltam despesas financeiras, outras receitas e impostos sobre o lucro.
+
+**Custo efetivo de aquisição.** Tudo o que a bateria custa até chegar à loja: mercadoria, frete, seguro, tributos que não voltam, outras despesas da compra, menos descontos do fornecedor. Detalhar é opcional; o banco confere se o custo bate com a soma, para nenhum valor entrar duas vezes. Exemplo fictício: 350 + 8 + 5 + 2 − 10 = R$ 355,00.
+
+**CMV (custo das mercadorias vendidas).** Quantidade vendida × custo de cada bateria. Na projeção por composição, vem do custo efetivo vigente.
+
+**Lucro bruto × margem de contribuição × resultado operacional.** Lucro bruto = receita líquida − CMV. Margem de contribuição = lucro bruto − despesas variáveis − taxas de recebimento (o que sobra para pagar a estrutura). Resultado operacional = margem de contribuição − despesas fixas. São três degraus diferentes; nenhum deles é lucro líquido.
+
+**Margem de contribuição global.** Margem de contribuição total ÷ faturamento total. É ponderada pelo que se prevê vender: um produto vendido 120 vezes pesa mais que um vendido 20. A média simples das margens do catálogo trataria todos igual e não serve como margem da empresa.
+
+**Ponto de equilíbrio mensal.** Despesas fixas ÷ margem de contribuição global. No exemplo, 30.000 ÷ 25% = R$ 120.000,00 de faturamento para o resultado operacional ficar zero. Só vale se a composição de vendas e os custos forem os da projeção. É diferente do preço de equilíbrio de uma bateria.
+
+**Margem de segurança.** Quanto o faturamento projetado pode cair antes do prejuízo operacional: (200.000 − 120.000) ÷ 200.000 = 40%. Pode ser negativa e não é garantia.
+
+**Análise de sensibilidade.** Mudar uma premissa por vez (faturamento −10%, custos +5%...) e ver o efeito, deixando claro o que ficou constante. Mostra quais variáveis mais ameaçam o resultado. São hipóteses, não previsões.
+
+**Projeção × realizado.** Projeção é plano; realizado é o que aconteceu. O sistema não registra vendas realizadas: a IA e as telas sempre dizem "projetado".
+
+**Migration aditiva.** Mudança no banco que só acrescenta (colunas opcionais, tabelas novas), sem apagar nada. Assim os dados e as migrations antigas continuam intactos e a mudança pode ir para homologação sem risco de perda.

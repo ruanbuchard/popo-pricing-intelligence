@@ -28,6 +28,7 @@ GitHub Actions ──> testes ──> migrations (Supabase CLI) ──> deploy (
 | `pricing` | Busca parâmetros vigentes, chama o motor, grava o retrato | `pricing-engine`, `data-quality`, `parameters`, `costs` |
 | `simulations` | Desconto, pagamento e opção sem bateria usada | `pricing-engine`, `pricing` |
 | `dashboard` | Indicadores e ranking | `pricing` |
+| DRE gerencial (Fase 10) | `pricing-engine/resultado.ts` (DRE, simulação, sensibilidade), `dados/projecoes.ts` (leitura com RLS), `analise/resultado.ts` (orquestração e texto), tela `/inteligencia/dre` | `pricing-engine`, banco |
 | `ia` (`src/modules/ia`) | Contexto com evidências, chamada à OpenAI (Responses API, Structured Outputs), validação e limites. Ver [ADR 0012](docs/adr/0012-analista-ia-openai.md) | `analise` (só leitura), Zod, SDK da OpenAI |
 | `audit` | Leitura da auditoria | Banco |
 | `auth` | Sessão, perfil e proteção de rotas | Supabase Auth |

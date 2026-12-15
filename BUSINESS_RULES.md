@@ -162,7 +162,7 @@ Regras usadas no MVP que **ainda não são fatos da empresa**. Cada uma precisa 
 
 Observação ligada à H-01: como hoje ninguém confere o que cai na conta, a taxa efetiva real não está comprovada. Uma conferência do extrato contra as vendas (conciliação) fica registrada como sugestão para depois do MVP, fora do escopo atual.
 
-## Regras planejadas (Fases 10 e 11, NÃO implementadas)
+## Regras da DRE gerencial (Fase 10, implementadas) e da Fase 11 (planejadas)
 
 | Código | Regra |
 | --- | --- |
@@ -171,6 +171,21 @@ Observação ligada à H-01: como hoje ninguém confere o que cai na conta, a ta
 | RN-PL03 | Despesas fixas entram em valor absoluto na DRE; nunca junto com o rateio percentual |
 | RN-PL04 | Margem global vem de margem informada ou do mix previsto; nunca da média simples do catálogo |
 | RN-PL05 | Simulações empresariais não alteram parâmetros cadastrados e não presumem reação da demanda a preços |
-| RN-PL06 | ROI e payback não garantem retorno; nenhum ganho é atribuído a um investimento sem evidência |
+| RN-PL06 | (Fase 11, planejada) ROI e payback não garantem retorno; nenhum ganho é atribuído a um investimento sem evidência |
 | RN-PL07 | Custo efetivo de aquisição sem encargo presumido por boleto e sem dupla contagem com despesas variáveis |
 | RN-PL08 | Escopo inicial: segmento de baterias; outras atividades só após validar critérios de alocação |
+
+Na Fase 10 as regras RN-PL01 a RN-PL05, RN-PL07 e RN-PL08 passaram a ser garantidas pelo código (motor, banco e telas). Complementos:
+
+| Código | Regra (Fase 10) |
+| --- | --- |
+| RN-F01 | Custo efetivo = mercadoria + frete + seguro + tributos não recuperáveis + outras despesas atribuíveis − desconto do fornecedor − bonificação − créditos recuperáveis. Todos opcionais; sem detalhamento vale o custo consolidado. O banco recusa custo que não bate com a soma dos componentes |
+| RN-F02 | Despesa variável em reais por unidade é operacional (nunca taxa de cartão ou PIX), soma-se ao custo no preço e entra uma única vez na DRE |
+| RN-F03 | Projeção agregada e projeção por composição de vendas são fontes separadas: o banco não deixa misturar valores agregados numa projeção por composição |
+| RN-F04 | Participações das modalidades de recebimento precisam somar 100% |
+| RN-F05 | Ponto de equilíbrio mensal = despesas fixas ÷ margem de contribuição global (%); com margem nula ou negativa não existe e o motivo aparece |
+| RN-F06 | Margem de segurança pode ser negativa e nunca é apresentada como garantia |
+| RN-F07 | Simulação empresarial não grava nada; faturamento por volume e quantidade não podem ser usados juntos (dupla contagem) |
+| RN-F08 | Despesas fixas da DRE: só as do segmento de baterias, sem as financeiras (RN-D02) |
+
+Hipótese nova: **H-10** — bonificações e créditos tributários recuperáveis reduzem o custo efetivo. Tratamento a validar com a contabilidade; não presumir regime tributário. Os campos existem, mas os dados fictícios não os usam.

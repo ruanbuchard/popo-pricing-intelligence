@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { exigirUsuario, podeVerFinanceiro } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { listarCondicoes, listarProdutos } from "@/modules/analise/precificacao";
+import { listarProjecoes } from "@/modules/dados/projecoes";
 import { hojeSP } from "@/modules/cadastros/formatar";
 import { estadoIA } from "@/modules/ia/config";
 
@@ -31,13 +32,14 @@ export default async function Pagina() {
   }
   const hoje = hojeSP();
   const client = await createSupabaseServerClient();
-  const [produtos, condicoes] = await Promise.all([listarProdutos(client), listarCondicoes(client, hoje)]);
+  const [produtos, condicoes, projecoes] = await Promise.all([listarProdutos(client), listarCondicoes(client, hoje), listarProjecoes(client)]);
   const ia = estadoIA();
   return (
     <>
       {cabecalho}
       <PainelAnalista
         produtos={produtos.filter((p) => p.ativo).map((p) => ({ id: p.id, rotulo: `${p.codigo} · ${p.marca} ${p.modelo}` }))}
+        projecoes={projecoes.map((p) => ({ id: p.id, rotulo: `${p.codigo} · ${p.nome} · ${p.competencia.slice(5, 7)}/${p.competencia.slice(0, 4)}` }))}
         condicoes={condicoes.map((c) => ({ codigo: c.codigo, nome: c.nome }))}
         data={hoje}
         disponivel={ia.ativa}

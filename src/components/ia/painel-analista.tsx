@@ -9,12 +9,13 @@ import { useState } from "react";
 import { Botao } from "@/components/ui/botao";
 import { AreaTexto, Entrada, Rotulo, Selecao } from "@/components/ui/campo";
 import { Card } from "@/components/ui/card";
-import { PERGUNTAS_RAPIDAS, TAMANHO_MAXIMO_PERGUNTA, type TipoContexto } from "@/modules/ia";
+import { PERGUNTAS_RAPIDAS, PERGUNTAS_RAPIDAS_DRE, TAMANHO_MAXIMO_PERGUNTA, type TipoContexto } from "@/modules/ia";
 import { EstadoAnalise, useAnaliseIA } from "./analise-ia";
 
 interface Props {
   produtos: Array<{ id: string; rotulo: string }>;
   condicoes: Array<{ codigo: string; nome: string }>;
+  projecoes: Array<{ id: string; rotulo: string }>;
   data: string;
   disponivel: boolean;
   motivoIndisponivel?: string;
@@ -24,11 +25,13 @@ const CONTEXTOS: Array<{ tipo: TipoContexto; rotulo: string; ajuda: string }> = 
   { tipo: "catalogo", rotulo: "Catálogo completo", ajuda: "Indicadores do dashboard: todas as baterias ativas." },
   { tipo: "produto", rotulo: "Um produto", ajuda: "Precificação de uma bateria: custos, preço-alvo, markup e modalidades." },
   { tipo: "simulacao", rotulo: "Simulação de desconto", ajuda: "Efeito de um desconto em uma bateria, por modalidade de recebimento." },
+  { tipo: "dre", rotulo: "DRE gerencial", ajuda: "Projeção mensal: margem global, resultado operacional, equilíbrio e sensibilidade." },
 ];
 
-export function PainelAnalista({ produtos, condicoes, data, disponivel, motivoIndisponivel }: Props) {
+export function PainelAnalista({ produtos, condicoes, projecoes, data, disponivel, motivoIndisponivel }: Props) {
   const [tipo, setTipo] = useState<TipoContexto>("catalogo");
   const [produto, setProduto] = useState(produtos[0]?.id ?? "");
+  const [projecao, setProjecao] = useState(projecoes[0]?.id ?? "");
   const [base, setBase] = useState("");
   const [condicao, setCondicao] = useState("");
   const [desconto, setDesconto] = useState("10");
@@ -36,6 +39,7 @@ export function PainelAnalista({ produtos, condicoes, data, disponivel, motivoIn
   const { resultado, pendente, analisar, limpar } = useAnaliseIA();
 
   const parametros = (): Record<string, string> => {
+    if (tipo === "dre") return projecao ? { projecao } : {};
     const p: Record<string, string> = { data };
     if (base) p.base = base;
     if (condicao) p.condicao = condicao;
@@ -67,7 +71,7 @@ export function PainelAnalista({ produtos, condicoes, data, disponivel, motivoIn
         >
           <fieldset>
             <legend className="text-sm font-semibold">1. Contexto financeiro</legend>
-            <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-3">
+            <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
               {CONTEXTOS.map((c) => (
                 <label key={c.tipo} className={`flex cursor-pointer gap-2 rounded-md border p-3 text-sm ${tipo === c.tipo ? "border-primaria bg-primaria-clara/40" : "border-borda"}`}>
                   <input type="radio" name="contexto" value={c.tipo} checked={tipo === c.tipo} onChange={() => setTipo(c.tipo)} className="mt-0.5" />
@@ -78,6 +82,14 @@ export function PainelAnalista({ produtos, condicoes, data, disponivel, motivoIn
                 </label>
               ))}
             </div>
+            {tipo === "dre" ? (
+              <div className="mt-3 max-w-md">
+                <Rotulo htmlFor="ia-projecao">Projeção</Rotulo>
+                <Selecao id="ia-projecao" value={projecao} onChange={(e) => setProjecao(e.target.value)}>
+                  {projecoes.map((p) => <option key={p.id} value={p.id}>{p.rotulo}</option>)}
+                </Selecao>
+              </div>
+            ) : (
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {tipo !== "catalogo" ? (
                 <div>
@@ -109,12 +121,13 @@ export function PainelAnalista({ produtos, condicoes, data, disponivel, motivoIn
                 </div>
               ) : null}
             </div>
+            )}
           </fieldset>
 
           <fieldset>
             <legend className="text-sm font-semibold">2. Pergunta rápida</legend>
             <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Perguntas rápidas">
-              {PERGUNTAS_RAPIDAS.map((q) => (
+              {(tipo === "dre" ? PERGUNTAS_RAPIDAS_DRE : PERGUNTAS_RAPIDAS).map((q) => (
                 <Botao
                   key={q}
                   type="button"

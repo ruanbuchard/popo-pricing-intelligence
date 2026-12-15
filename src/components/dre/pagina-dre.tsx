@@ -24,6 +24,8 @@ import {
   lerFiltrosDRE,
 } from "@/modules/analise/resultado";
 import { ROTULOS_AJUSTES } from "@/modules/pricing-engine";
+import { AnaliseIA } from "@/components/ia/analise-ia";
+import { estadoIA } from "@/modules/ia/config";
 import { GraficoEvolucaoCustos, GraficoSensibilidade, type PontoCusto } from "./graficos-dre";
 
 const AJUDA: Record<string, string> = {
@@ -310,6 +312,7 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
   const [{ projecoes, analise: a }, produtos] = await Promise.all([analisarProjecaoDRE(client, f), listarProdutos(client)]);
   const produtoId = f.produto ?? produtos.find((p) => p.codigo === "VOL-60")?.id ?? produtos[0]?.id;
   const evolucao = produtoId ? await evolucaoCustosProduto(client, produtoId) : [];
+  const ia = estadoIA();
 
   // Gráfico: em cada data de vigência registrada, o custo vigente de cada tipo (último registro até a data).
   const datas = [...new Set(evolucao.map((e) => e.vigenciaInicio))].sort();
@@ -382,6 +385,18 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
 
           <Simulador a={a} f={f} projecaoId={a.projecao.id} />
           <Sensibilidade a={a} />
+          <div className="mb-6">
+            <AnaliseIA
+              tipo="dre"
+              rotulo={a.simulacao ? "Interpretar DRE e simulação com IA" : "Interpretar a DRE com IA"}
+              parametros={{
+                projecao: a.projecao.id,
+                ...Object.fromEntries(CHAVES_AJUSTE.filter((k) => f.digitado[k]).map((k) => [PARAMETRO_AJUSTE[k], f.digitado[k]!])),
+              }}
+              disponivel={ia.ativa}
+              motivoIndisponivel={ia.ativa ? undefined : ia.motivo}
+            />
+          </div>
         </>
       )}
 

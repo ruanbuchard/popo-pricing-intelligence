@@ -98,3 +98,17 @@ Migration `20261214180000_prontidao_menor_privilegio.sql` (F05-R02): revoga a ex
 ### Leitura pelo motor (REV-04)
 
 Toda coluna `numeric` é pedida ao PostgREST como texto (`coluna:coluna::text`), com a sessão do usuário, então a RLS continua valendo. `src/modules/dados/numerico.ts` recusa `number`, transforma ausência em `pendente` e confere a coerência entre valor e status antes de criar o `Dado`. `src/modules/dados/parametros.ts` monta as entradas do motor a partir dos registros vigentes na data.
+
+## Fase 10: custo efetivo, despesas em reais e projeções
+
+Migration `20261216100000_fase10_custo_efetivo_e_projecoes.sql`, aditiva (nenhuma coluna ou tabela removida, nenhuma migration anterior alterada). Necessidade: guardar o detalhamento opcional do custo, as despesas por unidade e as premissas das projeções mensais, que não cabiam nas tabelas existentes.
+
+| Tabela | Colunas principais | Regras |
+| --- | --- | --- |
+| `custos_aquisicao` (novas colunas) | `valor_mercadoria`, `frete`, `seguro`, `tributos_nao_recuperaveis`, `outras_despesas_aquisicao`, `desconto_fornecedor`, `bonificacao`, `creditos_recuperaveis` (todas opcionais) | Componentes exigem `valor_mercadoria`; com detalhamento, `custo_unitario` precisa ser igual à soma (restrição do banco) |
+| `despesas_variaveis_unitarias` | `nome`, `natureza` (só `operacional`), `valor_unitario` numeric(14,4) | Q, V (sem sobreposição por nome); RLS Administrador/Gestor; auditoria |
+| `projecoes_resultado` | `codigo` (único), `nome`, `competencia` (dia 1), `modo` (`consolidado`/`composicao`, imutável), agregados opcionais (`receita_bruta`, `descontos`, `tributos`, `cmv`, `despesas_variaveis`, `taxas_financeiras`, `despesas_fixas`), `ativo` | Q; composição não aceita agregados; RLS; auditoria |
+| `projecao_itens` | `projecao_id`, `produto_id`, `quantidade`, `preco_venda` (vazio = tabela vigente), `desconto`, `custo_unitario` (vazio = custo efetivo vigente) | Só em projeção por composição (gatilho); produto único por projeção; RLS |
+| `projecao_modalidades` | `projecao_id`, `condicao_codigo`, `participacao` (0 a 1) | Só em projeção por composição; soma 100% conferida pelo motor; RLS |
+
+Nenhuma dessas tabelas registra venda realizada. Testes: `supabase/tests/database/fase10_projecoes.test.sql` (20 testes).

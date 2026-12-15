@@ -133,13 +133,13 @@ Regras de proteção:
 - B entra só uma vez. Se o custo de aquisição já vier líquido do valor da sucata (`custoJaAbateBateriaUsada`), o motor recusa B (`BENEFICIO_DUPLICADO`).
 - **Regra validada (H-02, confirmada pelo proprietário em 13/12/2026):** o desconto incide só sobre o preço da bateria nova e não reduz o adicional A.
 
-## Planejado: despesas variáveis em reais por unidade
+## Despesas variáveis em reais por unidade (motor 1.7.0, Fase 10)
 
-Hoje todas as despesas variáveis são percentuais do preço (T, V, G). Está **planejado, e não implementado**, aceitar também despesas variáveis fixas por unidade em reais (ex.: frete por bateria). A fórmula passaria a `P = (C + Dun) / (1 − Var)`. A decisão de quando implementar fica para depois da validação das hipóteses com o proprietário. O markup divisor e o rateio percentual atual continuam valendo.
+Além das despesas percentuais (T, V, G), o Gestor pode cadastrar despesas operacionais **em reais por unidade** (Dun, ex.: embalagem). Na precificação, Dun soma-se ao custo antes do markup divisor: `Pec = (C + Dun) / (1 − Var)`, `Palvo = (C + Dun) / (1 − (Var + F + L))`. Sem Dun vigente, o custo é exatamente o da v0.9.0 (cenários de referência preservados). Dun pendente deixa o custo pendente: somar só as despesas conhecidas esconderia o que falta. Taxas de cartão e PIX nunca entram em Dun (continuam por modalidade, G).
 
-## Planejado: inteligência de lucratividade e rentabilidade (Fases 10 e 11, NÃO implementado)
+## Inteligência de lucratividade (Fase 10, implementada) e rentabilidade (Fase 11, planejada)
 
-Registrado no realinhamento de 15/12/2026. Fórmulas e exemplos fictícios para orientar a implementação futura. Nada disso existe no sistema hoje.
+DRE gerencial, ponto de equilíbrio mensal, margem de segurança e custo efetivo foram implementados na Fase 10 (`src/modules/pricing-engine/resultado.ts` e `custoEfetivo.ts`, DRE versão 1.0.0). ROI e payback continuam planejados para a Fase 11.
 
 **Conceitos distintos.** Margem (contribuição ou operacional, sobre o preço ou a receita), lucratividade (resultado sobre a receita do período) e rentabilidade (resultado sobre o capital investido) não são equivalentes. ROI mede um investimento específico, não a empresa.
 
@@ -329,3 +329,19 @@ O motor está em [`src/modules/pricing-engine`](src/modules/pricing-engine). É 
 Os 22 casos de referência estão em `motor.test.ts`, um bloco `it` por código (CT-01 a CT-22), mais casos de borda.
 
 **Interpretação do CT-15.** Com um dado essencial pendente, o motor não calcula o número que depende dele: devolve situação "indicativo", status "pendente" e a lista do que falta. Assim nenhum valor ausente vira zero (RN-Q02).
+
+## Fase 10: DRE gerencial projetada (DRE 1.0.0)
+
+**Dois modos, nunca misturados.** (1) *Projeção agregada*: o gestor informa receita bruta, descontos, tributos, CMV, despesas variáveis, taxas e despesas fixas. (2) *Composição de vendas*: produto × quantidade × preço (previsto ou de tabela vigente na competência) × (1 − desconto); CMV = Σ quantidade × custo efetivo de aquisição vigente (ou previsto); tributos = faturamento × T; despesas variáveis = faturamento × V + quantidade × Dun; taxas = faturamento × Σ (participação × G) com participações somando 100%; despesas fixas = despesas fixas operacionais do segmento vigentes (sem as financeiras). O banco proíbe valores agregados numa projeção por composição.
+
+**Cascata.** Faturamento = receita bruta − descontos (valor cobrado arredondado como na precificação). Receita líquida = faturamento − tributos. Lucro bruto = receita líquida − CMV. Margem de contribuição = lucro bruto − despesas variáveis − taxas. Resultado operacional = MC − despesas fixas (valor absoluto, uma única vez; o rateio percentual F não entra na DRE). Lucro líquido não é apresentado.
+
+**Bases.** Percentuais gerenciais sobre o faturamento (compatíveis com a precificação, que usa o preço cobrado); a tabela também mostra % da receita líquida. No cenário obrigatório (sem descontos), faturamento = receita bruta.
+
+**Indicadores.** MC% global = MC ÷ faturamento (ponderada pela composição, nunca média simples do catálogo). Margem operacional = RO ÷ faturamento. PE = DF ÷ MC% (MC% ≤ 0 → indisponível com motivo; DF = 0 → PE 0 com aviso). MS = faturamento − PE; MS% = MS ÷ faturamento (pode ser negativa).
+
+**Cenário obrigatório (testado com valores calculados à parte).** 200.000 − 20.000 = 180.000; − 119.000 = 61.000; − 6.000 − 5.000 = 50.000 (25%); − 30.000 = 20.000 (10%); PE = 120.000; MS = 80.000 (40%). Composição de teste: dois produtos e duas modalidades, MC 8.425,00 (12,3897%), PE 40.356,08.
+
+**Simulação e sensibilidade.** Volume (quantidade ou faturamento, nunca os dois) escala receita, tributos, CMV, despesas variáveis e taxas; preço escala receita e itens proporcionais ao faturamento, com quantidades e custos constantes (não presume reação da demanda); CMV, despesas fixas, variáveis e taxas têm alavancas próprias. Oito cenários fixos: faturamento −20/−10/0/+10/+20%, custos de aquisição +5%, despesas fixas +10%, despesas financeiras −20%, cada um com as premissas constantes declaradas. Nada é gravado.
+
+**Evolução dos custos.** Variação absoluta e percentual entre registros consecutivos do histórico (aquisição e reposição), em ordem de vigência, sem interpolar lacunas.

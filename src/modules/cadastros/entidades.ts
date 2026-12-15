@@ -141,8 +141,8 @@ export const ENTIDADES: Record<ChaveEntidade, Entidade> = {
       { nome: "produto_id", rotulo: "Bateria", tipo: "referencia", obrigatorio: true, listar: true, referencia: { entidade: "produtos", somenteAtivos: true } },
       { nome: "fornecedor_id", rotulo: "Fornecedor", tipo: "referencia", listar: true, referencia: { entidade: "fornecedores" } },
       {
-        nome: "custo_unitario", rotulo: "Custo unitário (custo efetivo)", tipo: "moeda", valorFinanceiro: true, listar: true, casas: 4,
-        ajuda: "Informe o custo consolidado, ou deixe vazio e detalhe os componentes abaixo: o sistema soma. Não repita valores já incluídos.",
+        nome: "custo_unitario", rotulo: "Custo unitário", tipo: "moeda", valorFinanceiro: true, listar: true, casas: 4,
+        ajuda: "Custo efetivo de aquisição. Informe o valor consolidado, ou deixe vazio e detalhe os componentes abaixo: o sistema soma. Não repita valores já incluídos.",
       },
       { nome: "valor_mercadoria", rotulo: "Valor da mercadoria", tipo: "moeda", componenteCusto: true, ajuda: "Opcional. Necessário para detalhar os demais componentes." },
       { nome: "frete", rotulo: "Frete de aquisição", tipo: "moeda", componenteCusto: true },
