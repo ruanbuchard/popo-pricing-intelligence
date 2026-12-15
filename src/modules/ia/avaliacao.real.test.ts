@@ -133,8 +133,16 @@ describe.skipIf(!ativo)("Fase 08: avaliação real do analista (OpenAI)", () => 
 
   for (const caso of CASOS) {
     it(caso.nome, { timeout: 150_000 }, async () => {
-      const estado = estadoIA({ ...process.env, APP_ENV: "staging", AI_ENABLED: "true", AI_PROVEDOR: "openai", AI_LIMITE_USUARIO_HORA: "50" });
-      expect(estado.ativa).toBe(true);
+      const estado = estadoIA({
+        ...process.env,
+        APP_ENV: "staging",
+        NEXT_PUBLIC_SUPABASE_URL: URL_LOCAL,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: CHAVE_LOCAL,
+        AI_ENABLED: "true",
+        AI_PROVEDOR: "openai",
+        AI_LIMITE_USUARIO_HORA: "50",
+      });
+      if (!estado.ativa) expect.fail(`Analista não ativo: ${estado.motivo}`);
       const eventos: Record<string, unknown>[] = [];
       const r = await executarAnalise(caso.pedido, {
         estado,
