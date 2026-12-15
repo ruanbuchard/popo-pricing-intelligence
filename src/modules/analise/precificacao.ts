@@ -358,7 +358,7 @@ export async function analisarProduto(client: SupabaseClient, o: OpcoesAnalise):
     parametro("custoAquisicao", "Custo de aquisição", "C", "moeda", params.custoAquisicao, `Cadastro de custos de aquisição, registro mais recente até ${dataBR}`),
     parametro("custoReposicao", "Custo de reposição", "C", "moeda", params.custoReposicao, `Cadastro de custos de reposição, registro mais recente até ${dataBR}`),
     parametro("tributos", "Tributos sobre a venda", "T", "percentual", entradas.tributos, `Soma dos tributos vigentes em ${dataBR}`),
-    parametro("despesasVariaveis", "Despesas variáveis", "V", "percentual", entradas.despesasVariaveis, `Soma das despesas variáveis vigentes em ${dataBR}`),
+    parametro("despesasVariaveis", "Despesas variáveis operacionais", "V", "percentual", entradas.despesasVariaveis, `Soma das despesas variáveis vigentes em ${dataBR}`),
     parametro("condicaoPagamento", `Taxa de recebimento (${condAtual?.nome ?? codigoCondicao})`, "G", "percentual", entradas.condicaoPagamento, `Taxas de recebimento, vigente em ${dataBR}`),
     parametro("percentualVariavel", "Percentual variável", "Var", "percentual", Var, "Calculado: T + V + G"),
     parametro("despesasFixasRateadas", "Rateio das despesas fixas", "F", "percentual", entradas.despesasFixasRateadas ?? { valor: null, status: "pendente" }, "Calculado: despesas fixas ÷ faturamento previsto (estimativa)"),

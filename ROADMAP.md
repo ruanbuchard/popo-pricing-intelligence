@@ -17,9 +17,37 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 06.2 | Precificação por modalidade de recebimento | Concluída, em produção (v0.5.0) |
 | 07 | Dashboard de inteligência financeira | Concluída, em produção (v0.5.0) |
 | 08 | Analista financeiro integrado à OpenAI API ([OPENAI.md](docs/OPENAI.md)) | Concluída em homologação (v0.6.0); IA desligada em produção |
-| 09 | Homologação final | Planejada |
+| 09 | Homologação final do MVP | Planejada |
+| 10 | DRE gerencial projetada e inteligência de lucratividade | Planejada (depende de autorização) |
+| 11 | Rentabilidade e investimentos (capital investido, ROI, payback) | Planejada (depende de autorização) |
+| 12 | Implantação empresarial e validação dos dados reais | Planejada (depende de autorização) |
 
-O escopo não cresce antes da integração com IA (Fase 08).
+Visão de longo prazo (realinhamento de 15/12/2026): um **CFO Digital** para pequenas e médias empresas, apoiado em cinco pilares: custos, precificação, margens e lucratividade, rentabilidade e retorno sobre investimentos, e IA aplicada à decisão. Não será ERP, frente de caixa, sistema de vendas, controle de estoque nem sistema contábil completo.
+
+Legenda das situações: **planejada** (só documentada), **implementada** (no código), **testada** (testes automáticos aprovados), **publicada** (em homologação ou produção, como indicado).
+
+## Product Backlog (realinhamento de 15/12/2026)
+
+| Prioridade | Item | Fase prevista | Situação |
+| --- | --- | --- | --- |
+| P0 | Concluir a integração com a OpenAI (avaliação real em homologação) | 08 | Implementada e publicada em homologação; avaliação real em andamento |
+| P0 | Taxas de recebimento dentro de Despesas variáveis (seção financeira), sem item próprio no menu | 08 | Implementada e testada; publicação em homologação no PR do realinhamento |
+| P0 | Homologação final do MVP | 09 | Planejada |
+| P1 | DRE gerencial projetada (segmento de baterias, dados fictícios) | 10 | Planejada |
+| P1 | Simulador de resultado empresarial (cenário inicial × simulado) | 10 | Planejada |
+| P1 | Ponto de equilíbrio mensal com margem global informada ou derivada do mix | 10 | Planejada |
+| P1 | Composição do custo efetivo de aquisição (frete, tributos não recuperáveis, descontos) | 10 | Planejada |
+| P1 | Despesas variáveis unitárias em reais | 10 | Planejada |
+| P1 | Análise de sensibilidade (custos, despesas, faturamento) | 10 | Planejada |
+| P1 | Evolução histórica dos custos | 10 | Planejada |
+| P2 | Capital investido e rentabilidade sobre o capital | 11 | Planejada |
+| P2 | Margem de segurança | 11 | Planejada |
+| P2 | ROI, payback e comparação de investimentos | 11 | Planejada |
+| P2 | Analista IA interpretando DRE, lucratividade, rentabilidade e ROI | 10 e 11 | Planejada |
+
+Módulos futuros só entram no menu quando estiverem funcionais (sem páginas vazias). Não voltam ao menu: baterias usadas como módulo próprio, taxas de recebimento como módulo próprio, gestão comercial, gestão de vendedores, autorização de descontos e controle de vendas.
+
+O escopo não cresce antes de concluir a integração com IA (Fase 08). As Fases 10 a 12 dependem de autorização explícita do proprietário.
 
 ## Critérios obrigatórios da Fase 05
 
@@ -55,7 +83,7 @@ Registradas no realinhamento de 14/12/2026. Nenhuma delas existe no sistema hoje
 | Análise de sensibilidade ao faturamento previsto | Futura |
 | Simulação de aumento dos custos de aquisição | Futura |
 | Simulação de aumento das despesas | Futura |
-| Ponto de equilíbrio mensal da empresa ou segmento | Futura |
+| Ponto de equilíbrio mensal da empresa ou segmento | Futura (Fase 10) |
 | Margem de contribuição global ponderada pelo volume efetivo das vendas | Futura |
 | Validação do impacto econômico das baterias usadas | Futura |
 

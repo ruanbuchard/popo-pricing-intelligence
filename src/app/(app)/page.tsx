@@ -134,7 +134,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
         <div className="flex min-w-0 flex-col gap-6 border-t border-borda p-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Indicador rotulo="Fornecedores ativos" valor={fornecedores.filter((f) => f.ativo !== false).length} href="/cadastros/fornecedores" icone={<Factory className="size-4" aria-hidden />} />
-            <Indicador rotulo="Taxas de recebimento vigentes" valor={condicoes.filter(vigente).length} href="/configuracoes/condicoes-pagamento" icone={<CreditCard className="size-4" aria-hidden />} />
+            <Indicador rotulo="Taxas de recebimento vigentes" valor={condicoes.filter(vigente).length} href="/configuracoes/despesas-variaveis#condicoes_pagamento" icone={<CreditCard className="size-4" aria-hidden />} />
           </div>
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Card>

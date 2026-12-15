@@ -137,9 +137,25 @@ Regras de proteção:
 
 Hoje todas as despesas variáveis são percentuais do preço (T, V, G). Está **planejado, e não implementado**, aceitar também despesas variáveis fixas por unidade em reais (ex.: frete por bateria). A fórmula passaria a `P = (C + Dun) / (1 − Var)`. A decisão de quando implementar fica para depois da validação das hipóteses com o proprietário. O markup divisor e o rateio percentual atual continuam valendo.
 
+## Planejado: inteligência de lucratividade e rentabilidade (Fases 10 e 11, NÃO implementado)
+
+Registrado no realinhamento de 15/12/2026. Fórmulas e exemplos fictícios para orientar a implementação futura. Nada disso existe no sistema hoje.
+
+**Conceitos distintos.** Margem (contribuição ou operacional, sobre o preço ou a receita), lucratividade (resultado sobre a receita do período) e rentabilidade (resultado sobre o capital investido) não são equivalentes. ROI mede um investimento específico, não a empresa.
+
+**DRE gerencial projetada (segmento de baterias).** Receita bruta projetada − tributos sobre vendas = receita líquida; − custo das mercadorias vendidas = lucro bruto; − despesas variáveis − taxas de recebimento = margem de contribuição; − despesas fixas (valor absoluto) = resultado operacional projetado. Exemplo: 200.000 − 20.000 = 180.000; − 119.000 = 61.000; − 6.000 − 5.000 = 50.000 (25% da receita bruta); − 30.000 = 20.000 (10%). Regras: projeção, não demonstração contábil realizada; despesas fixas em valor absoluto, sem deduzir também o rateio percentual; lucro líquido só com todos os componentes; base de cálculo identificada em cada indicador; descontos tratados conforme a natureza; consolidação por composição prevista de vendas ou parâmetros agregados informados, nunca pela média simples do catálogo.
+
+**Ponto de equilíbrio mensal** = despesas fixas ÷ margem de contribuição global percentual. Exemplo: 30.000 ÷ 25% = 120.000. Margem global informada ou derivada do mix previsto; margem ≤ 0 ou ausente → indicador indisponível.
+
+**Margem de segurança** = (faturamento previsto − ponto de equilíbrio) ÷ faturamento previsto. Exemplo: (200.000 − 120.000) ÷ 200.000 = 40%. Não é garantia de sustentabilidade.
+
+**ROI** = ganho líquido atribuível ÷ valor investido. Exemplo: benefício incremental 8.000 − investimento 5.000 = 3.000; 3.000 ÷ 5.000 = 60%. **Payback** pelos fluxos incrementais acumulados; fórmula simplificada (investimento ÷ fluxo periódico) só com fluxos positivos e constantes. Nenhum aumento de faturamento é atribuído a um investimento sem evidência.
+
+**Custo efetivo de aquisição** = mercadoria + frete + seguro + tributos não recuperáveis + outras despesas de aquisição − descontos do fornecedor (bonificações e créditos conforme metodologia validada). Exemplo: 350 + 8 + 5 + 2 − 10 = 355. Sem encargo presumido pelo pagamento por boleto; histórico preservado; sem dupla contagem com despesas variáveis.
+
 ## Garantias contra duplicação
 
-- Taxa de cartão só em G, nunca em V.
+- Taxa de cartão só em G, nunca em V. Na interface (15/12/2026), V são as "despesas variáveis operacionais" e G as "despesas variáveis financeiras (taxas de recebimento)", lado a lado na tela de Despesas variáveis, cada uma na sua tabela.
 - Despesas fixas rateadas só em F, nunca na margem de contribuição.
 - Despesas financeiras fora do preço.
 - Bateria usada em linha própria.

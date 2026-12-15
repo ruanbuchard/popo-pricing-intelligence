@@ -45,7 +45,7 @@ test("capturas da Fase 06", async ({ page }) => {
   await foto(page, P, "17-precos-de-referencia", { secao: "Preços de referência" });
   await foto(page, P, "18-precificacao-por-modalidade", { secao: "Precificação por modalidade de recebimento" });
   await foto(page, `${S}&desconto=0`, "19-simulador-preco-por-modalidade", { abrir: "Análise de precificação: preço por modalidade para a mesma meta", secao: "Preço necessário em cada modalidade" });
-  await foto(page, "/configuracoes/condicoes-pagamento", "20-taxas-de-recebimento", { inteira: false });
+  await foto(page, "/configuracoes/despesas-variaveis#condicoes_pagamento", "20-taxas-de-recebimento", { inteira: false });
   await page.getByRole("button", { name: "Sair" }).click();
 
   await entrar(page, "vendedor@popo.local");

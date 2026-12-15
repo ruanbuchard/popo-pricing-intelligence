@@ -160,7 +160,7 @@ function lerValor(d: Dado): Decimal | null {
 
 const ROTULO_PARAMETRO: Array<[keyof EntradasPreco, string]> = [
   ["tributos", "Tributos sobre a venda (T)"],
-  ["despesasVariaveis", "Despesas variáveis (V)"],
+  ["despesasVariaveis", "Despesas variáveis operacionais (V)"],
   ["condicaoPagamento", "Taxa da modalidade de recebimento (G)"],
   ["despesasFixasRateadas", "Rateio das despesas fixas (F)"],
   ["margemDesejada", "Margem operacional desejada (L)"],
