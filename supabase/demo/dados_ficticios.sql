@@ -1,0 +1,164 @@
+-- Carga de demonstracao: dados SINTETICOS e ficticios (Fase 05).
+-- Marcas, fornecedores, custos, taxas e despesas sao inventados. Nada aqui
+-- representa a Popo Baterias.
+--
+-- Seguranca da carga:
+-- - Idempotente: ids fixos e "on conflict do nothing". Rodar de novo nao duplica.
+-- - Nao destrutiva: so insere. Nao apaga nada. A unica alteracao (Fase 07)
+--   encerra a vigencia de modalidades da propria carga, ainda nao editadas,
+--   para registrar o mesmo dado com o nome acentuado.
+-- - Restrita: recusa rodar se popo.ambiente nao for 'local' ou 'staging'.
+--   Em homologacao, o workflow de deploy define popo.ambiente = 'staging'.
+--   O workflow de producao nunca executa este arquivo.
+
+do $$
+begin
+  if coalesce(current_setting('popo.ambiente', true), '') not in ('local', 'staging') then
+    raise exception 'Carga de demonstracao recusada: ambiente nao autorizado (popo.ambiente = %).',
+      coalesce(current_setting('popo.ambiente', true), 'vazio');
+  end if;
+end;
+$$;
+
+insert into public.fornecedores (id, codigo, nome, contato, observacoes) values
+ ('d0000000-0000-0000-0000-00000000f001', 'FORN-ALFA', 'Distribuidora Alfa Energia (ficticia)', 'contato@alfa.exemplo', 'Fornecedor ficticio'),
+ ('d0000000-0000-0000-0000-00000000f002', 'FORN-BETA', 'Beta Acumuladores (ficticia)', 'vendas@beta.exemplo', 'Fornecedor ficticio'),
+ ('d0000000-0000-0000-0000-00000000f003', 'FORN-GAMA', 'Gama Power Distribuidora (ficticia)', 'comercial@gama.exemplo', 'Fornecedor ficticio')
+on conflict do nothing;
+
+insert into public.categorias_devolucao (id, codigo, nome) values
+ ('d0000000-0000-0000-0000-00000000c001', 'MOTO', 'Motocicleta'),
+ ('d0000000-0000-0000-0000-00000000c002', 'P45', 'Automotiva ate 45 Ah'),
+ ('d0000000-0000-0000-0000-00000000c003', 'P60', 'Automotiva 46 a 60 Ah'),
+ ('d0000000-0000-0000-0000-00000000c004', 'P75', 'Automotiva 61 a 75 Ah'),
+ ('d0000000-0000-0000-0000-00000000c005', 'P100', 'Automotiva 76 a 100 Ah')
+on conflict do nothing;
+
+insert into public.produtos (id, codigo, marca, modelo, descricao, categoria, capacidade_ah, tecnologia, fornecedor_id, categoria_devolucao_id) values
+ ('d0000000-0000-0000-0000-00000000a001', 'VOL-45', 'Voltara', 'V45 Start', 'Bateria automotiva 45 Ah', 'automotiva', 45, 'chumbo_acido', 'd0000000-0000-0000-0000-00000000f001', 'd0000000-0000-0000-0000-00000000c002'),
+ ('d0000000-0000-0000-0000-00000000a002', 'VOL-50', 'Voltara', 'V50 Start', 'Bateria automotiva 50 Ah', 'automotiva', 50, 'chumbo_acido', 'd0000000-0000-0000-0000-00000000f001', 'd0000000-0000-0000-0000-00000000c003'),
+ ('d0000000-0000-0000-0000-00000000a003', 'VOL-60', 'Voltara', 'V60 Plus', 'Bateria automotiva 60 Ah (referencia da demonstracao)', 'automotiva', 60, 'chumbo_acido', 'd0000000-0000-0000-0000-00000000f001', 'd0000000-0000-0000-0000-00000000c003'),
+ ('d0000000-0000-0000-0000-00000000a004', 'KRO-60E', 'Kronna', 'K60 EFB', 'Bateria 60 Ah EFB para start-stop', 'automotiva', 60, 'efb', 'd0000000-0000-0000-0000-00000000f002', 'd0000000-0000-0000-0000-00000000c003'),
+ ('d0000000-0000-0000-0000-00000000a005', 'KRO-70', 'Kronna', 'K70', 'Bateria automotiva 70 Ah', 'automotiva', 70, 'chumbo_acido', 'd0000000-0000-0000-0000-00000000f002', 'd0000000-0000-0000-0000-00000000c004'),
+ ('d0000000-0000-0000-0000-00000000a006', 'KRO-75A', 'Kronna', 'K75 AGM', 'Bateria 75 Ah AGM', 'automotiva', 75, 'agm', 'd0000000-0000-0000-0000-00000000f002', 'd0000000-0000-0000-0000-00000000c004'),
+ ('d0000000-0000-0000-0000-00000000a007', 'TEN-90', 'Tenora', 'T90 Heavy', 'Bateria automotiva 90 Ah', 'automotiva', 90, 'chumbo_acido', 'd0000000-0000-0000-0000-00000000f003', 'd0000000-0000-0000-0000-00000000c005'),
+ ('d0000000-0000-0000-0000-00000000a008', 'TEN-100', 'Tenora', 'T100 Heavy', 'Bateria 100 Ah com dados pendentes (demonstra a qualidade dos dados)', 'automotiva', 100, 'chumbo_acido', 'd0000000-0000-0000-0000-00000000f003', 'd0000000-0000-0000-0000-00000000c005'),
+ ('d0000000-0000-0000-0000-00000000a009', 'TEN-M5', 'Tenora', 'TM5', 'Bateria de motocicleta 5 Ah', 'motocicleta', 5, 'chumbo_acido', 'd0000000-0000-0000-0000-00000000f003', 'd0000000-0000-0000-0000-00000000c001'),
+ ('d0000000-0000-0000-0000-00000000a010', 'VOL-M8', 'Voltara', 'VM8', 'Bateria de motocicleta 8 Ah', 'motocicleta', 8, 'agm', 'd0000000-0000-0000-0000-00000000f001', 'd0000000-0000-0000-0000-00000000c001')
+on conflict do nothing;
+
+insert into public.custos_aquisicao (id, produto_id, fornecedor_id, vigencia_inicio, custo_unitario, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0001-00000000a001', 'd0000000-0000-0000-0000-00000000a001', 'd0000000-0000-0000-0000-00000000f001', '2026-01-01', 280.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0001-00000000a002', 'd0000000-0000-0000-0000-00000000a002', 'd0000000-0000-0000-0000-00000000f001', '2026-01-01', 300.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0001-00000000a003', 'd0000000-0000-0000-0000-00000000a003', 'd0000000-0000-0000-0000-00000000f001', '2026-01-01', 350.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0001-00000000a004', 'd0000000-0000-0000-0000-00000000a004', 'd0000000-0000-0000-0000-00000000f002', '2026-01-01', 420.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0001-00000000a005', 'd0000000-0000-0000-0000-00000000a005', 'd0000000-0000-0000-0000-00000000f002', '2026-01-01', 390.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0001-00000000a006', 'd0000000-0000-0000-0000-00000000a006', 'd0000000-0000-0000-0000-00000000f002', '2026-01-01', 610.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0001-00000000a007', 'd0000000-0000-0000-0000-00000000a007', 'd0000000-0000-0000-0000-00000000f003', '2026-01-01', 520.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0001-00000000a008', 'd0000000-0000-0000-0000-00000000a008', 'd0000000-0000-0000-0000-00000000f003', '2026-01-01', null, 'pendente', 'Aguardando cotacao (demonstracao)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0001-00000000a009', 'd0000000-0000-0000-0000-00000000a009', 'd0000000-0000-0000-0000-00000000f003', '2026-01-01', 85.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0001-00000000a010', 'd0000000-0000-0000-0000-00000000a010', 'd0000000-0000-0000-0000-00000000f001', '2026-01-01', 120.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao')
+on conflict do nothing;
+
+insert into public.custos_reposicao (id, produto_id, fornecedor_id, vigencia_inicio, custo_unitario, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0002-00000000a001', 'd0000000-0000-0000-0000-00000000a001', 'd0000000-0000-0000-0000-00000000f001', '2026-01-01', 290.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0002-00000000a002', 'd0000000-0000-0000-0000-00000000a002', 'd0000000-0000-0000-0000-00000000f001', '2026-01-01', 312.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0002-00000000a003', 'd0000000-0000-0000-0000-00000000a003', 'd0000000-0000-0000-0000-00000000f001', '2026-01-01', 365.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0002-00000000a004', 'd0000000-0000-0000-0000-00000000a004', 'd0000000-0000-0000-0000-00000000f002', '2026-01-01', 436.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0002-00000000a005', 'd0000000-0000-0000-0000-00000000a005', 'd0000000-0000-0000-0000-00000000f002', '2026-01-01', 405.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0002-00000000a006', 'd0000000-0000-0000-0000-00000000a006', 'd0000000-0000-0000-0000-00000000f002', '2026-01-01', 640.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0002-00000000a007', 'd0000000-0000-0000-0000-00000000a007', 'd0000000-0000-0000-0000-00000000f003', '2026-01-01', 545.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0002-00000000a008', 'd0000000-0000-0000-0000-00000000a008', 'd0000000-0000-0000-0000-00000000f003', '2026-01-01', null, 'pendente', 'Aguardando cotacao (demonstracao)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0002-00000000a009', 'd0000000-0000-0000-0000-00000000a009', 'd0000000-0000-0000-0000-00000000f003', '2026-01-01', 90.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0002-00000000a010', 'd0000000-0000-0000-0000-00000000a010', 'd0000000-0000-0000-0000-00000000f001', '2026-01-01', 126.00, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao')
+on conflict do nothing;
+
+insert into public.precos_tabela (id, produto_id, preco, vigencia_inicio, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0003-00000000a001', 'd0000000-0000-0000-0000-00000000a001', 400.00, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0003-00000000a002', 'd0000000-0000-0000-0000-00000000a002', 430.00, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0003-00000000a003', 'd0000000-0000-0000-0000-00000000a003', 500.00, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0003-00000000a004', 'd0000000-0000-0000-0000-00000000a004', 600.00, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0003-00000000a005', 'd0000000-0000-0000-0000-00000000a005', 560.00, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0003-00000000a006', 'd0000000-0000-0000-0000-00000000a006', 880.00, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0003-00000000a007', 'd0000000-0000-0000-0000-00000000a007', 750.00, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0003-00000000a008', 'd0000000-0000-0000-0000-00000000a008', null, '2026-01-01', 'pendente', 'Aguardando cotacao (demonstracao)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0003-00000000a009', 'd0000000-0000-0000-0000-00000000a009', 130.00, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0003-00000000a010', 'd0000000-0000-0000-0000-00000000a010', 180.00, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao')
+on conflict do nothing;
+
+-- Prazo D+1 do cartao: hipotese H-01, confirmada verbalmente, sem documento.
+insert into public.condicoes_pagamento (id, codigo, nome, modalidade, parcelas, taxa_efetiva, prazo_recebimento_dias, vigencia_inicio, status_dado, origem, data_referencia, responsavel, observacoes) values
+ ('d0000000-0000-0000-0000-00000000e001', 'PIX', 'PIX', 'pix', 1, 0.000000, 0, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', null),
+ ('d0000000-0000-0000-0000-00000000e002', 'DEBITO', 'Cartao de debito', 'debito', 1, 0.012000, 1, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', 'Recebimento D+1 (H-01, evidencia documental pendente)'),
+ ('d0000000-0000-0000-0000-00000000e003', 'CREDITO-VISTA', 'Credito a vista', 'credito_vista', 1, 0.025000, 1, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', 'Recebimento D+1 (H-01, evidencia documental pendente)'),
+ ('d0000000-0000-0000-0000-00000000e004', 'CREDITO-3X', 'Credito em 3x', 'credito_parcelado', 3, 0.040000, 1, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', 'Recebimento D+1 (H-01, evidencia documental pendente)'),
+ ('d0000000-0000-0000-0000-00000000e005', 'CREDITO-6X', 'Credito em 6x', 'credito_parcelado', 6, 0.060000, 1, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', 'Recebimento D+1 (H-01, evidencia documental pendente)'),
+ ('d0000000-0000-0000-0000-00000000e006', 'CREDITO-10X', 'Credito em 10x', 'credito_parcelado', 10, 0.090000, 1, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', 'Recebimento D+1 (H-01, evidencia documental pendente)')
+on conflict do nothing;
+
+-- Fase 07: nomes de exibicao com acentuacao. O banco nao deixa editar o nome
+-- de um registro com vigencia (so vigencia_fim e observacoes), entao seguimos
+-- a propria regra do sistema: encerra o registro de demonstracao em 30/11/2026
+-- e registra outro, com a mesma taxa, a partir de 01/12/2026.
+-- So age se o registro de demonstracao ainda estiver aberto e com o nome
+-- original: se o usuario ja encerrou ou substituiu a modalidade, nada muda.
+-- Idempotente: na segunda execucao o registro original ja esta encerrado.
+do $$
+declare
+  r record;
+begin
+  for r in
+    select * from (values
+      ('d0000000-0000-0000-0000-00000000e002'::uuid, 'd0000000-0000-0000-0005-00000000e002'::uuid, 'Cartao de debito', 'Cartão de débito'),
+      ('d0000000-0000-0000-0000-00000000e003'::uuid, 'd0000000-0000-0000-0005-00000000e003'::uuid, 'Credito a vista', 'Crédito à vista'),
+      ('d0000000-0000-0000-0000-00000000e004'::uuid, 'd0000000-0000-0000-0005-00000000e004'::uuid, 'Credito em 3x', 'Crédito em 3x'),
+      ('d0000000-0000-0000-0000-00000000e005'::uuid, 'd0000000-0000-0000-0005-00000000e005'::uuid, 'Credito em 6x', 'Crédito em 6x'),
+      ('d0000000-0000-0000-0000-00000000e006'::uuid, 'd0000000-0000-0000-0005-00000000e006'::uuid, 'Credito em 10x', 'Crédito em 10x')
+    ) as v(id_original, id_novo, nome_original, nome_novo)
+  loop
+    if exists (
+      select 1 from public.condicoes_pagamento c
+      where c.id = r.id_original and c.nome = r.nome_original and c.vigencia_fim is null
+    ) and not exists (select 1 from public.condicoes_pagamento where id = r.id_novo) then
+      update public.condicoes_pagamento set vigencia_fim = '2026-11-30' where id = r.id_original;
+      insert into public.condicoes_pagamento (id, codigo, nome, modalidade, parcelas, taxa_efetiva, prazo_recebimento_dias, vigencia_inicio, status_dado, origem, data_referencia, responsavel, observacoes)
+      select r.id_novo, codigo, r.nome_novo, modalidade, parcelas, taxa_efetiva, prazo_recebimento_dias, '2026-12-01', status_dado,
+             'Carga de demonstracao (Fase 07: nome com acentuacao)', '2026-12-01', 'Carga de demonstracao', observacoes
+      from public.condicoes_pagamento where id = r.id_original;
+    end if;
+  end loop;
+end;
+$$;
+
+
+insert into public.tributos_venda (id, nome, taxa, vigencia_inicio, status_dado, origem, data_referencia, responsavel, observacoes) values
+ ('d0000000-0000-0000-0000-000000007001', 'Tributo simulado sobre a venda', 0.100000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', 'Percentual ficticio: o regime tributario real nao e presumido')
+on conflict do nothing;
+insert into public.despesas_variaveis (id, nome, taxa, vigencia_inicio, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0000-000000008001', 'Comissao de vendas', 0.020000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0000-000000008002', 'Provisao de garantia', 0.010000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao')
+on conflict do nothing;
+-- Despesas fixas do segmento de baterias: R$ 30.000,00 por mes.
+insert into public.despesas_fixas (id, categoria, valor_mensal, eh_financeira, vigencia_inicio, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0000-000000009001', 'Aluguel', 8000.0000, false, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0000-000000009002', 'Folha de pagamento', 15000.0000, false, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0000-000000009003', 'Energia e agua', 2000.0000, false, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0000-000000009004', 'Sistemas e contabilidade', 2500.0000, false, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0000-000000009005', 'Outras despesas administrativas', 2500.0000, false, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao')
+on conflict do nothing;
+-- Faturamento previsto do segmento: R$ 200.000,00 por mes. Rateio estimado: 30.000 / 200.000 = 15%.
+insert into public.faturamento_previsto (id, valor_mensal, vigencia_inicio, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0000-00000000b001', 200000.0000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao')
+on conflict do nothing;
+insert into public.politicas_preco (id, margem_desejada, desconto_maximo_vendedor, base_custo, condicao_pagamento_referencia, vigencia_inicio, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0000-00000000b101', 0.100000, 0.050000, 'aquisicao', 'CREDITO-VISTA', '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao')
+on conflict do nothing;
+
+-- Bateria usada (REV-06): P60 com adicional R$ 70,00 e beneficio liquido R$ 70,00.
+insert into public.regras_bateria_usada (id, categoria_devolucao_id, adicional_sem_devolucao, beneficio_liquido, percentual_despesas_adicional, vigencia_inicio, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0004-00000000c001', 'd0000000-0000-0000-0000-00000000c001', 25.0000, 20.0000, 0.150000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0004-00000000c002', 'd0000000-0000-0000-0000-00000000c002', 60.0000, 55.0000, 0.150000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0004-00000000c003', 'd0000000-0000-0000-0000-00000000c003', 70.0000, 70.0000, 0.150000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0004-00000000c004', 'd0000000-0000-0000-0000-00000000c004', 80.0000, 80.0000, 0.150000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0004-00000000c005', 'd0000000-0000-0000-0000-00000000c005', 100.0000, 95.0000, 0.150000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao')
+on conflict do nothing;

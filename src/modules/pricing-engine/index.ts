@@ -14,3 +14,7 @@ export * from "./desconto";
 export * from "./equilibrio";
 export * from "./bateriaUsada";
 export * from "./formatacao";
+export * from "./analise";
+export * from "./comercial";
+export * from "./modalidades";
+export * from "./painel";

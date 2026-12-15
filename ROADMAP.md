@@ -8,13 +8,28 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 01 | Requisitos, regras de negócio e metodologia financeira | Concluída |
 | 02 | Arquitetura, modelo de dados e ADRs | Concluída |
 | 03 | Repositório, ambientes, CI/CD, base do banco (perfis e auditoria) | Concluída |
-| 04 | Motor financeiro (Decimal.js) com os 22 casos de teste | Concluída (em homologação) |
-| 04.1 | Correções da auditoria técnica e financeira (AUD-01 a AUD-10) | Em homologação |
-| 05 | Cadastros, custos e parâmetros com vigência e qualidade de dados | Planejada |
-| 06 | Formação de preço, simulações e tabela do vendedor | Planejada |
-| 07 | Painel de rentabilidade e ponto de equilíbrio | Planejada |
-| 08 | Analista de IA (OpenAI Responses API) | Planejada |
-| 09 | Testes ponta a ponta (Playwright), homologação e publicação | Planejada |
+| 04 | Motor financeiro (Decimal.js) com os 22 casos de teste | Concluída, em produção (v0.2.0) |
+| 04.1 | Correções da auditoria técnica e financeira (AUD-01 a AUD-10) | Concluída, em produção (v0.2.0) |
+| 04.2 | Encerramento da auditoria: REV-01 a REV-03 no motor | Em homologação |
+| 05 | Cadastros, custos e parâmetros com vigência e qualidade de dados | Em homologação (v0.3.0) |
+| 06 | Precificação e simulador financeiro | Em homologação (v0.4.0) |
+| 06.1 | Realinhamento estratégico do produto | Em homologação (v0.4.0) |
+| 06.2 | Precificação por modalidade de recebimento | Em homologação (v0.4.0) |
+| 07 | Dashboard de inteligência financeira | Em homologação (v0.5.0) |
+| 08 | Analista financeiro integrado à OpenAI API | Planejada |
+| 09 | Homologação final | Planejada |
+
+O escopo não cresce antes da integração com IA (Fase 08).
+
+## Critérios obrigatórios da Fase 05
+
+Definidos na revisão independente de 13/12/2026 e detalhados em [REQUIREMENTS.md](REQUIREMENTS.md#critérios-obrigatórios-da-fase-05-revisão-independente-13122026):
+
+- **REV-04:** precisão decimal do PostgreSQL ao motor, sem `number`, com camada de transformação e teste de integração.
+- **REV-05:** prontidão com consulta somente de leitura às tabelas financeiras e conferência da versão após o deploy.
+- **REV-06:** regras de bateria usada por categoria, com vigência sem sobreposição garantida pelo banco.
+
+A partir da Fase 05 a prioridade é entregar funcionalidades que o usuário vê. A integração com a OpenAI é essencial e não sai do escopo para dar lugar a funções administrativas secundárias.
 
 ## Plano de corte
 
@@ -28,9 +43,32 @@ Se o prazo apertar, cortamos nesta ordem, sem tocar no núcleo (motor financeiro
 
 O analista de IA é essencial para a apresentação e **não** entra no plano de corte. O sistema continua funcionando sem ele (requisito de segurança), mas ele será entregue.
 
-## Planejado fora das fases atuais
+## Evoluções financeiras futuras (backlog, NÃO implementadas)
 
-- Despesas variáveis em reais por unidade (ver [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md)).
+Registradas no realinhamento de 14/12/2026. Nenhuma delas existe no sistema hoje.
+
+| Evolução | Situação |
+| --- | --- |
+| Composição detalhada do custo efetivo de aquisição | Futura |
+| Despesas variáveis unitárias em reais (ver [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md)) | Futura |
+| Evolução percentual dos custos | Futura |
+| Análise de sensibilidade ao faturamento previsto | Futura |
+| Simulação de aumento dos custos de aquisição | Futura |
+| Simulação de aumento das despesas | Futura |
+| Ponto de equilíbrio mensal da empresa ou segmento | Futura |
+| Margem de contribuição global ponderada pelo volume efetivo das vendas | Futura |
+| Validação do impacto econômico das baterias usadas | Futura |
+
+Fora do escopo (não serão feitos no MVP): contas a pagar, controle de boletos, conciliação bancária, gestão de recebíveis, integração com máquinas de cartão e gestão de múltiplas operadoras.
+
+## Implementadas, mas fora do foco atual
+
+Existem no código, no banco e nos testes, mas não fazem parte da demonstração do MVP:
+
+| Funcionalidade | Condição para voltar |
+| --- | --- |
+| Comparativo de margem com e sem devolução da bateria usada | Validar a relevância econômica antes de qualquer uso empresarial real |
+| Consulta comercial do Vendedor e autorização de descontos | Decisão do proprietário depois do MVP |
 
 ## Fora do escopo do MVP
 

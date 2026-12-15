@@ -67,4 +67,18 @@ jobs:
       - name: Publica na Railway
         run: npx --yes @railway/cli@5.80.5 up --project "$RAILWAY_PROJECT_ID" --service "$RAILWAY_SERVICE" --environment staging --ci
       - name: Confere prontidao, ambiente e projeto Supabase
-        run: bash scripts/healthcheck.sh "$APP_URL" staging "$SUPABASE_PROJECT_ID"
+        run: bash scripts/healthcheck.sh "$APP_URL" staging "$SUPABASE_PROJECT_ID" "$(jq -r .version package.json)"
+      - name: Carga de demonstracao (somente homologacao; idempotente e nao destrutiva)
+        # Dados ficticios da Fase 05. O arquivo recusa rodar sem popo.ambiente
+        # = 'staging'. O workflow de producao nunca executa esta etapa.
+        # O endereco do pooler vem da API de gerenciamento do Supabase.
+        run: |
+          pooler="$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/database/pooler")"
+          host="$(echo "$pooler" | jq -r '[.[] | select(.database_type == "PRIMARY")][0].db_host')"
+          usuario="$(echo "$pooler" | jq -r '[.[] | select(.database_type == "PRIMARY")][0].db_user')"
+          {
+            echo "select set_config('popo.ambiente', 'staging', false);"
+            cat supabase/demo/dados_ficticios.sql
+          } | PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "host=$host port=5432 dbname=postgres user=$usuario sslmode=require" -q -v ON_ERROR_STOP=1 > /dev/null
+          echo "Carga de demonstracao aplicada em homologacao."

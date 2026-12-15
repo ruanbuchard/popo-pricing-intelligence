@@ -7,7 +7,10 @@ Plataforma de inteligência financeira para formação de preços e análise de 
 ## O que o sistema faz
 
 - Calcula, para cada bateria, o preço de equilíbrio da contribuição, o preço de equilíbrio operacional estimado, o preço-alvo, o markup e a margem de contribuição.
-- Simula descontos e formas de pagamento e mostra quanto de margem cada um consome.
+- Dashboard gerencial com 6 indicadores, 4 gráficos, ranking de atenção financeira e central de riscos, com filtros por data, modalidade, base de custo, categoria e fornecedor.
+- Mostra o reajuste necessário para o preço atual atingir o preço-alvo.
+- Monta a tabela de preços por modalidade de recebimento (PIX, débito, crédito à vista e parcelado): mesmo custo, preço diferente só pela taxa.
+- Simula descontos e formas de pagamento e mostra quanto de margem cada um consome e quanto volume adicional seria preciso para preservar a contribuição total.
 - Marca a qualidade de cada dado (confirmada, estimada, pendente, fictícia) e não apresenta um preço como definitivo quando falta informação essencial.
 - Usa um analista de IA (OpenAI) apenas para **interpretar** resultados já calculados. A IA nunca calcula, nunca altera dados e o sistema funciona sem ela.
 
@@ -18,10 +21,26 @@ Plataforma de inteligência financeira para formação de preços e análise de 
 | 00 — Descoberta e planejamento | Concluída |
 | 01 — Requisitos e regras de negócio | Concluída |
 | 02 — Arquitetura e modelagem de dados | Concluída |
-| 03 — Ambientes e repositório | Concluída: homologação e produção no ar |
-| 04 — Motor financeiro | Concluída, em homologação |
-| 04.1 — Auditoria técnica e financeira | Em homologação |
-| 05 a 09 | Planejadas (ver [ROADMAP.md](ROADMAP.md)) |
+| 03 — Ambientes e repositório | Concluída, em produção (v0.1.0) |
+| 04 — Motor financeiro | Concluída, em produção (v0.2.0) |
+| 04.1 — Auditoria técnica e financeira | Concluída, em produção (v0.2.0) |
+| 05 — Cadastros, custos e parâmetros | Em homologação (v0.3.0) |
+| 06 — Precificação e simulador financeiro | Em homologação (v0.4.0) |
+| 06.1 — Realinhamento estratégico | Em homologação (v0.4.0) |
+| 06.2 — Precificação por modalidade de recebimento | Em homologação (v0.4.0) |
+| 07 — Dashboard de inteligência financeira | Em homologação (v0.5.0) |
+| 08 — Analista financeiro com OpenAI | Planejada |
+| 09 — Homologação final | Planejada |
+
+### Menu
+
+- **Visão gerencial:** Dashboard.
+- **Inteligência financeira:** Precificação, Simulador financeiro, Analista IA.
+- **Produtos e custos:** Baterias, Fornecedores, Histórico de custos.
+- **Configurações financeiras:** Tributos, Despesas variáveis, Despesas fixas e faturamento, Taxas de recebimento, Metas de rentabilidade.
+- **Administração:** Auditoria, Configurações.
+
+O público do MVP é o proprietário e o gestor financeiro. Não é ERP nem sistema de vendas.
 
 ## Tecnologias
 

@@ -4,9 +4,82 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Fase 07: dashboard de inteligência financeira (versão 0.5.0, publicada só em homologação)
+
+- Motor 1.6.0: `montarPainel` e `ordenarRanking` (agregações com Decimal.js, médias aritméticas simples, sem ponderação por vendas).
+- Dashboard: filtros (data, modalidade de recebimento, base de custo, categoria, fornecedor), 6 cards, 4 gráficos (Recharts), ranking de atenção financeira com 4 ordenações e atalho para a precificação, central de riscos com alertas determinísticos.
+- Estrutura consolidada do dashboard (texto decimal, sem perda) preparada para o analista de IA da Fase 08. Nenhuma integração com IA.
+- Refinamentos da Fase 06: redução da contribuição explicada como variação percentual da margem unitária em reais (não pontos percentuais); diferenças entre modalidades em cor neutra; simulador prioriza taxas com o mesmo preço e deixa a tabela por modalidade em seção expansível; nomes das modalidades de demonstração com acento (por nova vigência, sem sobrescrever edições do usuário).
+- Correção: a página não estoura mais a largura no celular (grades com colunas `minmax(0, 1fr)`).
+- Dependências: `recharts` 3.11.3 e `react-is`. Nenhuma migration nova.
+- Encerramento da Fase 07 (15/12/2026):
+  - Faixa "Premissas financeiras" abaixo dos filtros: despesas fixas atribuídas às baterias, faturamento previsto, rateio estimado e margem operacional desejada, sempre da data de referência (data sem parâmetros mostra "Pendente", sem usar valores atuais).
+  - Gráfico de margem: verde só para quem atinge a meta; contribuição positiva abaixo da meta em cinza neutro (contribuição positiva não é lucro), com legenda.
+  - Sem cards duplicados: cadastros e qualidade dos dados ficam na seção expansível "Parâmetros e qualidade dos dados"; "Próximas entregas" saiu da interface (segue no ROADMAP).
+  - Bateria usada fora da tabela de qualidade do dashboard e do resultado estruturado, exceto a limitação de que seus efeitos econômicos ainda precisam ser validados. Tabelas, funções e testes internos preservados.
+  - `DashboardConsolidado` ganhou `premissas` e `avisosInterpretacao` (dados fictícios, simulação, médias simples não ponderadas, sem faturamento realizado, sem lucro líquido, reajuste médio não é aumento uniforme, resultado operacional estimado, bateria usada não validada).
+
+### Precificação por modalidade de recebimento (versão 0.4.0, publicada só em homologação)
+
+- Motor 1.5.0: `precificarPorModalidade`. Para cada modalidade vigente, limite de cobertura dos custos variáveis, equilíbrio operacional estimado e preço-alvo (todos para cima ao centavo), com a diferença do preço-alvo para a referência. Custo, tributos, despesas, rateio e meta iguais em todas as linhas.
+- Precificação: nova seção "Precificação por modalidade de recebimento"; reajuste necessário virou cartão principal; diferença % sobre o preço-alvo foi para a memória de cálculo; "Três referências para a tomada de decisão financeira".
+- Simulador financeiro em três análises: impacto do desconto (mesma modalidade), preço por modalidade (mesma meta) e preço uniforme (mesmo preço, só a taxa muda).
+- Alertas de classificação e de sinal da contribuição unificados em um só aviso.
+- Coluna "Situação" da comparação de cenários não corta mais o texto.
+- "Condições de pagamento" passa a se chamar **Taxas de recebimento** na interface (tabela e rota preservadas).
+- Regras confirmadas: compras por boleto sem encargo presumido; taxas de cartão incidem sobre a venda, nunca sobre o custo.
+- Nenhuma migration nova.
+
+### Realinhamento estratégico do produto (versão 0.4.0, publicada só em homologação)
+
+- Menu reorganizado em Visão gerencial, Inteligência financeira, Produtos e custos, Configurações financeiras e Administração.
+- "Simulador comercial" passa a ser **Simulador financeiro**, focado em preço, desconto, condição de pagamento, margem de contribuição, resultado operacional estimado, redução da contribuição e volume adicional. Saíram do fluxo principal a autorização de venda e o comparativo da bateria usada.
+- "Política de preços" passa a ser **Metas de rentabilidade** (rota `/configuracoes/metas-rentabilidade`; a antiga redireciona). O limite de desconto do Vendedor continua no banco, oculto da listagem.
+- Motor 1.4.0: **reajuste necessário para atingir o preço-alvo** e classificação **contribuição nula** (MC = 0), separada da negativa.
+- Precificação mostra três preços de referência: limite de cobertura dos custos variáveis, preço de equilíbrio operacional estimado e preço-alvo. O markup divisor foi para a memória de cálculo.
+- Bateria usada e visão do Vendedor marcadas como funcionalidades futuras, sem excluir dados, tabelas, migrations, testes nem permissões.
+- Nenhuma migration nova.
+
+### Fase 06: precificação e simulador comercial (versão 0.4.0, publicada só em homologação)
+
+- Tela **Precificação** (Gestor e Administrador): seleção de bateria, data, base de custo e condição de pagamento; identificação do produto; composição financeira com qualidade por item; cartões de preço atual, preço-alvo, margem de contribuição e markup; indicadores no preço de tabela e no preço-alvo lado a lado; classificação do preço; preços de equilíbrio; informações faltantes; memória de cálculo gerada pelo motor; resultado estruturado para o futuro analista de IA.
+- Tela **Simulador comercial** (Gestor e Administrador): atalhos de 0%, 7% e 10%, desconto personalizado ou preço negociado (desconto equivalente calculado pelo motor), devolução da bateria usada, comparação de cenários, comparação de condições de pagamento e cenários com e sem devolução. O preço cadastrado nunca é alterado.
+- **Visão do Vendedor** (consulta de preço) alimentada só pela projeção comercial do banco: preço, desconto, adicional, total e indicação "dentro da política demonstrativa", "necessária autorização do gestor" ou "dados insuficientes".
+- Motor 1.3.0: `analisarPreco`, `classificarPreco`, `descontoEquivalente`, `compararCondicoes`, `percentualVariavelDe`, `juntarQualidade`, `simularVendaVendedor`; `simularDesconto` passa a devolver margem de tabela, redução da contribuição, despesas variáveis em reais e resultado operacional estimado.
+- Migration `20261214200000_projecao_comercial_vendedor.sql` (funções `comercial_*`) e ADR 0011.
+- F05-R02: migration `20261214180000_prontidao_menor_privilegio.sql` e 12 testes pgTAP da função de prontidão.
+- F05-R03: `lerNumeroBR` com convenção brasileira estrita e 15 testes unitários.
+- F05-R04: script `scripts/testes/testar-idempotencia-demo.sh` no CI prova que recarregar a demonstração não duplica, não sobrescreve e não reativa registros.
+
+### Fase 05: cadastros, custos e parâmetros financeiros (versão 0.3.0, publicada só em homologação)
+
+- Login e logout com Supabase Auth, sessão renovada pelo `proxy.ts`, rotas protegidas e perfil conferido no servidor. Usuário inativo ou sem perfil não entra.
+- Interface com menu lateral, cabeçalho com perfil, ambiente e versão, e aviso permanente de dados fictícios. Telas futuras aparecem como "em desenvolvimento".
+- Cadastros de baterias, preços de tabela, fornecedores, histórico de custos (aquisição e reposição separados), tributos, despesas variáveis, despesas fixas, faturamento previsto, condições de pagamento, categorias e regras da bateria usada e política de preços.
+- Migration `20261213220000_cadastros_e_parametros.sql`: 13 tabelas com RLS, auditoria, vigência sem sobreposição e custos imutáveis. 33 testes pgTAP novos (51 no total).
+- REV-04: números do banco chegam ao motor como texto, sem passar por `number`. Testes de integração contra o Supabase local.
+- REV-05: `/api/ready` consulta o banco financeiro com a chave publicável; o healthcheck do deploy confere banco e versão.
+- REV-06: regras da bateria usada por categoria, com teste de transações concorrentes.
+- Item 13 da auditoria: preço mínimo do Vendedor arredondado para cima (motor 1.2.1).
+- Carga de demonstração idempotente, recusada fora de local e homologação.
+- 13 testes de interface (Playwright) e capturas em `docs/evidencias/fase-05/`.
+
+### Encerramento da auditoria (REV-01 a REV-03)
+
+- REV-01: rateio pelo faturamento previsto sai no máximo como "estimada", mesmo com dados confirmados.
+- REV-02: qualidade padronizada (`Qualidade`) em `calcularPrecos`, `simularDesconto` e `simularBateriaUsada`, com qualidade por indicador. Dado ausente bloqueia só o que depende dele. Campo omitido e campo pendente contam igual no pior status. `simularDesconto` e `simularBateriaUsada` recebem os dados financeiros como `Dado` (com status), não mais como texto solto.
+- REV-03: desconto que leva o valor cobrado a R$ 0,00 é recusado (`PRECO_COBRADO_INVALIDO`); limite do Vendedor conferido sobre o valor cobrado; `descontoEfetivo` no resultado.
+- Motor na versão 1.2.0. 22 testes novos (130 no total).
+- REV-04 a REV-06 registrados como critérios obrigatórios da Fase 05; decisões H-01, H-02, H-04 e H-07 registradas.
+
+### Alterado
+
+- H-02 validada pelo proprietário: desconto só na bateria nova, adicional sem desconto. O motor passa a listar a regra em `regrasAplicadas`, não mais como hipótese.
+- H-01 confirmada verbalmente pelo proprietário (recebimento do cartão no dia seguinte, sem antecipação); falta o documento.
+
 ## [0.2.0] - 2026-12-12
 
-Fases 04 e 04.1: motor financeiro e correções da auditoria.
+Fases 04 e 04.1: motor financeiro e correções da auditoria. Publicada em produção em 12/12/2026 (commit `3a10708`).
 
 ### Fase 04.1: auditoria técnica e financeira
 

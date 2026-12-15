@@ -57,7 +57,8 @@ Percentual variável: **Var = T + V + G**.
 | Var ≥ 100% | Recusa todos os preços |
 | MC com desconto ≤ 0 | "Impossível compensar com volume" |
 | MC% média ≤ 0 | Ponto de equilíbrio inexistente, com explicação |
-| Dado essencial pendente | Preço indicativo com lista do que falta |
+| Dado essencial pendente | Indicadores que dependem dele ficam indicativos, com a lista do que falta; os demais continuam calculados (H-07) |
+| Desconto que leva o valor cobrado a R$ 0,00 | Recusado com `PRECO_COBRADO_INVALIDO` |
 | Valor que não é texto decimal (NaN, Infinity, número JavaScript, vírgula, notação científica) | Recusado com `VALOR_INVALIDO` |
 | Despesa negativa | Recusada com `DESPESA_NEGATIVA` |
 | Percentual fora de 0 ≤ p < 100% | Recusado com `PERCENTUAL_INVALIDO` |
@@ -75,6 +76,8 @@ Percentual variável: **Var = T + V + G**.
 - **Arredondamento de exibição** (`formatacao.ts`): meio para cima, só para mostrar. Nunca volta para o cálculo.
 - **Arredondamento comercial** (`precoComercialMinimo`): preços mínimos (equilíbrio e preço-alvo) são arredondados **para cima** ao centavo. Exemplo: custo R$ 99,996 gera Pec exato 117,6423…; a tela mostra R$ 117,64, mas o mínimo praticável é R$ 117,65, porque vender a 117,64 ficaria abaixo do equilíbrio.
 - **Valor cobrado** (`valorCobrado`): preço com desconto arredondado ao centavo (meio para cima). Margens do desconto são calculadas sobre o valor que de fato será cobrado.
+- **Preço cobrado zero (REV-03):** se o desconto levar o valor cobrado a R$ 0,00, o motor recusa (`PRECO_COBRADO_INVALIDO`) em vez de dividir por zero. O mesmo vale para a bateria nova na simulação da bateria usada.
+- **Limite absoluto do Vendedor (REV-03, ajustado no item 13 da Fase 05, motor 1.2.1):** o preço mínimo que o Vendedor pode cobrar sozinho é `Ptab × (1 − limite)` arredondado **para cima** em centavos (`precoComercialMinimo`), e aparece no resultado como `precoMinimoVendedor`. O preço cobrado precisa ser maior ou igual a ele. Assim o desconto efetivo (`1 − cobrado ÷ Ptab`) nunca passa do limite. Exemplo: tabela R$ 10,06 e limite de 10% → 9,054 → mínimo R$ 9,06; aplicar exatamente 10% cobraria R$ 9,05 (desconto efetivo de 10,04%) e vai para o Gestor. Os demais arredondamentos não mudam: o preço cobrado continua em meio-para-cima (`valorCobrado`) e o preço mínimo de equilíbrio continua para cima.
 - **Fronteira do motor:** entradas chegam como texto decimal (`"100.00"`), nunca como `number`. Isso evita que um valor já tenha perdido precisão antes de chegar ao Decimal.js.
 
 ## Validade matemática e uso empresarial
@@ -85,6 +88,23 @@ São duas perguntas diferentes, respondidas separadamente:
 | --- | --- | --- |
 | A conta pode ser feita? | `validadeMatematica` | `valido` / `invalido` |
 | O número pode ser usado como preço da empresa? | `usoEmpresarial` | `liberado` (só dados confirmados) / `somente_simulacao` (algum dado estimado ou fictício) / `bloqueado` (dado pendente ou inválido) |
+
+**Qualidade por indicador (REV-02, H-07).** Cada módulo do motor (`calcularPrecos`, `simularDesconto`, `simularBateriaUsada`) devolve a qualidade no mesmo formato (`Qualidade`: `calculado`, `status`, `validadeMatematica`, `usoEmpresarial`, `situacao`, `faltantes`), para o resultado inteiro e para cada indicador. Um dado ausente ou inválido bloqueia só os indicadores que dependem dele:
+
+| Módulo | Indicador | Depende de |
+| --- | --- | --- |
+| Preços | contribuição (Pec, mínimo) | C, T, V, G |
+| Preços | operacional (Peo) | C, T, V, G, F |
+| Preços | alvo (markup, preço-alvo, margens) | C, T, V, G, F, L |
+| Desconto | venda (cobrado, margem, equilíbrio) | Ptab, C, Var |
+| Desconto | comparação com a tabela (perda, volume) | Ptab, C, Var, Var de tabela |
+| Bateria usada | com devolução | Ptab, C, Var, B |
+| Bateria usada | sem devolução | Ptab, C, Var, A, VarA |
+| Bateria usada | adicional mínimo | B, VarA |
+
+Campo omitido e campo pendente contam igual: ambos entram como "pendente" no pior status.
+
+**Rateio é estimativa (REV-01).** F depende do faturamento **previsto**, então o resultado do rateio é no máximo "estimada", mesmo com despesas e previsão confirmadas. Consequência: Peo e preço-alvo nunca saem "definitivos" enquanto F vier do rateio; o Pec pode sair.
 
 Por isso a `situacao` só é `definitivo` quando todos os dados usados estão confirmados. Com dado estimado ou fictício ela é `provisorio`, mesmo que a conta esteja correta. Os quatro status de qualidade (confirmada, estimada, pendente, fictícia) continuam os mesmos.
 
@@ -111,7 +131,7 @@ Regra comercial (dados fictícios):
 Regras de proteção:
 
 - B entra só uma vez. Se o custo de aquisição já vier líquido do valor da sucata (`custoJaAbateBateriaUsada`), o motor recusa B (`BENEFICIO_DUPLICADO`).
-- **Hipótese H-07 (pendente de validação):** o desconto incide só sobre o preço da bateria nova e não reduz o adicional A.
+- **Regra validada (H-02, confirmada pelo proprietário em 13/12/2026):** o desconto incide só sobre o preço da bateria nova e não reduz o adicional A.
 
 ## Planejado: despesas variáveis em reais por unidade
 
@@ -153,6 +173,125 @@ Entradas CT-REF: C = R$ 100,00; T = 10%; V = 3%; G = 2% (Var = 15%); F = 15%; L 
 | CT-20 | Arredondamento de 0,125 | 0,13 |
 | CT-21 | Mesmas entradas duas vezes | Resultados idênticos |
 | CT-22 | Custo confirmado e tributo fictício | Status do preço: fictícia |
+
+## Dashboard de inteligência financeira (motor 1.6.0, Fase 07)
+
+Função `montarPainel` (`painel.ts`). Cada bateria ativa que atende aos filtros passa por `analisarPreco` e `simularDesconto`; o painel só **conta** e faz **médias aritméticas simples** dos resultados válidos, com Decimal.js. Não há ponderação por vendas (não existem dados de volume) e nada ausente vira zero.
+
+Todos os indicadores usam a **mesma** data, modalidade de recebimento e base de custo (as das metas vigentes, salvo filtro), identificadas no topo do painel.
+
+| KPI | Definição | Fórmula / regra |
+| --- | --- | --- |
+| Produtos ativos | Baterias ativas nos filtros | contagem |
+| Produtos com dados financeiros pendentes | Falta algum dado de que a comparação com a meta depende (C, Ptab, T, V, G, F ou L) | contagem de produtos com `faltantes` |
+| Abaixo do equilíbrio operacional estimado | Resultado operacional estimado no preço de tabela < 0 | `MO = MC − F·Ptab < 0`; informa quantos foram avaliados |
+| Abaixo do preço-alvo | `Ptab < Palvo comercial` | contagem; informa quantos foram avaliados |
+| Margem de contribuição média simulada | Média simples das MC% no preço de tabela | `Σ(MC/Ptab) ÷ n`, só produtos com MC% calculável; informa `n` |
+| Reajuste médio necessário | Média simples do reajuste entre os abaixo do alvo | `Σ((Palvo − Ptab)/Ptab) ÷ n`, só produtos com `Ptab < Palvo` e dados suficientes |
+
+Os cards **não são exclusivos**: um produto abaixo do equilíbrio também está abaixo do alvo.
+
+**Gráficos.** (1) preço atual × preço-alvo por produto, com os sem dados listados à parte; (2) MC% por produto, colorida por sinal (positiva, nula, negativa); (3) MC% média simples em 0%, 7% e 10% de desconto, sempre com o **mesmo conjunto** de produtos elegíveis (os que têm MC% nos três cenários); (4) distribuição em seis situações **mutuamente exclusivas** (`classificarPreco`): dados insuficientes, contribuição negativa, contribuição nula, abaixo do equilíbrio operacional, abaixo da meta (acima ou no equilíbrio) e atinge a meta.
+
+**Ranking.** Ordens: maior risco (ordem das situações, depois menor resultado operacional, depois maior reajuste), maior reajuste, menor MC% e maior MC%. Indicador ausente vai para o fim, nunca vira zero.
+
+**Alertas.** Regras fixas, sem IA. Cada produto entra só no alerta da sua situação mais grave (negativa > nula > abaixo do equilíbrio > abaixo do alvo); dados pendentes e parâmetros gerais ausentes ou inválidos (T, V, G, F, L) são alertas à parte, um por parâmetro.
+
+**Valores de referência (carga fictícia, crédito à vista, custo de aquisição, calculados fora do motor):** 10 ativos; 1 pendente (TEN-100); 5 abaixo do equilíbrio; 9 abaixo do alvo; MC média 15,5985% (n = 9); reajuste médio 15,8024% (n = 9); MC média com 0%/7%/10%: 15,60% / 10,41% / 7,94%.
+
+**Não apresentado (sem dados para isso):** faturamento realizado, lucro líquido, DRE, rentabilidade global efetiva, margem ponderada por vendas, perdas mensais ou anuais, projeções, estoque e indicadores de vendedores.
+
+### Premissas e leitura do dashboard (encerramento da Fase 07)
+
+- A faixa de premissas mostra os parâmetros **vigentes na data de referência**: despesas fixas operacionais atribuídas às baterias, faturamento previsto, rateio (despesas ÷ faturamento, sempre estimado) e margem operacional desejada. Sem vigência na data, o valor aparece como pendente; nunca se usa o parâmetro atual para uma data histórica.
+- Cores do gráfico de margem: verde só para "atinge a meta"; contribuição positiva abaixo da meta em cinza neutro; nula em amarelo; negativa em vermelho. Contribuição positiva cobre os custos variáveis, mas não é lucro.
+- O resultado estruturado traz `avisosInterpretacao` para o analista de IA: dados fictícios, resultados simulados, médias aritméticas simples não ponderadas por vendas, sem faturamento realizado, sem apuração de lucro líquido, reajuste médio que não é recomendação de aumento uniforme, resultado operacional estimado e efeitos da bateria usada ainda não validados.
+
+## Precificação por modalidade de recebimento (motor 1.5.0, 14/12/2026)
+
+Pergunta respondida: **qual preço praticar em cada modalidade para atingir a mesma meta?** Função `precificarPorModalidade` (`modalidades.ts`), que reaproveita `calcularPrecos` linha a linha.
+
+| Símbolo | Significado | Varia entre modalidades? |
+| --- | --- | --- |
+| C | Custo efetivo da mercadoria (aquisição ou reposição) | **Não** |
+| T | Tributos sobre a venda | Não |
+| V | Despesas variáveis percentuais | Não |
+| G | Taxa efetiva da modalidade de recebimento | **Sim (único que muda)** |
+| F | Rateio estimado das despesas fixas | Não |
+| L | Margem operacional desejada | Não |
+
+- Limite de cobertura dos custos variáveis: `Pec = C ÷ [1 − (T + V + G)]`
+- Preço de equilíbrio operacional estimado: `Peo = C ÷ [1 − (T + V + G + F)]`
+- Preço-alvo: `Palvo = C ÷ [1 − (T + V + G + F + L)]`
+- Diferença para a referência: `Palvo − Palvo(referência)` e o mesmo dividido por `Palvo(referência)`
+
+Os três preços da tabela são arredondados **para cima** ao centavo (o Peo também, nesta tabela), para não ficarem abaixo do limite matemático.
+
+**Natureza dos valores.** Compras de fornecedores são pagas por boleto, sem tarifa, juros ou encargo presumido. PIX, débito e crédito são formas de **recebimento das vendas**: a taxa G é despesa financeira sobre a venda, nunca custo de aquisição. Encargos que existirem são classificados pela natureza econômica (aquisição, despesa fixa, variável, tributo ou taxa financeira). O PIX a 0% é só da demonstração: não se presume que seja gratuito na operação real.
+
+**Cenário de referência (VOL-60, C 350, T 10%, V 3%, F 15%, L 10%; valores fictícios, testados no motor e no banco local):**
+
+| Modalidade | G | Pec | Peo | Palvo |
+| --- | ---: | ---: | ---: | ---: |
+| PIX | 0% | 402,30 | 486,12 | 564,52 |
+| Débito | 1,20% | 407,93 | 494,36 | 575,66 |
+| Crédito à vista | 2,50% | 414,21 | 503,60 | 588,24 |
+| Crédito 3x | 4% | 421,69 | 514,71 | 603,45 |
+| Crédito 6x | 6% | 432,10 | 530,31 | 625,00 |
+| Crédito 10x | 9% | 448,72 | 555,56 | 660,38 |
+
+**Dois efeitos que não se misturam no simulador:**
+
+1. *Impacto do desconto:* mesma modalidade (a escolhida), só o desconto muda.
+2. *Preço uniforme:* mesmo preço e mesmo desconto em todas as modalidades, só a taxa muda (`compararCondicoes`).
+
+A tabela por modalidade (análise de precificação) é a terceira visão: mesma meta, preço diferente por modalidade.
+
+## Realinhamento (motor 1.4.0, 14/12/2026)
+
+| Indicador | Fórmula | Observação |
+| --- | --- | --- |
+| Reajuste necessário para atingir o preço-alvo | `(Palvo comercial − Ptab) / Ptab` | Base é o preço atual. Ex.: 500 → 588,24 = 17,65%. Pendente sem Ptab, sem Palvo ou com Ptab = 0 |
+| Diferença % sobre o preço-alvo | `(Ptab − Palvo comercial) / Palvo comercial` | Base é o preço-alvo; não é o reajuste (no exemplo, −15,00%) |
+| Sinal da contribuição | MC < 0 negativa; MC = 0 nula; MC > 0 positiva | Classificação nova `contribuicao_nula` |
+| Limite de cobertura dos custos variáveis | Pec arredondado para cima | Antes chamado "preço mínimo praticável". Não é preço sustentável |
+
+O markup divisor (MD) continua calculado e aparece só na memória de cálculo. Os cálculos originais não mudaram.
+
+## Fase 06: análise do preço de tabela e simulador (motor 1.3.0)
+
+Todas as fórmulas abaixo estão no motor (`analise.ts`, `desconto.ts`, `comercial.ts`). As telas só formatam.
+
+| Indicador | Fórmula | Calculado sobre |
+| --- | --- | --- |
+| Margem de contribuição | `MC = P·(1−Var) − C` | preço de tabela **e** preço-alvo comercial, mostrados lado a lado |
+| Margem de contribuição % | `MC / P` | idem |
+| Resultado operacional unitário estimado | `MO = MC − F·P` (não é lucro líquido) | idem |
+| Margem operacional estimada | `MO / P` | idem |
+| Acréscimo sobre o custo | `P / C − 1` (% do custo, não é margem) | idem |
+| Diferença para o alvo | `Ptab − Palvo comercial` e `(Ptab − Palvo comercial) / Palvo comercial` | — |
+| Despesas variáveis da venda | `cobrado · Var` | venda simulada |
+| Redução da contribuição | `MCtab − MCd` (em reais) e `1 − MCd / MCtab` (%) | venda simulada |
+| Desconto equivalente ao preço negociado | `d = 1 − Pneg / Ptab` (Pneg com até 2 casas, entre 0 e Ptab) | o preço cobrado volta exatamente a Pneg |
+
+**Classificação do preço** (`classificarPreco`), do mais grave ao melhor, usando só indicadores calculados:
+
+1. MC não calculável → **Dados insuficientes**.
+2. MC < 0 → **Contribuição negativa**; MC = 0 → **Contribuição nula** (motor 1.4.0).
+3. MO não calculável (falta F) → **Dados insuficientes**.
+4. MO < 0 (preço abaixo do Peo) → **Contribuição insuficiente para cobrir o rateio estimado**.
+5. Preço-alvo não calculável → **Dados insuficientes**.
+6. P ≥ preço-alvo comercial → **Atinge a meta**; senão, **Abaixo da meta**.
+
+Com dados fictícios ou estimados, a classificação é leitura de simulação, nunca recomendação definitiva nem autorização de venda.
+
+**Comparação de condições de pagamento:** cada condição tem seu `Var = T + V + G`, com o mesmo desconto e a mesma base de custo; a diferença é contra a condição de referência da política. A taxa G já inclui a antecipação (H-01): nada é somado em duplicidade.
+
+**Visão do Vendedor** (`simularVendaVendedor`): usa só preço de tabela, limite e adicional. O preço mínimo autorizado é `Ptab·(1 − limite)` arredondado **para cima** (10,06 com 10% → 9,06; 9,05 pede autorização do gestor). Sem política vigente, sem limite, produto inativo, preço ausente ou adicional ausente (quando o cliente não devolve a usada) → **Dados insuficientes**, nunca aprovação automática.
+
+### Leitura de números digitados (F05-R03)
+
+`lerNumeroBR` segue a convenção brasileira estrita: vírgula é o separador decimal; ponto só vale como separador de milhar em grupos de 3 (`1.250,50` → 1250.50; `1.250` → 1250); `12.5` e `1.25` são recusados para não haver ambiguidade; `R$`, `%` e espaços nas pontas são ignorados; vazio vira "sem valor" (nunca zero). O resultado sai como texto decimal (Decimal.js), nunca como `number`. Limites de casas e de valor por campo continuam na validação de cada cadastro.
 
 ## Implementação
 

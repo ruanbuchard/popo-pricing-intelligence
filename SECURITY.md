@@ -21,8 +21,8 @@ Encontrou uma falha de segurança? Não abra uma issue pública. Envie uma mensa
 | `perfis` | lê e altera todos | lê o próprio | lê o próprio |
 | Baterias e fornecedores | lê e altera | lê e altera | não acessa |
 | Custos e parâmetros | lê e altera | lê e altera | não acessa |
-| Cálculos e simulações | lê e cria | lê e cria | não acessa |
-| `tabela_precos_vendedor` | lê | lê e publica | lê (só preço de venda) |
+| Precificação e simulador financeiro | usa | usa | não acessa (tela própria, só comercial) |
+| Projeção comercial (`comercial_*`) | executa | executa | executa (só preço, limite, adicional e condições sem taxa) |
 | `log_auditoria` | lê | lê | não acessa |
 | Exclusão de registros | não há (inativação) | não há | não há |
 
@@ -34,7 +34,8 @@ Detalhes técnicos:
 - O papel do usuário é lido por `private.papel_atual()`, uma função `SECURITY DEFINER` com `search_path` vazio, chamada como `(select private.papel_atual())` para o Postgres calcular uma vez por consulta.
 - O schema `private` não é exposto pela API do Supabase.
 - Um gatilho impede remover ou desativar o último administrador ativo.
-- O vendedor nunca lê custo, margem nem preço mínimo. Ele lê uma tabela separada (`tabela_precos_vendedor`), em vez de colunas escondidas, porque RLS filtra linhas e não colunas.
+- O vendedor nunca lê custo, margem nem preço de equilíbrio. Na Fase 06 ele consulta a projeção comercial (funções `comercial_produtos`, `comercial_politica` e `comercial_condicoes`, ver [ADR 0011](docs/adr/0011-projecao-comercial-e-historico.md)), que não tem coluna financeira. A tela do Vendedor no servidor só chama essas funções, então nenhum dado proibido chega ao navegador, nem escondido no HTML. Testes: pgTAP (colunas e privilégios), integração (JSON sem custo) e Playwright (HTML sem custo nem margem).
+- F05-R02: `verificar_prontidao_banco()` é executável só por `anon` e `service_role` (revogado de `authenticated` e `PUBLIC`), não tem parâmetros, SQL dinâmico nem escrita e devolve só `true`.
 
 ## Chaves e variáveis de ambiente
 
@@ -63,6 +64,12 @@ Regras:
 - Supabase Auth com e-mail e senha.
 - Cadastro público **desligado** em staging e produção. Usuários entram por convite do administrador.
 - Sessão em cookies `httpOnly`, renovada no servidor pelo `@supabase/ssr`.
+- Fase 05: `src/proxy.ts` renova a sessão e manda para `/login` quem não tem sessão (checagem otimista). A autorização de verdade fica no servidor (`exigirUsuario`, que valida o token com `getUser()` e confere o perfil ativo no banco) e na RLS.
+- Usuário inativo ou sem perfil é desconectado no login e recebe mensagem clara. Senha errada recebe sempre a mesma mensagem, sem revelar se o e-mail existe.
+- Server Actions conferem o papel no servidor antes de gravar, validam a entrada com regras próprias e gravam com o cliente da sessão (chave publicável). A aplicação publicada não usa chave privilegiada.
+- O Vendedor não lê custos, despesas, margens, política de preços nem a auditoria: não há política de RLS para ele nessas tabelas, as telas mostram "Acesso restrito" e os testes de integração e de interface conferem consultas diretas.
+- `/api/ready` usa só a função `verificar_prontidao_banco()`, liberada para `anon`, que devolve `true` e nenhum dado (REV-05). Por ser um `grant` para `anon`, o detector de migrations sensíveis exige a confirmação do proprietário no deploy de produção.
+- Usuários de demonstração com senha conhecida (`supabase/demo/usuarios_locais.sql`) existem **só** no banco local. Em homologação, os usuários são criados pelo painel do Supabase com senhas fortes.
 
 ## Migrations e produção
 

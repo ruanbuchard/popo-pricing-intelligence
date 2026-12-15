@@ -4,6 +4,8 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 
 ## Perfis e permissões
 
+> **Realinhamento de 14/12/2026:** o MVP é demonstrado para Administrador e Gestor financeiro. As permissões do Vendedor abaixo continuam implementadas e restritas no banco, mas a consulta comercial é funcionalidade futura, fora do foco atual. Nenhuma permissão do Vendedor foi ampliada.
+
 | Ação | Administrador | Gestor financeiro | Vendedor |
 | --- | --- | --- | --- |
 | Gerenciar usuários e perfis | Sim | Não | Não |
@@ -53,11 +55,15 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | 8 | Centros de custo e resultado | P1 (pré-cadastrados no MVP) |
 | 9 | Critérios documentados de rateio | P0 |
 | 10 | Histórico de faturamento | P0 |
-| 11 | Tratamento econômico da bateria usada | P1 (parâmetro simples no MVP) |
+| 11 | Tratamento econômico da bateria usada | Futura (implementado, fora do fluxo principal até validar a relevância econômica) |
 | 12 a 16 | Markup, preços de equilíbrio, preço-alvo, margem de contribuição | P0 |
-| 17 | Simulação de descontos | P0 |
-| 18 | Simulação de condições de pagamento | P0 |
-| 19 | Dashboard financeiro | P0 |
+| 17 | Simulação de descontos (Simulador financeiro) | P0 |
+| 18 | Simulação de condições de pagamento (Simulador financeiro) | P0 |
+| 23 | Reajuste necessário para atingir o preço-alvo | P0 (implementado no motor 1.4.0) |
+| 25 | Precificação por modalidade de recebimento (mesma meta, preço por taxa) | P0 (implementado no motor 1.5.0) |
+| 26 | Simulador: impacto do desconto separado do impacto das taxas (preço uniforme) | P0 |
+| 24 | Consulta comercial do Vendedor e autorização de descontos | Futura (implementado, fora do foco atual) |
+| 19 | Dashboard financeiro | P0 (Fase 07: 6 KPIs, 4 gráficos, ranking, alertas, estrutura para a IA) |
 | 20 | Analista financeiro com OpenAI | P0 |
 | 21 | Importação controlada de planilhas | P1 |
 | 22 | Rastreabilidade e auditoria | P0 |
@@ -67,7 +73,7 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | Código | Requisito |
 | --- | --- |
 | RNF01 | Valores monetários com Decimal.js e `numeric` no PostgreSQL; nunca ponto flutuante |
-| RNF02 | Arredondamento só na exibição, meio para cima (FINANCIAL_METHODOLOGY.md) |
+| RNF02 | Arredondamento de exibição meio para cima; preços mínimos arredondados para cima; valor cobrado ao centavo (FINANCIAL_METHODOLOGY.md) |
 | RNF03 | Cálculo determinístico, em código puro, sem IA |
 | RNF04 | Testes unitários para cada fórmula e caso extremo; testes de ponta a ponta nos fluxos principais |
 | RNF05 | Supabase Auth, RLS em todas as tabelas, menor privilégio, segredos só no servidor |
@@ -80,3 +86,27 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | RNF12 | Telas principais em até 2 segundos com centenas de produtos |
 | RNF13 | Endpoints `/api/health` (disponibilidade) e `/api/ready` (prontidão) e logs sem dados sensíveis |
 | RNF14 | Monólito modular, TypeScript estrito, documentação e ADRs atualizados |
+
+## Critérios obrigatórios da Fase 05 (revisão independente, 13/12/2026)
+
+Registrados agora e implementados na Fase 05. A fase só é aceita com todos eles atendidos e testados.
+
+### REV-04: precisão entre PostgreSQL e Decimal.js
+
+- Valores `numeric` saem do banco como **texto** e chegam ao motor sem passar por `number` do JavaScript.
+- Uma camada explícita (`src/modules/*/dados.ts` ou equivalente) transforma e valida cada linha do banco em `Dado` com `lerDecimal`, rejeitando valores fora do formato.
+- Teste de integração com o banco local: um valor como `123456789.123456789` gravado em `numeric` volta idêntico ao motor, e um cálculo feito com ele bate com o mesmo cálculo feito a partir do texto.
+
+### REV-05: prontidão e validação pós-deploy
+
+- Quando existirem tabelas financeiras, `/api/ready` faz uma consulta **somente de leitura**, limitada e com tempo-limite (ex.: `select 1` numa tabela de parâmetros), sem expor dados nem erros detalhados.
+- O deploy confere que `/api/ready` devolve a **versão esperada** (a do `package.json` do commit publicado).
+- A OpenAI continua fora da prontidão: o sistema financeiro funciona com a IA indisponível.
+
+### REV-06: modelagem das baterias usadas
+
+- Tabela de regras por categoria ou tamanho de bateria com: categoria, adicional sem devolução, benefício econômico líquido, percentual de despesas sobre o adicional, início e fim da vigência, status de qualidade, origem do dado e responsável pelo registro.
+- O banco impede vigências sobrepostas para a **mesma categoria**, inclusive com gravações simultâneas (restrição de exclusão com intervalo de datas, não só checagem na aplicação).
+- Categorias diferentes podem ter regras vigentes ao mesmo tempo.
+- Testes pgTAP para sobreposição, concorrência e categorias distintas.
+
