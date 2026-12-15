@@ -58,6 +58,11 @@ jobs:
           if [ -z "$OPENAI_API_KEY" ]; then echo "::error::Secret OPENAI_API_KEY ausente no ambiente staging."; exit 1; fi
           eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
           POPO_INTEGRACAO_URL="$API_URL" POPO_INTEGRACAO_CHAVE="$PUBLISHABLE_KEY" npx vitest run src/modules/ia/avaliacao.real.test.ts
+      - name: Resultado no log (dados ficticios; sem chave, sem dados pessoais)
+        if: always()
+        run: |
+          F="${{ runner.temp }}/avaliacao-ia.json"
+          if [ -f "$F" ]; then echo "AVALIACAO_IA_JSON_INICIO"; cat "$F"; echo; echo "AVALIACAO_IA_JSON_FIM"; fi
       - name: Resultado da avaliacao (respostas e criterios)
         if: always()
         uses: actions/upload-artifact@v7
