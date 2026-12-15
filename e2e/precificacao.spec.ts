@@ -17,7 +17,7 @@ test.describe("Gestor", () => {
     await expect(page.getByRole("heading", { name: "Precificação", level: 1 })).toBeVisible();
     await page.getByLabel("Bateria", { exact: true }).selectOption(VOL60);
     await page.getByRole("form", { name: "Parâmetros da análise" }).getByLabel("Data de referência").fill(DATA);
-    await page.getByRole("button", { name: "Analisar" }).click();
+    await page.getByRole("button", { name: "Analisar", exact: true }).click();
     const cards = page.getByRole("region", { name: "Indicadores principais" });
     await expect(cards).toContainText("R$ 500,00");
     await expect(cards).toContainText("R$ 588,24");
@@ -28,11 +28,11 @@ test.describe("Gestor", () => {
     await expect(page.getByText("Preço mínimo praticável")).toHaveCount(0);
 
     await page.getByRole("form", { name: "Parâmetros da análise" }).getByLabel("Base de custo").selectOption("reposicao");
-    await page.getByRole("button", { name: "Analisar" }).click();
+    await page.getByRole("button", { name: "Analisar", exact: true }).click();
     await expect(cards).toContainText("R$ 613,45");
 
     await page.getByRole("form", { name: "Parâmetros da análise" }).getByLabel("Modalidade de recebimento").selectOption("PIX");
-    await page.getByRole("button", { name: "Analisar" }).click();
+    await page.getByRole("button", { name: "Analisar", exact: true }).click();
     await expect(page.getByText("Taxa de recebimento (PIX) (G)")).toBeVisible();
 
     await page.getByText("Entenda o cálculo (memória de cálculo)").click();

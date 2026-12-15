@@ -78,11 +78,13 @@ jobs:
       - name: Testes de integracao (numeric -> texto -> Dado -> motor; RLS por perfil)
         run: |
           eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
-          POPO_INTEGRACAO_URL="$API_URL" POPO_INTEGRACAO_CHAVE="$PUBLISHABLE_KEY" npx vitest run src/modules/dados src/modules/analise
+          POPO_INTEGRACAO_URL="$API_URL" POPO_INTEGRACAO_CHAVE="$PUBLISHABLE_KEY" npx vitest run src/modules/dados src/modules/analise src/modules/ia
       - name: Build e inicio da aplicacao apontando para o Supabase local
         run: |
           eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
           export APP_ENV=development NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY"
+          # Fase 08: analista com provedor SIMULADO (mock), sem OpenAI e sem creditos.
+          export AI_ENABLED=true AI_PROVEDOR=mock
           npm run build
           nohup npx next start -p 3100 > /tmp/next.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:3100/api/ready > /dev/null && break; sleep 2; done

@@ -1,0 +1,59 @@
+name: Avaliacao do analista de IA
+
+# Fase 08: avaliacao REAL do analista com a OpenAI (consome creditos).
+# - Disparo somente manual, na develop, com o ambiente "staging" do GitHub
+#   (a chave OPENAI_API_KEY de homologacao fica no cofre desse ambiente).
+# - Os dados vem do Supabase LOCAL do proprio job, com a carga ficticia:
+#   nenhum banco de homologacao ou producao e acessado.
+# - Resultado: arquivo JSON com as respostas e os criterios de cada caso.
+on:
+  workflow_dispatch:
+    inputs:
+      modelo:
+        description: "Modelo da OpenAI (vazio = variavel OPENAI_MODEL do ambiente staging)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avaliacao-ia
+  cancel-in-progress: false
+
+jobs:
+  avaliacao:
+    name: Casos de avaliacao com a OpenAI (dados ficticios)
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Sobe Postgres, Auth e API locais
+        run: npx supabase start -x studio,imgproxy,mailpit,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Carga de demonstracao local (dados ficticios)
+        run: bash scripts/carregar-demo-local.sh
+      - name: Avaliacao real (8 casos)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ inputs.modelo != '' && inputs.modelo || vars.OPENAI_MODEL || 'gpt-6.1-terra' }}
+          POPO_AVALIACAO_IA: "1"
+          POPO_AVALIACAO_SAIDA: ${{ runner.temp }}/avaliacao-ia.json
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then echo "::error::Secret OPENAI_API_KEY ausente no ambiente staging."; exit 1; fi
+          eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          POPO_INTEGRACAO_URL="$API_URL" POPO_INTEGRACAO_CHAVE="$PUBLISHABLE_KEY" npx vitest run src/modules/ia/avaliacao.real.test.ts
+      - name: Resultado da avaliacao (respostas e criterios)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: avaliacao-ia
+          path: ${{ runner.temp }}/avaliacao-ia.json
+          if-no-files-found: warn
+          retention-days: 30
