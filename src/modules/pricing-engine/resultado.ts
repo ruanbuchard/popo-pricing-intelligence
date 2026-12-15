@@ -219,13 +219,12 @@ export function agregarProjecao(e: EntradaProjecao, erros: ErroCalculo[] = []): 
       despesasFixas: componente(e.despesasFixas, "Despesas fixas", erros),
       quantidadeTotal: null,
       avisos: [
-        "Projeção consolidada: valores agregados informados pelo gestor, não calculados a partir dos produtos.",
         "Nas simulações, as despesas variáveis e as taxas informadas são tratadas como proporcionais ao faturamento.",
       ],
     };
   }
 
-  const avisos: string[] = ["Projeção por composição de vendas: valores calculados pelo motor a partir dos itens previstos."];
+  const avisos: string[] = [];
   const T = componente(e.tributosPercentual, "Tributos sobre a venda (%)", erros);
   const V = componente(e.despesasVariaveisPercentual, "Despesas variáveis operacionais (%)", erros);
   const Dun = componente(e.despesasUnitarias, "Despesas variáveis unitárias (R$/un)", erros);

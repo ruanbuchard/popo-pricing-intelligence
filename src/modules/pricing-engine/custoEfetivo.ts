@@ -106,3 +106,35 @@ export function custoComDespesasUnitarias(custo: Dado, despesasUnitarias: readon
   }
   return { valor: total.toString(), status: piorStatus([custo.status, ...despesasUnitarias.map((d) => d.status)]) };
 }
+
+export interface PontoHistoricoCusto {
+  vigenciaInicio: string;
+  custo: Dado;
+}
+
+export interface VariacaoCusto {
+  vigenciaInicio: string;
+  custo: Decimal | null;
+  status: Dado["status"];
+  /** Diferença para o registro anterior (em reais). Null no primeiro registro ou com dado ausente. */
+  variacao: Decimal | null;
+  /** Diferença relativa ao registro anterior, fração. */
+  variacaoPercentual: Decimal | null;
+}
+
+/**
+ * Evolução do histórico registrado de um custo, em ordem de vigência. Compara
+ * cada registro com o anterior; não interpola nem preenche lacunas.
+ */
+export function evolucaoCustos(pontos: readonly PontoHistoricoCusto[]): VariacaoCusto[] {
+  const ordenados = [...pontos].sort((a, b) => a.vigenciaInicio.localeCompare(b.vigenciaInicio));
+  let anterior: Decimal | null = null;
+  return ordenados.map((p) => {
+    const l = lerDado(p.custo);
+    const custo = l.tipo === "valor" ? l.valor : null;
+    const variacao = custo !== null && anterior !== null ? custo.minus(anterior) : null;
+    const variacaoPercentual = variacao !== null && anterior !== null && anterior.gt(0) ? variacao.div(anterior) : null;
+    anterior = custo;
+    return { vigenciaInicio: p.vigenciaInicio, custo, status: p.custo.status, variacao, variacaoPercentual };
+  });
+}

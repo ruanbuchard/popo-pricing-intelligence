@@ -27,6 +27,8 @@ export interface Campo {
   listar?: boolean;
   max?: number;
   casas?: number;
+  /** Componente opcional do custo efetivo de aquisição (Fase 10). */
+  componenteCusto?: boolean;
   /** Limites para percentuais, em fração. */
   minimo?: string;
   maximoExclusivo?: string;
@@ -34,7 +36,7 @@ export interface Campo {
 
 export type ChaveEntidade =
   | "fornecedores" | "categorias_devolucao" | "produtos" | "precos_tabela" | "custos_aquisicao" | "custos_reposicao"
-  | "tributos_venda" | "despesas_variaveis" | "despesas_fixas" | "faturamento_previsto" | "condicoes_pagamento"
+  | "tributos_venda" | "despesas_variaveis" | "despesas_variaveis_unitarias" | "despesas_fixas" | "faturamento_previsto" | "condicoes_pagamento"
   | "politicas_preco" | "regras_bateria_usada";
 
 export interface Entidade {
@@ -138,7 +140,18 @@ export const ENTIDADES: Record<ChaveEntidade, Entidade> = {
     campos: [
       { nome: "produto_id", rotulo: "Bateria", tipo: "referencia", obrigatorio: true, listar: true, referencia: { entidade: "produtos", somenteAtivos: true } },
       { nome: "fornecedor_id", rotulo: "Fornecedor", tipo: "referencia", listar: true, referencia: { entidade: "fornecedores" } },
-      { nome: "custo_unitario", rotulo: "Custo unitário", tipo: "moeda", valorFinanceiro: true, listar: true, casas: 4 },
+      {
+        nome: "custo_unitario", rotulo: "Custo unitário (custo efetivo)", tipo: "moeda", valorFinanceiro: true, listar: true, casas: 4,
+        ajuda: "Informe o custo consolidado, ou deixe vazio e detalhe os componentes abaixo: o sistema soma. Não repita valores já incluídos.",
+      },
+      { nome: "valor_mercadoria", rotulo: "Valor da mercadoria", tipo: "moeda", componenteCusto: true, ajuda: "Opcional. Necessário para detalhar os demais componentes." },
+      { nome: "frete", rotulo: "Frete de aquisição", tipo: "moeda", componenteCusto: true },
+      { nome: "seguro", rotulo: "Seguro", tipo: "moeda", componenteCusto: true },
+      { nome: "tributos_nao_recuperaveis", rotulo: "Tributos não recuperáveis", tipo: "moeda", componenteCusto: true },
+      { nome: "outras_despesas_aquisicao", rotulo: "Outras despesas atribuíveis à compra", tipo: "moeda", componenteCusto: true },
+      { nome: "desconto_fornecedor", rotulo: "Desconto do fornecedor (reduz)", tipo: "moeda", componenteCusto: true },
+      { nome: "bonificacao", rotulo: "Bonificação (reduz)", tipo: "moeda", componenteCusto: true, ajuda: "Hipótese H-10: tratamento a validar com a contabilidade." },
+      { nome: "creditos_recuperaveis", rotulo: "Créditos tributários recuperáveis (reduz)", tipo: "moeda", componenteCusto: true, ajuda: "Só se a contabilidade confirmar. Não presumir regime tributário." },
     ],
     ordenarPor: [{ coluna: "vigencia_inicio", crescente: false }, { coluna: "criado_em", crescente: false }],
   },
@@ -163,13 +176,22 @@ export const ENTIDADES: Record<ChaveEntidade, Entidade> = {
   },
   despesas_variaveis: {
     chave: "despesas_variaveis", titulo: "Despesas variáveis operacionais", singular: "despesa variável operacional", modo: "vigencia", qualidade: true,
-    descricao: "Percentuais sobre o preço ligados à venda, como comissão e garantia. Não cadastre aqui taxas de PIX, débito ou crédito: elas ficam nas despesas financeiras, para não contar duas vezes. Despesas em reais por unidade ficam para uma fase futura.",
+    descricao: "Percentuais sobre o preço ligados à venda, como comissão e garantia. Não cadastre aqui taxas de PIX, débito ou crédito: elas ficam nas despesas financeiras, para não contar duas vezes. Despesas em reais por unidade ficam na seção própria, logo abaixo.",
     campos: [
       { nome: "nome", rotulo: "Nome", tipo: "texto", obrigatorio: true, listar: true, max: 80 },
       { nome: "taxa", rotulo: "Percentual (%)", tipo: "percentual", valorFinanceiro: true, listar: true, minimo: "0", maximoExclusivo: "1" },
     ],
     ordenarPor: [{ coluna: "nome", crescente: true }, { coluna: "vigencia_inicio", crescente: false }],
+  },  despesas_variaveis_unitarias: {
+    chave: "despesas_variaveis_unitarias", titulo: "Despesas variáveis operacionais em reais", singular: "despesa variável em reais", modo: "vigencia", qualidade: true,
+    descricao: "Valores fixos em reais por bateria vendida, como embalagem ou entrega. Somam-se ao custo no preço e entram uma única vez na DRE. Não cadastre aqui o que já está em percentual.",
+    campos: [
+      { nome: "nome", rotulo: "Nome", tipo: "texto", obrigatorio: true, listar: true, max: 80 },
+      { nome: "valor_unitario", rotulo: "Valor por unidade", tipo: "moeda", valorFinanceiro: true, listar: true, casas: 4 },
+    ],
+    ordenarPor: [{ coluna: "nome", crescente: true }, { coluna: "vigencia_inicio", crescente: false }],
   },
+
   despesas_fixas: {
     chave: "despesas_fixas", titulo: "Despesas fixas mensais", singular: "despesa fixa", modo: "vigencia", qualidade: true,
     descricao: "Despesas atribuídas ao segmento de baterias. Despesas financeiras ficam fora do preço (RN-D02).",

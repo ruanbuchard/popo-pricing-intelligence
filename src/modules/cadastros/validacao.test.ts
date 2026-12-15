@@ -95,3 +95,38 @@ describe("F05-R03: validação de moeda e percentual nos formulários", () => {
     expect(pendente.ok && pendente.dados.valor_mensal).toBeNull();
   });
 });
+
+describe("Custo efetivo detalhado (Fase 10)", () => {
+  const VOL60 = "d0000000-0000-0000-0000-00000000a003";
+  it("sem componentes, o custo consolidado continua valendo", () => {
+    const r = validarCriacao(ENTIDADES.custos_aquisicao, form({ produto_id: VOL60, custo_unitario: "350,00", ...QUALIDADE }));
+    expect(r.ok && r.dados.custo_unitario).toBe("350");
+    expect(r.ok && r.dados.frete).toBeNull();
+  });
+  it("com componentes e custo vazio, o servidor calcula a soma (355)", () => {
+    const r = validarCriacao(
+      ENTIDADES.custos_aquisicao,
+      form({ produto_id: VOL60, custo_unitario: "", valor_mercadoria: "350,00", frete: "8,00", tributos_nao_recuperaveis: "5,00", outras_despesas_aquisicao: "2,00", desconto_fornecedor: "10,00", ...QUALIDADE }),
+    );
+    expect(r.ok && r.dados.custo_unitario).toBe("355");
+  });
+  it("custo informado diferente da soma é recusado (evita contar duas vezes)", () => {
+    const r = validarCriacao(ENTIDADES.custos_aquisicao, form({ produto_id: VOL60, custo_unitario: "358,00", valor_mercadoria: "350,00", frete: "8,00", desconto_fornecedor: "10,00", ...QUALIDADE }));
+    expect(!r.ok && r.erros.custo_unitario).toContain("348,00");
+  });
+  it("componente sem o valor da mercadoria é recusado", () => {
+    const r = validarCriacao(ENTIDADES.custos_aquisicao, form({ produto_id: VOL60, custo_unitario: "", frete: "8,00", ...QUALIDADE }));
+    expect(r.ok).toBe(false);
+  });
+  it("custo pendente não aceita componentes", () => {
+    const r = validarCriacao(ENTIDADES.custos_aquisicao, form({ produto_id: VOL60, custo_unitario: "", frete: "8,00", ...QUALIDADE, status_dado: "pendente" }));
+    expect(!r.ok && r.erros.frete).toContain("pendente");
+  });
+});
+
+describe("Despesa variável em reais por unidade (Fase 10)", () => {
+  it("aceita valor em reais e exige vigência", () => {
+    const r = validarCriacao(ENTIDADES.despesas_variaveis_unitarias, form({ nome: "Embalagem", valor_unitario: "2,50", ...QUALIDADE }));
+    expect(r.ok && r.dados.valor_unitario).toBe("2.5");
+  });
+});

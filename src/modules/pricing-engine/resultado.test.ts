@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   analisarSensibilidade,
+  evolucaoCustos,
   comporCustoEfetivo,
   custoComDespesasUnitarias,
   projetarResultado,
@@ -268,5 +269,21 @@ describe("Despesas variáveis unitárias no custo do preço", () => {
     const r = custoComDespesasUnitarias({ valor: "350", status: "ficticia" }, [{ valor: null, status: "pendente" }]);
     expect(r.valor).toBeNull();
     expect(r.status).toBe("pendente");
+  });
+});
+
+describe("Evolução histórica dos custos", () => {
+  it("variação absoluta e percentual entre registros, sem inventar lacunas", () => {
+    const r = evolucaoCustos([
+      { vigenciaInicio: "2027-01-01", custo: { valor: "355", status: "ficticia" } },
+      { vigenciaInicio: "2026-01-01", custo: { valor: "350", status: "ficticia" } },
+      { vigenciaInicio: "2027-06-01", custo: { valor: null, status: "pendente" } },
+    ]);
+    expect(r.map((x) => x.vigenciaInicio)).toEqual(["2026-01-01", "2027-01-01", "2027-06-01"]);
+    expect(r[0]!.variacao).toBeNull();
+    expect(fix(r[1]!.variacao)).toBe("5.00");
+    expect(fix(r[1]!.variacaoPercentual, 6)).toBe("0.014286"); // 5 ÷ 350
+    expect(r[2]!.custo).toBeNull();
+    expect(r[2]!.variacao).toBeNull();
   });
 });

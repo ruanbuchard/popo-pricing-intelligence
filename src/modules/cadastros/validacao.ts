@@ -3,7 +3,7 @@
  * Números chegam como texto no padrão brasileiro e saem como texto decimal,
  * sem passar por `number` (REV-04). Valor vazio nunca vira zero (RN-Q02).
  */
-import { Decimal } from "@/modules/pricing-engine";
+import { comporCustoEfetivo, Decimal } from "@/modules/pricing-engine";
 import { type Campo, type Entidade, STATUS_QUALIDADE, temVigencia } from "./entidades";
 
 export type Resultado =
@@ -143,6 +143,8 @@ export function validarCriacao(e: Entidade, form: FormData): Resultado {
     }
   }
 
+  if (e.chave === "custos_aquisicao") validarComposicaoCusto(e, form, dados, erros, pendente);
+
   if (e.chave === "condicoes_pagamento" && dados.modalidade !== "credito_parcelado" && dados.parcelas !== 1) {
     erros.parcelas = "Só o crédito parcelado tem mais de 1 parcela.";
   }
@@ -151,6 +153,50 @@ export function validarCriacao(e: Entidade, form: FormData): Resultado {
   }
 
   return Object.keys(erros).length > 0 ? { ok: false, erros } : { ok: true, dados };
+}
+
+/**
+ * Custo efetivo detalhado (Fase 10): componentes opcionais. Com componentes, o
+ * custo unitário é a soma calculada pelo motor; informado junto, precisa bater
+ * (evita contar o mesmo valor duas vezes). Sem componentes, vale o consolidado.
+ */
+function validarComposicaoCusto(
+  e: Entidade,
+  form: FormData,
+  dados: Record<string, string | number | boolean | null>,
+  erros: Record<string, string>,
+  pendente: boolean,
+): void {
+  const componentes = e.campos.filter((c) => c.componenteCusto);
+  const preenchidos = componentes.filter((c) => dados[c.nome] !== null);
+  if (preenchidos.length === 0) return;
+  if (pendente) {
+    for (const c of preenchidos) erros[c.nome] = "Custo pendente fica sem componentes. Apague o valor ou mude o status.";
+    return;
+  }
+  if (componentes.some((c) => erros[c.nome])) return;
+  const v = (n: string) => (dados[n] as string | null) ?? null;
+  const r = comporCustoEfetivo({
+    valorMercadoria: v("valor_mercadoria") ?? "",
+    frete: v("frete"),
+    seguro: v("seguro"),
+    tributosNaoRecuperaveis: v("tributos_nao_recuperaveis"),
+    outrasDespesas: v("outras_despesas_aquisicao"),
+    descontoFornecedor: v("desconto_fornecedor"),
+    bonificacao: v("bonificacao"),
+    creditosRecuperaveis: v("creditos_recuperaveis"),
+  });
+  if (r.custoEfetivo === null) {
+    erros.valor_mercadoria = r.erros[0]?.mensagem ?? "Componentes do custo inválidos.";
+    return;
+  }
+  const informado = texto(form, "custo_unitario");
+  if (informado === "") {
+    delete erros.custo_unitario;
+    dados.custo_unitario = r.custoEfetivo.toFixed();
+  } else if (typeof dados.custo_unitario === "string" && !new Decimal(dados.custo_unitario).eq(r.custoEfetivo)) {
+    erros.custo_unitario = `A soma dos componentes dá ${r.custoEfetivo.toFixed(2).replace(".", ",")}. Deixe o custo vazio para usar a soma, ou corrija os componentes.`;
+  }
 }
 
 /** Valida a edição de um cadastro (só campos editáveis). */
