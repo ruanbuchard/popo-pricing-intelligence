@@ -214,3 +214,41 @@ insert into public.projecao_modalidades (id, projecao_id, condicao_codigo, parti
  ('d0000000-0000-0000-0012-00000000e005', 'd0000000-0000-0000-0010-00000000d002', 'CREDITO-6X', 0.10),
  ('d0000000-0000-0000-0012-00000000e006', 'd0000000-0000-0000-0010-00000000d002', 'CREDITO-10X', 0.05)
 on conflict do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Fase 11: capital operacional e investimentos (dados sintéticos).
+-- ---------------------------------------------------------------------------
+
+-- Capital operacional de referência de janeiro de 2027 (cenário obrigatório):
+-- 200.000 + 40.000 + 30.000 + 50.000 + 30.000 + 60.000 − 90.000 = 320.000.
+insert into public.capital_operacional (id, segmento, competencia, momento, modo, estoque, contas_receber, disponibilidades, equipamentos,
+  instalacoes, veiculos, outros_ativos, fornecedores, outros_passivos, criterio_avaliacao, status_dado, origem, data_referencia, responsavel, observacoes) values
+ ('d0000000-0000-0000-0013-00000000c001', 'baterias', '2027-01-01', 'referencia', 'detalhado',
+  200000.0000, 40000.0000, 30000.0000, 50000.0000, 30000.0000, 60000.0000, 0, 90000.0000, 0,
+  'Estoque médio ao custo de aquisição; equipamentos, instalações e veículos pelo valor contábil líquido atribuído ao segmento.',
+  'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-12-15', 'Carga de demonstracao',
+  'Posição única de referência: não é capital médio do período. Dívidas financeiras não incluídas.')
+on conflict do nothing;
+
+-- Investimentos fictícios.
+insert into public.investimentos (id, codigo, nome, categoria, descricao, investimento_inicial, capital_giro_adicional, data_inicio, horizonte,
+  periodicidade, modo_fluxo, beneficio_constante, custo_constante, valor_residual, tma, tma_periodicidade, premissas,
+  status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0014-00000000f001', 'INV-CAMPANHA', 'Campanha de marketing de verão', 'marketing',
+  'Campanha regional para baterias automotivas.', 10000.0000, 0, '2027-01-01', 2, 'mensal', 'variavel', null, null, 0, 0.100000, 'mensal',
+  'Margem incremental atribuída à campanha: 6.000 por mês durante dois meses, no fim de cada mês. TMA ilustrativa.',
+  'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-12-15', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0014-00000000f002', 'INV-TESTADOR', 'Testador digital de baterias', 'equipamentos',
+  'Equipamento para diagnóstico na loja.', 30000.0000, 0, '2027-01-01', 12, 'mensal', 'constante', 3500.0000, 500.0000, 0, 0.120000, 'anual',
+  'Benefício líquido de 3.000 por mês (3.500 de margem incremental − 500 de manutenção). TMA anual convertida para mensal.',
+  'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-12-15', 'Carga de demonstracao'),
+ ('d0000000-0000-0000-0014-00000000f003', 'INV-SISTEMA', 'Sistema de agendamento on-line', 'tecnologia',
+  'Agendamento de troca de baterias pelo site.', 24000.0000, 0, '2027-01-01', 24, 'mensal', 'constante', 1200.0000, 200.0000, 0, 0.015000, 'mensal',
+  'Benefício líquido de 1.000 por mês durante 24 meses. Recupera o investimento só no último mês e tem VPL negativo à TMA de 1,5% a.m.',
+  'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-12-15', 'Carga de demonstracao')
+on conflict do nothing;
+
+insert into public.investimento_fluxos (id, investimento_id, periodo, beneficio, custo) values
+ ('d0000000-0000-0000-0015-00000000f101', 'd0000000-0000-0000-0014-00000000f001', 1, 6000.0000, 0),
+ ('d0000000-0000-0000-0015-00000000f102', 'd0000000-0000-0000-0014-00000000f001', 2, 6000.0000, 0)
+on conflict do nothing;
