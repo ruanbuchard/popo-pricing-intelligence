@@ -73,7 +73,7 @@ Railway > Variables > `AI_ENABLED=false` e redeploy. O restante do sistema conti
 - `saldo_esgotado`: o orçamento do projeto na OpenAI acabou. Aumente o limite em platform.openai.com > projeto > Limits, ou deixe a IA desligada.
 - `autenticacao`: chave revogada ou errada. Gere outra chave no projeto do ambiente e troque `OPENAI_API_KEY` na Railway.
 - Suspeita de vazamento da chave: revogue em OpenAI > API keys **antes** de qualquer outra ação.
-- Avaliação real: GitHub > Actions > "Avaliacao do analista de IA" > Run workflow (branch `develop`). Custa cerca de US$ 0,20. Ver [OPENAI.md](OPENAI.md).
+- Avaliação real: GitHub > Actions > "Deploy homologacao" > Run workflow (branch `develop`) com `avaliar_ia` marcado. Não faz deploy. Custa cerca de US$ 0,20. Ver [OPENAI.md](OPENAI.md).
 
 ## Registro de incidentes
 

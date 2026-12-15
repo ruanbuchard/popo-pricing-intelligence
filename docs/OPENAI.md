@@ -87,7 +87,7 @@ As chamadas usam `store: false`: a resposta não fica guardada para consulta pos
 | Unitários com mocks (configuração, contexto, validação, erros 429, timeout, recusa, limites, segredos) | `src/modules/ia/ia.test.ts`, no CI | Zero |
 | Integração com o Supabase local (valores oficiais no contexto, minimização) | `src/modules/ia/contexto.integracao.test.ts`, no CI | Zero |
 | Interface com provedor simulado | `e2e/analista-ia.spec.ts`, no CI (`AI_PROVEDOR=mock`) | Zero |
-| **Avaliação real** (8 casos, critérios objetivos) | `src/modules/ia/avaliacao.real.test.ts`, workflow manual "Avaliacao do analista de IA" | ~US$ 0,20 por execução |
+| **Avaliação real** (8 casos, critérios objetivos) | `src/modules/ia/avaliacao.real.test.ts`, disparada em Actions > "Deploy homologacao" > Run workflow (develop) com `avaliar_ia` marcado (não faz deploy) | ~US$ 0,20 por execução |
 
 ## Problemas comuns
 

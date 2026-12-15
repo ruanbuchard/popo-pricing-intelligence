@@ -8,6 +8,15 @@ on:
   push:
     branches: [develop]
   workflow_dispatch:
+    inputs:
+      avaliar_ia:
+        description: "Somente rodar a avaliacao real do analista de IA (OpenAI, ~US$ 0,20), sem deploy"
+        type: boolean
+        default: false
+      modelo:
+        description: "Modelo da OpenAI para a avaliacao (vazio = OPENAI_MODEL do ambiente staging)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -31,7 +40,17 @@ jobs:
 
   ci:
     needs: guarda
+    if: ${{ !inputs.avaliar_ia }}
     uses: ./.github/workflows/ci.yml
+
+  avaliacao-ia:
+    name: Avaliacao real do analista de IA
+    needs: guarda
+    if: ${{ inputs.avaliar_ia }}
+    uses: ./.github/workflows/avaliacao-ia.yml
+    with:
+      modelo: ${{ inputs.modelo }}
+    secrets: inherit
 
   deploy:
     name: Migrations, deploy e prontidao (staging)
