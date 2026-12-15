@@ -4,6 +4,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Fase 07: dashboard de inteligência financeira (versão 0.5.0, publicada só em homologação)
+
+- Motor 1.6.0: `montarPainel` e `ordenarRanking` (agregações com Decimal.js, médias aritméticas simples, sem ponderação por vendas).
+- Dashboard: filtros (data, modalidade de recebimento, base de custo, categoria, fornecedor), 6 cards, 4 gráficos (Recharts), ranking de atenção financeira com 4 ordenações e atalho para a precificação, central de riscos com alertas determinísticos.
+- Estrutura consolidada do dashboard (texto decimal, sem perda) preparada para o analista de IA da Fase 08. Nenhuma integração com IA.
+- Refinamentos da Fase 06: redução da contribuição explicada como variação percentual da margem unitária em reais (não pontos percentuais); diferenças entre modalidades em cor neutra; simulador prioriza taxas com o mesmo preço e deixa a tabela por modalidade em seção expansível; nomes das modalidades de demonstração com acento (por nova vigência, sem sobrescrever edições do usuário).
+- Correção: a página não estoura mais a largura no celular (grades com colunas `minmax(0, 1fr)`).
+- Dependências: `recharts` 3.11.3 e `react-is`. Nenhuma migration nova.
+
 ### Precificação por modalidade de recebimento (versão 0.4.0, publicada só em homologação)
 
 - Motor 1.5.0: `precificarPorModalidade`. Para cada modalidade vigente, limite de cobertura dos custos variáveis, equilíbrio operacional estimado e preço-alvo (todos para cima ao centavo), com a diferença do preço-alvo para a referência. Custo, tributos, despesas, rateio e meta iguais em todas as linhas.

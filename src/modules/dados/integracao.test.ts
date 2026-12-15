@@ -66,7 +66,7 @@ describe.skipIf(!ativo)("integração com o Supabase local", () => {
   });
 
   it("REV-04: percentual com 6 casas volta exato", async () => {
-    const { data } = await gestor.from("condicoes_pagamento").select(selecionarComTexto(["taxa_efetiva"], ["codigo"])).eq("codigo", "DEBITO").single();
+    const { data } = await gestor.from("condicoes_pagamento").select(selecionarComTexto(["taxa_efetiva"], ["codigo"])).eq("codigo", "DEBITO").is("vigencia_fim", null).single();
     expect((data as unknown as { taxa_efetiva: string }).taxa_efetiva).toBe("0.012000");
   });
 

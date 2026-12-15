@@ -7,6 +7,7 @@ Plataforma de inteligência financeira para formação de preços e análise de 
 ## O que o sistema faz
 
 - Calcula, para cada bateria, o preço de equilíbrio da contribuição, o preço de equilíbrio operacional estimado, o preço-alvo, o markup e a margem de contribuição.
+- Dashboard gerencial com 6 indicadores, 4 gráficos, ranking de atenção financeira e central de riscos, com filtros por data, modalidade, base de custo, categoria e fornecedor.
 - Mostra o reajuste necessário para o preço atual atingir o preço-alvo.
 - Monta a tabela de preços por modalidade de recebimento (PIX, débito, crédito à vista e parcelado): mesmo custo, preço diferente só pela taxa.
 - Simula descontos e formas de pagamento e mostra quanto de margem cada um consome e quanto volume adicional seria preciso para preservar a contribuição total.
@@ -27,7 +28,7 @@ Plataforma de inteligência financeira para formação de preços e análise de 
 | 06 — Precificação e simulador financeiro | Em homologação (v0.4.0) |
 | 06.1 — Realinhamento estratégico | Em homologação (v0.4.0) |
 | 06.2 — Precificação por modalidade de recebimento | Em homologação (v0.4.0) |
-| 07 — Dashboard financeiro | Próxima |
+| 07 — Dashboard de inteligência financeira | Em homologação (v0.5.0) |
 | 08 — Analista financeiro com OpenAI | Planejada |
 | 09 — Homologação final | Planejada |
 

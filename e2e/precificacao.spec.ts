@@ -16,7 +16,7 @@ test.describe("Gestor", () => {
     await page.getByRole("navigation", { name: "Menu principal" }).getByRole("link", { name: "Precificação" }).click();
     await expect(page.getByRole("heading", { name: "Precificação", level: 1 })).toBeVisible();
     await page.getByLabel("Bateria", { exact: true }).selectOption(VOL60);
-    await page.getByLabel("Data de referência").fill(DATA);
+    await page.getByRole("form", { name: "Parâmetros da análise" }).getByLabel("Data de referência").fill(DATA);
     await page.getByRole("button", { name: "Analisar" }).click();
     const cards = page.getByRole("region", { name: "Indicadores principais" });
     await expect(cards).toContainText("R$ 500,00");
@@ -27,11 +27,11 @@ test.describe("Gestor", () => {
     await expect(page.locator("dt", { hasText: "Limite de cobertura dos custos variáveis" }).first()).toBeVisible();
     await expect(page.getByText("Preço mínimo praticável")).toHaveCount(0);
 
-    await page.getByLabel("Base de custo").selectOption("reposicao");
+    await page.getByRole("form", { name: "Parâmetros da análise" }).getByLabel("Base de custo").selectOption("reposicao");
     await page.getByRole("button", { name: "Analisar" }).click();
     await expect(cards).toContainText("R$ 613,45");
 
-    await page.getByLabel("Modalidade de recebimento").selectOption("PIX");
+    await page.getByRole("form", { name: "Parâmetros da análise" }).getByLabel("Modalidade de recebimento").selectOption("PIX");
     await page.getByRole("button", { name: "Analisar" }).click();
     await expect(page.getByText("Taxa de recebimento (PIX) (G)")).toBeVisible();
 
@@ -86,11 +86,11 @@ test.describe("Gestor", () => {
     await page.getByRole("link", { name: "10%" }).click();
     await expect(resultado).toContainText("R$ 450,00");
     await expect(resultado).toContainText("R$ 42,25");
-    await expect(page.getByText("Um desconto de 10% no preço reduz a margem de contribuição em 58,28%")).toBeVisible();
+    await expect(page.getByText("Um desconto de 10% no preço reduz a margem de contribuição unitária em reais em 58,28%")).toBeVisible();
     const pagamentos = page.getByRole("table", { name: "Comparação de taxas de recebimento com o mesmo preço" });
     await expect(pagamentos.getByRole("row", { name: /PIX/ })).toContainText("+R$ 11,25");
     await expect(page.getByRole("heading", { name: "Impacto do desconto" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Análise de precificação: preço por modalidade para a mesma meta" })).toBeVisible();
+    await expect(page.getByText("Análise de precificação: preço por modalidade para a mesma meta")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Análise de preço uniforme: mesmo preço em todas as modalidades" })).toBeVisible();
     // Preço uniforme: o preço final é o mesmo (R$ 450,00) em todas as modalidades.
     await expect(pagamentos.getByRole("row", { name: /10x/ })).toContainText("R$ 450,00");

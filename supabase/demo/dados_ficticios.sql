@@ -4,7 +4,9 @@
 --
 -- Seguranca da carga:
 -- - Idempotente: ids fixos e "on conflict do nothing". Rodar de novo nao duplica.
--- - Nao destrutiva: so insere. Nao apaga nem altera nada.
+-- - Nao destrutiva: so insere. Nao apaga nada. A unica alteracao (Fase 07)
+--   encerra a vigencia de modalidades da propria carga, ainda nao editadas,
+--   para registrar o mesmo dado com o nome acentuado.
 -- - Restrita: recusa rodar se popo.ambiente nao for 'local' ou 'staging'.
 --   Em homologacao, o workflow de deploy define popo.ambiente = 'staging'.
 --   O workflow de producao nunca executa este arquivo.
@@ -93,6 +95,41 @@ insert into public.condicoes_pagamento (id, codigo, nome, modalidade, parcelas, 
  ('d0000000-0000-0000-0000-00000000e005', 'CREDITO-6X', 'Credito em 6x', 'credito_parcelado', 6, 0.060000, 1, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', 'Recebimento D+1 (H-01, evidencia documental pendente)'),
  ('d0000000-0000-0000-0000-00000000e006', 'CREDITO-10X', 'Credito em 10x', 'credito_parcelado', 10, 0.090000, 1, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', 'Recebimento D+1 (H-01, evidencia documental pendente)')
 on conflict do nothing;
+
+-- Fase 07: nomes de exibicao com acentuacao. O banco nao deixa editar o nome
+-- de um registro com vigencia (so vigencia_fim e observacoes), entao seguimos
+-- a propria regra do sistema: encerra o registro de demonstracao em 30/11/2026
+-- e registra outro, com a mesma taxa, a partir de 01/12/2026.
+-- So age se o registro de demonstracao ainda estiver aberto e com o nome
+-- original: se o usuario ja encerrou ou substituiu a modalidade, nada muda.
+-- Idempotente: na segunda execucao o registro original ja esta encerrado.
+do $$
+declare
+  r record;
+begin
+  for r in
+    select * from (values
+      ('d0000000-0000-0000-0000-00000000e002'::uuid, 'd0000000-0000-0000-0005-00000000e002'::uuid, 'Cartao de debito', 'Cartão de débito'),
+      ('d0000000-0000-0000-0000-00000000e003'::uuid, 'd0000000-0000-0000-0005-00000000e003'::uuid, 'Credito a vista', 'Crédito à vista'),
+      ('d0000000-0000-0000-0000-00000000e004'::uuid, 'd0000000-0000-0000-0005-00000000e004'::uuid, 'Credito em 3x', 'Crédito em 3x'),
+      ('d0000000-0000-0000-0000-00000000e005'::uuid, 'd0000000-0000-0000-0005-00000000e005'::uuid, 'Credito em 6x', 'Crédito em 6x'),
+      ('d0000000-0000-0000-0000-00000000e006'::uuid, 'd0000000-0000-0000-0005-00000000e006'::uuid, 'Credito em 10x', 'Crédito em 10x')
+    ) as v(id_original, id_novo, nome_original, nome_novo)
+  loop
+    if exists (
+      select 1 from public.condicoes_pagamento c
+      where c.id = r.id_original and c.nome = r.nome_original and c.vigencia_fim is null
+    ) and not exists (select 1 from public.condicoes_pagamento where id = r.id_novo) then
+      update public.condicoes_pagamento set vigencia_fim = '2026-11-30' where id = r.id_original;
+      insert into public.condicoes_pagamento (id, codigo, nome, modalidade, parcelas, taxa_efetiva, prazo_recebimento_dias, vigencia_inicio, status_dado, origem, data_referencia, responsavel, observacoes)
+      select r.id_novo, codigo, r.nome_novo, modalidade, parcelas, taxa_efetiva, prazo_recebimento_dias, '2026-12-01', status_dado,
+             'Carga de demonstracao (Fase 07: nome com acentuacao)', '2026-12-01', 'Carga de demonstracao', observacoes
+      from public.condicoes_pagamento where id = r.id_original;
+    end if;
+  end loop;
+end;
+$$;
+
 
 insert into public.tributos_venda (id, nome, taxa, vigencia_inicio, status_dado, origem, data_referencia, responsavel, observacoes) values
  ('d0000000-0000-0000-0000-000000007001', 'Tributo simulado sobre a venda', 0.100000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao', 'Percentual ficticio: o regime tributario real nao e presumido')

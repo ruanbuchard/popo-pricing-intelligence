@@ -63,7 +63,7 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | 25 | Precificação por modalidade de recebimento (mesma meta, preço por taxa) | P0 (implementado no motor 1.5.0) |
 | 26 | Simulador: impacto do desconto separado do impacto das taxas (preço uniforme) | P0 |
 | 24 | Consulta comercial do Vendedor e autorização de descontos | Futura (implementado, fora do foco atual) |
-| 19 | Dashboard financeiro | P0 |
+| 19 | Dashboard financeiro | P0 (Fase 07: 6 KPIs, 4 gráficos, ranking, alertas, estrutura para a IA) |
 | 20 | Analista financeiro com OpenAI | P0 |
 | 21 | Importação controlada de planilhas | P1 |
 | 22 | Rastreabilidade e auditoria | P0 |

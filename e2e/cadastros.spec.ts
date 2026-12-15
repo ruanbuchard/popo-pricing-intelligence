@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test("dashboard mostra contagens reais e o rateio estimado de 15%", async ({ page }) => {
   await expect(page.getByText("Baterias com dados pendentes").first()).toBeVisible();
-  await expect(page.getByText("TEN-100")).toBeVisible();
+  await expect(page.getByText(/^TEN-100 ·/)).toBeVisible();
   const rateio = page.getByText("Rateio sobre o preço").locator("..");
   await expect(rateio).toContainText("15,00%");
   // REV-01: nunca "Confirmada". Com dados fictícios, o pior status prevalece.
