@@ -37,6 +37,7 @@ Leia também [README.md](README.md), [BUSINESS_RULES.md](BUSINESS_RULES.md), [FI
 
 - A IA explica resultados prontos. Não calcula, não grava, não roda SQL e não muda preços.
 - Resposta sempre validada por esquema Zod. O sistema precisa funcionar com `AI_ENABLED=false`.
+- Código em `src/modules/ia`. Mudou o texto do prompt, suba `PROMPT_VERSAO`. Testes do CI usam mocks; chamada real só no workflow manual de avaliação (ver `docs/OPENAI.md`).
 
 ## Antes de dizer que terminou
 

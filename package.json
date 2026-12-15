@@ -1,6 +1,6 @@
 {
   "name": "popo-pricing-intelligence",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -27,6 +27,7 @@
     "geist": "1.10.0",
     "lucide-react": "1.91.0",
     "next": "16.5.1",
+    "openai": "7.74.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-is": "19.3.1",

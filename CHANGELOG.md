@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [0.6.0] - 2026-12-15
+
+### Fase 08: analista financeiro com IA (publicada só em homologação)
+
+- Módulo `src/modules/ia`: OpenAI Responses API com Structured Outputs (SDK oficial `openai` 7.74.1), resposta validada com Zod, prompt versionado `analista-financeiro-v1.0.0`, modelo configurável (`gpt-6.1-terra` com raciocínio `low`).
+- Contexto montado no servidor a partir do `DashboardConsolidado` e da análise de precificação/simulação, com evidências de id estável. O navegador envia só filtros.
+- Validação das referências (ids e produtos inexistentes descartados) e aviso para números que não vieram do motor.
+- Botões "Analisar com IA" (dashboard), "Analisar este produto com IA" (precificação) e "Interpretar esta simulação com IA" (simulador). Tela Analista IA ativada com contexto, 8 perguntas rápidas e pergunta personalizada.
+- Segurança e consumo: só Administrador e Gestor, pergunta até 500 caracteres, uma análise por vez, limites por hora e por dia, tempo-limite, sem novas tentativas automáticas, `store: false`, IA recusada em produção sem `AI_PRODUCAO_AUTORIZADA`.
+- Testes com mocks no CI; avaliação real com 8 casos em workflow manual (`Avaliacao do analista de IA`, ambiente staging).
+- Documentação: `docs/OPENAI.md` e ADR 0012. Nenhuma migration nova.
+
 ### Correção
 
 - Deploy de produção: o bloqueio de migrations sensíveis passa a parar o deploy de fato (`pipefail`). Antes, o `| tee` mascarava o código de saída e o passo só avisava.

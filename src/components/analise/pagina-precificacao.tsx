@@ -9,6 +9,8 @@ import { type AnaliseProduto, analisarProduto, listarCondicoes, listarProdutos }
 import { hojeSP } from "@/modules/cadastros/formatar";
 import { Aviso, CartaoIndicador, Linha, Nota, QualidadeCurta, TOM_CLASSIFICACAO } from "./blocos";
 import { FormularioFiltros } from "./filtros";
+import { AnaliseIA } from "@/components/ia/analise-ia";
+import { estadoIA } from "@/modules/ia/config";
 import { ROTULO_BASE, dataBR, markup, moeda, percentual } from "./formato";
 import { MemoriaCalculo, ResultadoEstruturado } from "./memoria";
 import { TabelaModalidades } from "./tabela-modalidades";
@@ -59,7 +61,23 @@ export async function PaginaPrecificacao({ searchParams }: { searchParams: Promi
       ))}
       {erro ? <Aviso tom="negativo" titulo="Não foi possível analisar esta bateria">{erro}</Aviso> : null}
       {analise ? <Conteudo a={analise} /> : null}
+      {analise ? <SecaoIA a={analise} /> : null}
     </>
+  );
+}
+
+function SecaoIA({ a }: { a: AnaliseProduto }) {
+  const ia = estadoIA();
+  return (
+    <div className="mt-8">
+      <AnaliseIA
+        tipo="produto"
+        rotulo="Analisar este produto com IA"
+        parametros={{ produto: a.produto.id, data: a.contexto.dataReferencia, base: a.contexto.baseCusto, condicao: a.contexto.condicao }}
+        disponivel={ia.ativa}
+        motivoIndisponivel={ia.ativa ? undefined : ia.motivo}
+      />
+    </div>
   );
 }
 
