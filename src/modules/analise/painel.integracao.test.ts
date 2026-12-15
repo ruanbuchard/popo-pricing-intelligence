@@ -50,7 +50,43 @@ describe.skipIf(!ativo)("Fase 07: dashboard com o Supabase local", () => {
     // Texto decimal sem perda de precisão (não é number).
     expect(typeof i.margemContribuicaoMedia.valor).toBe("string");
     expect(p.versaoMotor).toBe("1.6.0");
-    expect(p.limitacoes.join(" ")).toMatch(/bateria usada/i);
+    // Uma única menção à bateria usada: a limitação de validação dos efeitos econômicos.
+    expect(p.limitacoes.filter((l) => /bateria usada/i.test(l))).toEqual([
+      "Os eventuais efeitos econômicos da bateria usada ainda não foram validados e não entram nestes indicadores.",
+    ]);
+  });
+
+  it("premissas da data de referência e avisos explícitos para a IA", async () => {
+    const { painel: p } = await carregarDashboard(gestor, lerFiltrosPainel({ data: DATA }, DATA));
+    // 30.000 ÷ 200.000 = 15%; margem desejada 10% (valores da carga fictícia, vigentes desde 01/01/2026).
+    expect(p.premissas.dataReferencia).toBe(DATA);
+    expect(r(p.premissas.despesasFixas.valor, 2)).toBe("30000.00");
+    expect(r(p.premissas.faturamentoPrevisto.valor, 2)).toBe("200000.00");
+    expect(r(p.premissas.rateioDespesasFixas.valor, 4)).toBe("0.1500");
+    expect(r(p.premissas.margemOperacionalDesejada.valor, 4)).toBe("0.1000");
+    expect(p.premissas.rateioDespesasFixas.status).not.toBe("confirmada");
+    const a = p.avisosInterpretacao;
+    expect(a).toMatchObject({
+      dadosFicticios: true,
+      resultadosSaoSimulacoes: true,
+      mediasAritmeticasSimplesNaoPonderadasPorVendas: true,
+      existeFaturamentoRealizado: false,
+      existeApuracaoDeLucroLiquido: false,
+      reajusteMedioEhRecomendacaoUniforme: false,
+      resultadoOperacionalEstimado: true,
+      efeitosBateriasUsadasValidados: false,
+    });
+    expect(a.textos).toHaveLength(8);
+  });
+
+  it("data histórica sem parâmetros: premissas pendentes, sem usar os valores atuais", async () => {
+    const { painel: p } = await carregarDashboard(gestor, lerFiltrosPainel({ data: "2025-06-01" }, DATA));
+    expect(p.premissas.dataReferencia).toBe("2025-06-01");
+    expect(p.premissas.despesasFixas.valor).toBeNull();
+    expect(p.premissas.faturamentoPrevisto.valor).toBeNull();
+    expect(p.premissas.rateioDespesasFixas.valor).toBeNull();
+    expect(p.premissas.margemOperacionalDesejada.valor).toBeNull();
+    expect(p.premissas.margemOperacionalDesejada.status).toBe("pendente");
   });
 
   it("filtros: PIX + motocicleta + reposição", async () => {

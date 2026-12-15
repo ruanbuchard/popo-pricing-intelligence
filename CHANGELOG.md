@@ -12,6 +12,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Refinamentos da Fase 06: redução da contribuição explicada como variação percentual da margem unitária em reais (não pontos percentuais); diferenças entre modalidades em cor neutra; simulador prioriza taxas com o mesmo preço e deixa a tabela por modalidade em seção expansível; nomes das modalidades de demonstração com acento (por nova vigência, sem sobrescrever edições do usuário).
 - Correção: a página não estoura mais a largura no celular (grades com colunas `minmax(0, 1fr)`).
 - Dependências: `recharts` 3.11.3 e `react-is`. Nenhuma migration nova.
+- Encerramento da Fase 07 (15/12/2026):
+  - Faixa "Premissas financeiras" abaixo dos filtros: despesas fixas atribuídas às baterias, faturamento previsto, rateio estimado e margem operacional desejada, sempre da data de referência (data sem parâmetros mostra "Pendente", sem usar valores atuais).
+  - Gráfico de margem: verde só para quem atinge a meta; contribuição positiva abaixo da meta em cinza neutro (contribuição positiva não é lucro), com legenda.
+  - Sem cards duplicados: cadastros e qualidade dos dados ficam na seção expansível "Parâmetros e qualidade dos dados"; "Próximas entregas" saiu da interface (segue no ROADMAP).
+  - Bateria usada fora da tabela de qualidade do dashboard e do resultado estruturado, exceto a limitação de que seus efeitos econômicos ainda precisam ser validados. Tabelas, funções e testes internos preservados.
+  - `DashboardConsolidado` ganhou `premissas` e `avisosInterpretacao` (dados fictícios, simulação, médias simples não ponderadas, sem faturamento realizado, sem lucro líquido, reajuste médio não é aumento uniforme, resultado operacional estimado, bateria usada não validada).
 
 ### Precificação por modalidade de recebimento (versão 0.4.0, publicada só em homologação)
 

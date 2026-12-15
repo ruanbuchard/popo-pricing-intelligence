@@ -5,10 +5,11 @@ test.beforeEach(async ({ page }) => {
   await entrar(page, "gestor@popo.local");
 });
 
-test("dashboard mostra contagens reais e o rateio estimado de 15%", async ({ page }) => {
+test("dashboard mostra pendências e o rateio estimado de 15%", async ({ page }) => {
+  await page.getByText("Parâmetros e qualidade dos dados").click();
   await expect(page.getByText("Baterias com dados pendentes").first()).toBeVisible();
   await expect(page.getByText(/^TEN-100 ·/)).toBeVisible();
-  const rateio = page.getByText("Rateio sobre o preço").locator("..");
+  const rateio = page.getByRole("region", { name: "Premissas financeiras" }).getByText("Rateio estimado das despesas fixas").locator("..");
   await expect(rateio).toContainText("15,00%");
   // REV-01: nunca "Confirmada". Com dados fictícios, o pior status prevalece.
   await expect(rateio).not.toContainText("Confirmada");

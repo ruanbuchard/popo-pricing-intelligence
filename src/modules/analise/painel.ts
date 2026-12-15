@@ -9,7 +9,9 @@ import {
   type BaseCusto,
   CLASSIFICACOES,
   type ClassificacaoPreco,
+  type Dado,
   type Decimal,
+  dadoPendente,
   type OrdemRanking,
   type ProdutoParaPainel,
   type Qualidade,
@@ -19,7 +21,8 @@ import {
   ordenarRanking,
   selecionarBaseCusto,
 } from "@/modules/pricing-engine";
-import { carregarParametrosProduto } from "@/modules/dados/parametros";
+import { carregarParametrosProduto, carregarRateio } from "@/modules/dados/parametros";
+import { paraDadoSeguro, selecionarComTexto } from "@/modules/dados/numerico";
 import { type Busca } from "./parametros-url";
 import { type CondicaoResumo, HIPOTESES, LIMITACOES, listarCondicoes } from "./precificacao";
 
@@ -128,9 +131,47 @@ export interface DashboardConsolidado {
   ranking: { ordem: OrdemRanking; codigos: string[] };
   alertas: Array<{ tipo: string; gravidade: string; titulo: string; descricao: string; produtos: string[] }>;
   faltantes: Array<{ produto: string; itens: string[] }>;
+  /** Parâmetros da data de referência que sustentam os resultados (seção 3 do encerramento da Fase 07). */
+  premissas: {
+    dataReferencia: string;
+    despesasFixas: PremissaTexto;
+    faturamentoPrevisto: PremissaTexto;
+    rateioDespesasFixas: PremissaTexto;
+    margemOperacionalDesejada: PremissaTexto;
+  };
+  /** Avisos explícitos para o analista de IA: como NÃO interpretar estes números. */
+  avisosInterpretacao: {
+    dadosFicticios: true;
+    resultadosSaoSimulacoes: true;
+    mediasAritmeticasSimplesNaoPonderadasPorVendas: true;
+    existeFaturamentoRealizado: false;
+    existeApuracaoDeLucroLiquido: false;
+    reajusteMedioEhRecomendacaoUniforme: false;
+    resultadoOperacionalEstimado: true;
+    efeitosBateriasUsadasValidados: false;
+    textos: string[];
+  };
   hipoteses: string[];
   limitacoes: string[];
 }
+
+export interface PremissaTexto {
+  valor: Texto;
+  status: Dado["status"];
+  motivo: string | null;
+}
+const premissa = (d: Dado): PremissaTexto => ({ valor: d.valor, status: d.status, motivo: d.motivo ?? null });
+
+export const AVISOS_INTERPRETACAO = [
+  "Todos os dados são fictícios.",
+  "Todos os resultados são simulações com os parâmetros cadastrados; nenhum é resultado realizado.",
+  "As médias são aritméticas simples por bateria, não ponderadas por vendas (não há dados de volume).",
+  "Não existe faturamento realizado nestes dados.",
+  "Não existe apuração de lucro líquido.",
+  "O reajuste médio não é uma recomendação de aumento uniforme de preços: cada bateria tem o seu reajuste necessário.",
+  "O resultado operacional é estimado (rateio das despesas fixas pelo faturamento previsto).",
+  "Os eventuais efeitos econômicos das baterias usadas ainda precisam ser validados e não entram nestes indicadores.",
+];
 
 export interface OpcoesFiltro {
   condicoes: CondicaoResumo[];
@@ -138,19 +179,25 @@ export interface OpcoesFiltro {
 }
 
 export async function carregarDashboard(client: SupabaseClient, f: FiltrosPainel): Promise<{ painel: DashboardConsolidado; opcoes: OpcoesFiltro }> {
-  const [condicoes, fornecedoresQ, politicaQ] = await Promise.all([
+  const [condicoes, fornecedoresQ, politicaQ, rateio] = await Promise.all([
     listarCondicoes(client, f.data),
     client.from("fornecedores").select("id,nome").eq("ativo", true).order("nome"),
     client
       .from("politicas_preco")
-      .select("base_custo,condicao_pagamento_referencia")
+      .select(selecionarComTexto(["margem_desejada"], ["base_custo", "condicao_pagamento_referencia", "status_dado"]))
       .lte("vigencia_inicio", f.data)
       .or(`vigencia_fim.is.null,vigencia_fim.gte.${f.data}`)
       .limit(1),
+    carregarRateio(client, f.data),
   ]);
   if (fornecedoresQ.error) throw new Error(`Falha ao ler fornecedores: ${fornecedoresQ.error.message}`);
   if (politicaQ.error) throw new Error(`Falha ao ler as metas: ${politicaQ.error.message}`);
-  const politica = politicaQ.data?.[0] as { base_custo: BaseCusto | null; condicao_pagamento_referencia: string | null } | undefined;
+  const politica = politicaQ.data?.[0] as unknown as
+    | { base_custo: BaseCusto | null; condicao_pagamento_referencia: string | null; margem_desejada: unknown; status_dado: unknown }
+    | undefined;
+  const margemDesejada = politica
+    ? paraDadoSeguro(politica.margem_desejada, politica.status_dado, "Margem operacional desejada")
+    : dadoPendente("Metas de rentabilidade sem vigência na data");
   const referencia = politica?.condicao_pagamento_referencia ?? null;
   const codigo = f.condicao && condicoes.some((c) => c.codigo === f.condicao) ? f.condicao : (referencia ?? condicoes[0]?.codigo ?? "");
   const baseMetas = politica?.base_custo ?? null;
@@ -251,9 +298,28 @@ export async function carregarDashboard(client: SupabaseClient, f: FiltrosPainel
     ranking: { ordem: f.ordem, codigos: produtos.map((p) => p.codigo) },
     alertas: r.alertas,
     faltantes: produtos.filter((p) => p.faltantes.length).map((p) => ({ produto: p.codigo, itens: p.faltantes })),
+    premissas: {
+      dataReferencia: f.data,
+      despesasFixas: premissa(rateio.despesasFixas),
+      faturamentoPrevisto: premissa(rateio.faturamentoPrevisto),
+      rateioDespesasFixas: premissa(rateio.percentual),
+      margemOperacionalDesejada: premissa(margemDesejada),
+    },
+    avisosInterpretacao: {
+      dadosFicticios: true,
+      resultadosSaoSimulacoes: true,
+      mediasAritmeticasSimplesNaoPonderadasPorVendas: true,
+      existeFaturamentoRealizado: false,
+      existeApuracaoDeLucroLiquido: false,
+      reajusteMedioEhRecomendacaoUniforme: false,
+      resultadoOperacionalEstimado: true,
+      efeitosBateriasUsadasValidados: false,
+      textos: AVISOS_INTERPRETACAO,
+    },
     hipoteses: HIPOTESES,
     limitacoes: [
-      ...LIMITACOES,
+      // A limitação genérica sobre bateria usada é substituída pela do dashboard (uma só menção).
+      ...LIMITACOES.filter((l) => !l.startsWith("Bateria usada")),
       "Sem dados de volume vendido: médias e contagens tratam cada bateria com o mesmo peso e não representam a rentabilidade global da empresa.",
       "Os eventuais efeitos econômicos da bateria usada ainda não foram validados e não entram nestes indicadores.",
     ],
