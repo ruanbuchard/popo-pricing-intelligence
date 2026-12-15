@@ -242,6 +242,25 @@ export function contextoSimulacao(a: AnaliseProduto): ContextoIA {
   return { tipo: "simulacao", titulo: `Simulação do produto ${cod}`, parametros, evidencias: e, ...c, alertas: [...c.alertas, ...volume] };
 }
 
+/**
+ * Fase 09 (F08-R01): fundamentos não numéricos citáveis pelo modelo.
+ * Hipóteses, pendências e alertas recebem ids estáveis (hipotese.1, pendencia.1,
+ * alerta.1) para que riscos e recomendações apoiados neles possam ser rastreados.
+ * Eles não substituem indicadores: um fato ou estimativa continua exigindo
+ * ao menos uma evidência numérica do motor.
+ */
+export type TipoFundamento = "hipotese" | "pendencia" | "alerta";
+export interface Fundamento {
+  id: string;
+  tipo: TipoFundamento;
+  texto: string;
+}
+
+export function fundamentosDoContexto(c: Pick<ContextoIA, "hipoteses" | "pendencias" | "alertas">): Fundamento[] {
+  const lista = (tipo: TipoFundamento, textos: string[]) => textos.map((texto, i) => ({ id: `${tipo}.${i + 1}`, tipo, texto }));
+  return [...lista("hipotese", c.hipoteses), ...lista("pendencia", c.pendencias), ...lista("alerta", c.alertas)];
+}
+
 /** Versão enviada ao modelo: só o necessário (sem valores brutos duplicados nem campos de interface). */
 export function contextoParaModelo(c: ContextoIA) {
   return {
@@ -251,9 +270,7 @@ export function contextoParaModelo(c: ContextoIA) {
     parametros: c.parametros,
     evidencias: c.evidencias.map((x) => ({ id: x.id, rotulo: x.rotulo, valor: x.exibicao, natureza: x.natureza, qualidade: x.status })),
     produtos: c.produtos,
-    alertas: c.alertas,
-    pendencias: c.pendencias,
-    hipoteses: c.hipoteses,
+    fundamentos: fundamentosDoContexto(c),
     limitacoes: c.limitacoes,
     avisos: c.avisos,
   };

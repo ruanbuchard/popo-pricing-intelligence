@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { Selo, SeloQualidade } from "@/components/ui/selo";
 import { cn } from "@/lib/utils";
-import type { Evidencia, ResultadoAnalise } from "@/modules/ia";
+import { type Evidencia, type Fundamento, type ResultadoAnalise, type SituacaoFundamento, fundamentosDoContexto } from "@/modules/ia";
 
 type Sucesso = Extract<ResultadoAnalise, { ok: true }>;
 
@@ -15,9 +15,12 @@ const PRIORIDADE = { alta: { tom: "vermelho", rotulo: "Prioridade alta" }, media
 const GRAVIDADE = { alta: { tom: "vermelho", rotulo: "Risco alto" }, media: { tom: "ambar", rotulo: "Risco médio" }, baixa: { tom: "neutro", rotulo: "Risco baixo" } } as const;
 const NATUREZA = { fato_simulado: "Simulado", estimativa: "Estimativa", premissa: "Premissa" } as const;
 
-function Evidencias({ ids, mapa }: { ids: string[]; mapa: Map<string, Evidencia> }) {
+const TIPO_FUNDAMENTO = { hipotese: "Hipótese", pendencia: "Pendência", alerta: "Alerta" } as const;
+
+function Evidencias({ ids, mapa, fundamentos }: { ids: string[]; mapa: Map<string, Evidencia>; fundamentos?: Map<string, Fundamento> }) {
   const itens = ids.map((id) => mapa.get(id)).filter((e): e is Evidencia => Boolean(e));
-  if (!itens.length) return null;
+  const base = ids.map((id) => fundamentos?.get(id)).filter((f): f is Fundamento => Boolean(f));
+  if (!itens.length && !base.length) return null;
   return (
     <ul className="mt-2 flex flex-col gap-1 border-l-2 border-primaria/30 pl-3" aria-label="Evidências oficiais">
       {itens.map((e) => (
@@ -28,8 +31,20 @@ function Evidencias({ ids, mapa }: { ids: string[]; mapa: Map<string, Evidencia>
           {e.status ? <SeloQualidade status={e.status} /> : null}
         </li>
       ))}
+      {base.map((f) => (
+        <li key={f.id} className="text-xs text-suave">
+          <span className="text-[11px] font-semibold uppercase tracking-wide">{TIPO_FUNDAMENTO[f.tipo]}:</span> {f.texto}
+        </li>
+      ))}
     </ul>
   );
+}
+
+/** Situação do fundamento de riscos e recomendações (Fase 09, F08-R01). */
+function SeloFundamento({ s }: { s: SituacaoFundamento | undefined }) {
+  if (s === "condicional") return <Selo tom="ambar">Condicionada a hipótese ou pendência</Selo>;
+  if (s === "sem_fundamento") return <Selo tom="vermelho">Sem fundamento identificado</Selo>;
+  return null;
 }
 
 function Secao({ titulo, icone, children }: { titulo: string; icone: ReactNode; children: ReactNode }) {
@@ -46,10 +61,13 @@ function Secao({ titulo, icone, children }: { titulo: string; icone: ReactNode; 
 
 export function RespostaIA({ r }: { r: Sucesso }) {
   const mapa = new Map(r.contexto.evidencias.map((e) => [e.id, e]));
+  const fund = new Map(fundamentosDoContexto(r.contexto).map((f) => [f.id, f]));
   const a = r.resposta;
   const ordem = { alta: 0, media: 1, baixa: 2 } as const;
-  const recomendacoes = [...a.recomendacoes].sort((x, y) => ordem[x.prioridade] - ordem[y.prioridade]);
-  const riscos = [...a.riscos].sort((x, y) => ordem[x.gravidade] - ordem[y.gravidade]);
+  const recomendacoes = a.recomendacoes
+    .map((x, i) => ({ ...x, situacao: r.verificacao.situacaoRecomendacoes[i] }))
+    .sort((x, y) => ordem[x.prioridade] - ordem[y.prioridade]);
+  const riscos = a.riscos.map((x, i) => ({ ...x, situacao: r.verificacao.situacaoRiscos[i] })).sort((x, y) => ordem[x.gravidade] - ordem[y.gravidade]);
   return (
     <div className="flex min-w-0 flex-col gap-6" aria-label="Análise gerada por IA">
       <div className="flex flex-wrap items-center gap-2 text-xs text-suave">
@@ -100,10 +118,11 @@ export function RespostaIA({ r }: { r: Sucesso }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <Selo tom={GRAVIDADE[x.gravidade].tom}>{GRAVIDADE[x.gravidade].rotulo}</Selo>
                   {x.produtos.map((c) => <Selo key={c}>{c}</Selo>)}
+                  <SeloFundamento s={x.situacao} />
                 </div>
                 <p className="mt-2 text-sm font-semibold">{x.titulo}</p>
                 <p className="mt-1 text-sm text-texto/85">{x.descricao}</p>
-                <Evidencias ids={x.evidencias} mapa={mapa} />
+                <Evidencias ids={x.evidencias} mapa={mapa} fundamentos={fund} />
               </Card>
             ))}
           </div>
@@ -119,11 +138,12 @@ export function RespostaIA({ r }: { r: Sucesso }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold tabular-nums text-suave">{i + 1}.</span>
                     <Selo tom={PRIORIDADE[x.prioridade].tom}>{PRIORIDADE[x.prioridade].rotulo}</Selo>
+                    <SeloFundamento s={x.situacao} />
                   </div>
                   <p className="mt-2 text-sm font-semibold">{x.acao}</p>
                   <p className="mt-1 text-sm text-texto/85">{x.justificativa}</p>
                   {x.condicoes ? <p className="mt-1 text-xs text-suave">Condições: {x.condicoes}</p> : null}
-                  <Evidencias ids={x.evidencias} mapa={mapa} />
+                  <Evidencias ids={x.evidencias} mapa={mapa} fundamentos={fund} />
                 </Card>
               </li>
             ))}
@@ -160,7 +180,7 @@ export function RespostaIA({ r }: { r: Sucesso }) {
                   <div key={i} className="p-4 text-sm">
                     <p className="font-semibold">{x.titulo}</p>
                     <p className="mt-1 text-texto/85">{x.descricao}</p>
-                    <Evidencias ids={x.evidencias} mapa={mapa} />
+                    <Evidencias ids={x.evidencias} mapa={mapa} fundamentos={fund} />
                   </div>
                 ))}
               </Card>
@@ -180,6 +200,23 @@ export function RespostaIA({ r }: { r: Sucesso }) {
           ) : null}
         </div>
       </div>
+
+      {r.verificacao.naoValidados.length ? (
+        <Secao titulo="Afirmações não validadas" icone={<TriangleAlert className="size-4 text-atencao" aria-hidden />}>
+          <Card className="divide-y divide-borda border-atencao/30">
+            <p className="px-4 py-3 text-xs text-suave">
+              A IA escreveu estas afirmações sem uma evidência oficial adequada. Elas não são constatações validadas pelo motor financeiro.
+            </p>
+            {r.verificacao.naoValidados.map((x, i) => (
+              <div key={i} className="p-4 text-sm">
+                <Selo tom="ambar">Não validada</Selo>
+                <p className="mt-1.5 text-texto/85">{x.texto}</p>
+                <p className="mt-1 text-xs text-suave">Motivo: {x.motivo}.</p>
+              </div>
+            ))}
+          </Card>
+        </Secao>
+      ) : null}
 
       {a.hipoteses.length || a.limitacoes.length ? (
         <Card className="p-5 text-sm">

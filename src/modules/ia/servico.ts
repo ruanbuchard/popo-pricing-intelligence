@@ -15,7 +15,7 @@ import { reservar } from "./limites";
 import { PERGUNTA_PADRAO, TAMANHO_MAXIMO_PERGUNTA } from "./constantes";
 import { PROMPT_VERSAO, montarPedido } from "./prompt";
 import { ErroProvedor, type ProvedorIA, type UsoTokens } from "./provedor";
-import { validarResposta } from "./validacao";
+import { type ResultadoValidacao, validarResposta } from "./validacao";
 import { z } from "zod";
 
 export const esquemaPedido = z.object({
@@ -58,8 +58,9 @@ export type ResultadoAnalise =
       tipo: TipoContexto;
       pergunta: string;
       resposta: RespostaAnalista;
-      contexto: Pick<ContextoIA, "titulo" | "parametros" | "evidencias" | "produtos" | "avisos">;
+      contexto: Pick<ContextoIA, "titulo" | "parametros" | "evidencias" | "produtos" | "avisos" | "hipoteses" | "pendencias" | "alertas">;
       avisosValidacao: string[];
+      verificacao: Pick<ResultadoValidacao, "naoValidados" | "situacaoRiscos" | "situacaoRecomendacoes">;
       meta: MetaAnalise;
     }
   | { ok: false; codigo: CodigoFalha; mensagem: string };
@@ -184,14 +185,26 @@ export async function executarAnalise(entrada: unknown, d: DependenciasAnalise):
       ...tokens,
       referenciasInvalidas: v.referenciasInvalidas.length,
       numerosNaoEncontrados: v.numerosNaoEncontrados.length,
+      naoValidados: v.naoValidados.length,
+      itensSemEvidencia: v.itensSemEvidencia,
     });
     return {
       ok: true,
       tipo: pedido.tipo,
       pergunta,
       resposta: v.resposta,
-      contexto: { titulo: contexto.titulo, parametros: contexto.parametros, evidencias: contexto.evidencias, produtos: contexto.produtos, avisos: contexto.avisos },
+      contexto: {
+        titulo: contexto.titulo,
+        parametros: contexto.parametros,
+        evidencias: contexto.evidencias,
+        produtos: contexto.produtos,
+        avisos: contexto.avisos,
+        hipoteses: contexto.hipoteses,
+        pendencias: contexto.pendencias,
+        alertas: contexto.alertas,
+      },
       avisosValidacao: v.avisos,
+      verificacao: { naoValidados: v.naoValidados, situacaoRiscos: v.situacaoRiscos, situacaoRecomendacoes: v.situacaoRecomendacoes },
       meta,
     };
   } finally {

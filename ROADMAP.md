@@ -17,7 +17,7 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 06.2 | Precificação por modalidade de recebimento | Concluída, em produção (v0.5.0) |
 | 07 | Dashboard de inteligência financeira | Concluída, em produção (v0.5.0) |
 | 08 | Analista financeiro integrado à OpenAI API ([OPENAI.md](docs/OPENAI.md)) | Concluída em homologação (v0.6.0); IA desligada em produção |
-| 09 | Homologação final do MVP | Planejada |
+| 09 | Homologação final do MVP | Em homologação (v0.9.0, candidata ao MVP) |
 | 10 | DRE gerencial projetada e inteligência de lucratividade | Planejada (depende de autorização) |
 | 11 | Rentabilidade e investimentos (capital investido, ROI, payback) | Planejada (depende de autorização) |
 | 12 | Implantação empresarial e validação dos dados reais | Planejada (depende de autorização) |
@@ -32,7 +32,7 @@ Legenda das situações: **planejada** (só documentada), **implementada** (no c
 | --- | --- | --- | --- |
 | P0 | Concluir a integração com a OpenAI (avaliação real em homologação) | 08 | Implementada e publicada em homologação; avaliação real em andamento |
 | P0 | Taxas de recebimento dentro de Despesas variáveis (seção financeira), sem item próprio no menu | 08 | Implementada e testada; publicação em homologação no PR do realinhamento |
-| P0 | Homologação final do MVP | 09 | Planejada |
+| P0 | Homologação final do MVP | 09 | Em homologação (v0.9.0) |
 | P1 | DRE gerencial projetada (segmento de baterias, dados fictícios) | 10 | Planejada |
 | P1 | Simulador de resultado empresarial (cenário inicial × simulado) | 10 | Planejada |
 | P1 | Ponto de equilíbrio mensal com margem global informada ou derivada do mix | 10 | Planejada |

@@ -116,20 +116,30 @@ export function provedorSimulado(): ProvedorIA {
     async gerar(p) {
       await new Promise((r) => setTimeout(r, 300));
       const dados = /<CONTEXTO_FINANCEIRO>\n([\s\S]*)\n<\/CONTEXTO_FINANCEIRO>/.exec(p.pedido.entrada)?.[1] ?? "{}";
-      const ctx = JSON.parse(dados) as { evidencias?: Array<{ id: string; valor: string }>; produtos?: Array<{ codigo: string }>; pendencias?: string[] };
+      const ctx = JSON.parse(dados) as { evidencias?: Array<{ id: string; valor: string }>; produtos?: Array<{ codigo: string }>; fundamentos?: Array<{ id: string; tipo: string; texto: string }> };
       const evid = ctx.evidencias ?? [];
       const prim = evid.slice(0, 2).map((e) => e.id);
+      // Fase 09: exercita na interface a recomendação condicionada a hipótese e a afirmação não validada.
+      const hipotese = (ctx.fundamentos ?? []).find((f) => f.tipo === "hipotese");
       const resposta = {
         resumoExecutivo: "RESPOSTA SIMULADA (mock de testes, não gerada pela OpenAI). Este texto existe só para testar a interface.",
         respostaPergunta: "Resposta simulada para testes de interface. Nenhum modelo de IA foi consultado.",
         foraDoContexto: false,
-        fatos: prim.length ? [{ texto: `Valor oficial de referência: ${evid[0]!.valor}.`, evidencias: [prim[0]!] }] : [],
+        fatos: [
+          ...(prim.length ? [{ texto: `Valor oficial de referência: ${evid[0]!.valor}.`, evidencias: [prim[0]!] }] : []),
+          { texto: "Afirmação simulada sem evidência, para testar a verificação automática.", evidencias: [] },
+        ],
         estimativas: [],
         hipoteses: [{ texto: "Hipótese simulada para teste de interface." }],
         riscos: [{ titulo: "Risco simulado", descricao: "Item de teste da interface.", gravidade: "alta", produtos: (ctx.produtos ?? []).slice(0, 1).map((x) => x.codigo), evidencias: prim }],
         oportunidades: [],
-        recomendacoes: [{ prioridade: "alta", acao: "Ação simulada de teste.", justificativa: "Teste da interface.", evidencias: prim, condicoes: "Resposta simulada." }],
-        dadosPendentes: (ctx.pendencias ?? []).slice(0, 2).map((x) => ({ item: x, impacto: "Indicadores ficam pendentes." })),
+        recomendacoes: [
+          { prioridade: "alta", acao: "Ação simulada de teste.", justificativa: "Teste da interface.", evidencias: prim, condicoes: "Resposta simulada." },
+          ...(hipotese
+            ? [{ prioridade: "media", acao: "Ação simulada apoiada em hipótese.", justificativa: "Teste da interface.", evidencias: [hipotese.id], condicoes: "Confirmar a hipótese." }]
+            : []),
+        ],
+        dadosPendentes: (ctx.fundamentos ?? []).filter((f) => f.tipo === "pendencia").slice(0, 2).map((x) => ({ item: x.texto, impacto: "Indicadores ficam pendentes." })),
         limitacoes: ["Resposta simulada (mock): não use para decisões."],
       };
       return { tipo: "ok", texto: JSON.stringify(resposta), requestId: "mock", respostaId: "mock", modelo: "mock", uso: usoVazio };

@@ -4,6 +4,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [0.9.0] - 2026-12-15 (candidata ao MVP, somente homologação)
+
+### Fase 09: homologação final do MVP
+
+- **Validação de evidências (F08-R01):** hipóteses, pendências e alertas ganham ids citáveis (`hipotese.N`, `pendencia.N`, `alerta.N`); fatos e estimativas sem indicador oficial, ou que falam de um produto citando indicadores de outro, saem das constatações e aparecem em "Afirmações não validadas"; riscos e recomendações mostram se estão fundamentados em indicadores, condicionados a hipótese ou pendência, ou sem fundamento; cada número precisa vir das evidências citadas pelo próprio item e, se não vier, é trocado por "[valor não confirmado]". Prompt `analista-financeiro-v1.1.0`.
+- **Processamento (F08-R04):** a tela mostra o tempo decorrido e a etapa da análise; continuam o bloqueio de pedidos duplicados, o timeout e as mensagens de indisponibilidade.
+- **Testes:** 10 testes novos de validação, 1 teste de interface da verificação e roteiro de homologação funcional com 18 fluxos (Administrador e Gestor), com capturas em `docs/evidencias/fase-09`.
+- **Documentação:** README de portfólio, `docs/DEMO_SCRIPT.md`, `docs/GUIA_TECNICO_PRODUCT_OWNER.md` e controle de consumo em `docs/OPENAI.md`.
+- Nenhuma migration. Produção continua na v0.5.0, sem IA.
+
 ### Realinhamento da inteligência financeira (15/12/2026)
 
 - Taxas de recebimento deixam de ser item próprio no menu e passam à tela **Despesas variáveis**, em duas seções: operacionais (comissão, garantia) e financeiras (taxas por modalidade de recebimento). Mesmas tabelas, vigências, qualidade e cálculos; o endereço antigo redireciona para a seção financeira.

@@ -14,7 +14,7 @@ A Fase 08 entrega um analista que interpreta os indicadores do motor financeiro.
 2. **Responses API com Structured Outputs** (`text.format` com JSON Schema estrito gerado pelo Zod). O servidor valida de novo com Zod e aplica limites de tamanho.
 3. **Contexto montado no servidor** a partir dos filtros, com a sessão do usuário (RLS). Cada indicador vira uma evidência com id estável. O modelo cita ids; o servidor descarta ids e produtos inexistentes e avisa sobre números que não constam do contexto. A interface mostra os valores oficiais a partir do contexto.
 4. **Sem ferramentas, sem memória e sem armazenamento**: `store: false`, nenhuma `tool`, nenhum histórico de conversa, nenhuma migration nova.
-5. **Prompt versionado** (`analista-financeiro-v1.0.0`), registrado em cada análise.
+5. **Prompt versionado** (`analista-financeiro-v1.0.0` na Fase 08, `v1.1.0` na Fase 09), registrado em cada análise.
 6. **Controles de consumo proporcionais ao MVP**: análise só por clique, uma por vez por usuário, limite por hora e por dia em memória, `max_output_tokens`, timeout, `maxRetries: 0` e orçamento no projeto da OpenAI.
 7. **Segregação**: em produção, a IA só liga com `AI_PRODUCAO_AUTORIZADA=true` (não configurado nesta fase). O provedor simulado só é aceito em `development`.
 8. **Modelo**: `gpt-6.1-terra` com raciocínio `low`, configurável por `OPENAI_MODEL`.

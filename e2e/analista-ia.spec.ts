@@ -29,6 +29,21 @@ test.describe("Analista de IA (Gestor, provedor simulado)", () => {
     await expect(page.getByRole("button", { name: "Nova análise" })).toBeVisible();
   });
 
+  test("verificação de evidências: afirmação sem evidência sai das constatações e hipótese aparece como condição", async ({ page }) => {
+    await page.goto(`/?${D}`);
+    const secao = page.getByRole("region", { name: "Analista de IA" });
+    await secao.getByRole("button", { name: "Analisar com IA" }).click();
+    // Durante o processamento, a tela informa a etapa e o tempo decorrido.
+    await expect(page.getByRole("status").filter({ hasText: "Analisando os indicadores" })).toBeVisible();
+    const resposta = page.getByLabel("Análise gerada por IA");
+    await expect(resposta).toBeVisible({ timeout: 20_000 });
+    const naoValidadas = resposta.getByRole("region", { name: "Afirmações não validadas" });
+    await expect(naoValidadas).toContainText("Afirmação simulada sem evidência");
+    await expect(resposta.getByRole("region", { name: "Constatações" })).not.toContainText("Afirmação simulada sem evidência");
+    await expect(resposta.getByText("Condicionada a hipótese ou pendência")).toBeVisible();
+    await expect(resposta.getByText(/^Hipótese:/).first()).toBeVisible();
+  });
+
   test("precificação e simulador têm o botão do analista", async ({ page }) => {
     await page.goto(`/inteligencia/precificacao?produto=${VOL60}&${D}`);
     await page.getByRole("button", { name: "Analisar este produto com IA" }).click();

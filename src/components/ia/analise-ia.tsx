@@ -5,7 +5,7 @@
  * explícito; o botão fica bloqueado enquanto a análise roda.
  */
 import { Bot, LoaderCircle, RotateCcw } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Botao } from "@/components/ui/botao";
 import { Card } from "@/components/ui/card";
 import type { ResultadoAnalise, TipoContexto } from "@/modules/ia";
@@ -44,18 +44,36 @@ export function useAnaliseIA() {
   return { resultado, pendente, analisar, limpar: () => setResultado(null) };
 }
 
+/** Fase 09 (F08-R04): mostra o tempo decorrido e a etapa, porque uma análise real leva de 20 a 40 segundos. */
+function Processando() {
+  const [segundos, setSegundos] = useState(0);
+  useEffect(() => {
+    const inicio = Date.now();
+    const id = setInterval(() => setSegundos(Math.floor((Date.now() - inicio) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const etapa =
+    segundos < 3
+      ? "Reunindo os indicadores oficiais calculados pelo motor…"
+      : segundos < 45
+        ? "A IA está interpretando os indicadores. Análises reais costumam levar de 20 a 40 segundos."
+        : "Ainda processando. Se passar de um minuto, a análise é encerrada e você pode tentar de novo.";
+  return (
+    <Card className="flex items-center gap-3 p-5 text-sm" role="status" aria-live="polite" aria-busy="true">
+      <LoaderCircle className="size-5 animate-spin text-primaria" aria-hidden />
+      <div>
+        <p className="font-semibold">
+          Analisando os indicadores… <span className="tabular-nums font-normal text-suave" aria-hidden>{segundos} s</span>
+        </p>
+        <p className="text-xs text-suave">{etapa}</p>
+        <p className="mt-1 text-xs text-suave">Os números já foram calculados pelo sistema. Você pode continuar consultando a tela enquanto isso.</p>
+      </div>
+    </Card>
+  );
+}
+
 export function EstadoAnalise({ resultado, pendente, onNova }: { resultado: ResultadoAnalise | null; pendente: boolean; onNova?: () => void }) {
-  if (pendente) {
-    return (
-      <Card className="flex items-center gap-3 p-5 text-sm" role="status" aria-live="polite">
-        <LoaderCircle className="size-5 animate-spin text-primaria" aria-hidden />
-        <div>
-          <p className="font-semibold">Analisando os indicadores…</p>
-          <p className="text-xs text-suave">O motor já calculou os números; a IA está interpretando. Pode levar até um minuto.</p>
-        </div>
-      </Card>
-    );
-  }
+  if (pendente) return <Processando />;
   if (!resultado) return null;
   if (!resultado.ok) {
     return (
