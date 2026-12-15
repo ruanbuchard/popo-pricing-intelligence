@@ -1,7 +1,7 @@
 import type { Papel } from "@/lib/auth";
 
 export type IconeNav =
-  | "dashboard" | "precificacao" | "simulador" | "ia" | "baterias" | "fornecedores" | "custos"
+  | "dashboard" | "precificacao" | "simulador" | "dre" | "ia" | "baterias" | "fornecedores" | "custos"
   | "tributos" | "variaveis" | "fixas" | "pagamento" | "usadas" | "politica" | "auditoria" | "configuracoes";
 
 export interface ItemNav {
@@ -23,6 +23,7 @@ export const NAVEGACAO: { grupo: string; itens: ItemNav[] }[] = [
     itens: [
       { rotulo: "Precificação", href: "/inteligencia/precificacao", icone: "precificacao", papeis: FIN },
       { rotulo: "Simulador financeiro", href: "/inteligencia/simulador", icone: "simulador", papeis: FIN },
+      { rotulo: "DRE gerencial", href: "/inteligencia/dre", icone: "dre", papeis: FIN },
       { rotulo: "Analista IA", href: "/inteligencia/analista-ia", icone: "ia", papeis: FIN },
     ],
   },

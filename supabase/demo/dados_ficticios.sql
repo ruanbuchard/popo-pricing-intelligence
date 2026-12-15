@@ -162,3 +162,55 @@ insert into public.regras_bateria_usada (id, categoria_devolucao_id, adicional_s
  ('d0000000-0000-0000-0004-00000000c004', 'd0000000-0000-0000-0000-00000000c004', 80.0000, 80.0000, 0.150000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao'),
  ('d0000000-0000-0000-0004-00000000c005', 'd0000000-0000-0000-0000-00000000c005', 100.0000, 95.0000, 0.150000, '2026-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-01-01', 'Carga de demonstracao')
 on conflict do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Fase 10: custo efetivo detalhado, despesa variavel em reais e projecoes.
+-- Tudo comeca em 01/01/2027, para preservar os cenarios da v0.9.0 na data
+-- padrao da demonstracao (14/12/2026).
+-- ---------------------------------------------------------------------------
+-- VOL-60: 350,00 + frete 8,00 + tributos nao recuperaveis 5,00 + outras 2,00 - desconto 10,00 = 355,00.
+insert into public.custos_aquisicao (id, produto_id, fornecedor_id, vigencia_inicio, custo_unitario, valor_mercadoria, frete,
+  tributos_nao_recuperaveis, outras_despesas_aquisicao, desconto_fornecedor, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0010-00000000a003', 'd0000000-0000-0000-0000-00000000a003', 'd0000000-0000-0000-0000-00000000f001', '2027-01-01',
+  355.0000, 350.0000, 8.0000, 5.0000, 2.0000, 10.0000, 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-12-15', 'Carga de demonstracao')
+on conflict do nothing;
+
+insert into public.despesas_variaveis_unitarias (id, nome, valor_unitario, vigencia_inicio, status_dado, origem, data_referencia, responsavel) values
+ ('d0000000-0000-0000-0010-000000008101', 'Embalagem e etiqueta', 1.5000, '2027-01-01', 'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-12-15', 'Carga de demonstracao')
+on conflict do nothing;
+
+-- Projecao agregada informada pelo gestor (cenario de referencia da Fase 10).
+-- Nao decorre dos produtos do catalogo: e um conjunto de valores digitados.
+insert into public.projecoes_resultado (id, codigo, nome, competencia, modo, receita_bruta, descontos, tributos, cmv,
+  despesas_variaveis, taxas_financeiras, despesas_fixas, status_dado, origem, data_referencia, responsavel, observacoes) values
+ ('d0000000-0000-0000-0010-00000000d001', 'REF-2027-01', 'Cenário de referência (valores agregados)', '2027-01-01', 'consolidado',
+  200000.0000, 0, 20000.0000, 119000.0000, 6000.0000, 5000.0000, 30000.0000,
+  'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-12-15', 'Carga de demonstracao',
+  'Projeção agregada informada. Não representa resultado realizado.'),
+ ('d0000000-0000-0000-0010-00000000d002', 'MIX-2027-01', 'Composição prevista de vendas', '2027-01-01', 'composicao',
+  null, null, null, null, null, null, null,
+  'ficticia', 'Carga de demonstracao (dados sinteticos)', '2026-12-15', 'Carga de demonstracao',
+  'Preços e custos vigentes na competência; despesas fixas do segmento vigentes.')
+on conflict do nothing;
+
+-- Itens: preco e custo vazios = tabela e custo efetivo vigentes na competencia.
+insert into public.projecao_itens (id, projecao_id, produto_id, quantidade, desconto) values
+ ('d0000000-0000-0000-0011-00000000a001', 'd0000000-0000-0000-0010-00000000d002', 'd0000000-0000-0000-0000-00000000a001', 80, 0),
+ ('d0000000-0000-0000-0011-00000000a002', 'd0000000-0000-0000-0010-00000000d002', 'd0000000-0000-0000-0000-00000000a002', 60, 0),
+ ('d0000000-0000-0000-0011-00000000a003', 'd0000000-0000-0000-0010-00000000d002', 'd0000000-0000-0000-0000-00000000a003', 120, 0.03),
+ ('d0000000-0000-0000-0011-00000000a004', 'd0000000-0000-0000-0010-00000000d002', 'd0000000-0000-0000-0000-00000000a004', 40, 0),
+ ('d0000000-0000-0000-0011-00000000a005', 'd0000000-0000-0000-0010-00000000d002', 'd0000000-0000-0000-0000-00000000a005', 50, 0),
+ ('d0000000-0000-0000-0011-00000000a006', 'd0000000-0000-0000-0010-00000000d002', 'd0000000-0000-0000-0000-00000000a006', 20, 0),
+ ('d0000000-0000-0000-0011-00000000a007', 'd0000000-0000-0000-0010-00000000d002', 'd0000000-0000-0000-0000-00000000a007', 25, 0),
+ ('d0000000-0000-0000-0011-00000000a009', 'd0000000-0000-0000-0010-00000000d002', 'd0000000-0000-0000-0000-00000000a009', 30, 0),
+ ('d0000000-0000-0000-0011-00000000a010', 'd0000000-0000-0000-0010-00000000d002', 'd0000000-0000-0000-0000-00000000a010', 30, 0)
+on conflict do nothing;
+
+insert into public.projecao_modalidades (id, projecao_id, condicao_codigo, participacao) values
+ ('d0000000-0000-0000-0012-00000000e001', 'd0000000-0000-0000-0010-00000000d002', 'PIX', 0.35),
+ ('d0000000-0000-0000-0012-00000000e002', 'd0000000-0000-0000-0010-00000000d002', 'DEBITO', 0.15),
+ ('d0000000-0000-0000-0012-00000000e003', 'd0000000-0000-0000-0010-00000000d002', 'CREDITO-VISTA', 0.20),
+ ('d0000000-0000-0000-0012-00000000e004', 'd0000000-0000-0000-0010-00000000d002', 'CREDITO-3X', 0.15),
+ ('d0000000-0000-0000-0012-00000000e005', 'd0000000-0000-0000-0010-00000000d002', 'CREDITO-6X', 0.10),
+ ('d0000000-0000-0000-0012-00000000e006', 'd0000000-0000-0000-0010-00000000d002', 'CREDITO-10X', 0.05)
+on conflict do nothing;

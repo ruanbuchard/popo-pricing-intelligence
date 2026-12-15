@@ -49,7 +49,7 @@ describe.skipIf(!ativo)("Fase 07: dashboard com o Supabase local", () => {
     expect(p.ranking.codigos[0]).toBe("KRO-60E");
     // Texto decimal sem perda de precisão (não é number).
     expect(typeof i.margemContribuicaoMedia.valor).toBe("string");
-    expect(p.versaoMotor).toBe("1.6.0");
+    expect(p.versaoMotor).toBe("1.7.0");
     // Uma única menção à bateria usada: a limitação de validação dos efeitos econômicos.
     expect(p.limitacoes.filter((l) => /bateria usada/i.test(l))).toEqual([
       "Os eventuais efeitos econômicos da bateria usada ainda não foram validados e não entram nestes indicadores.",

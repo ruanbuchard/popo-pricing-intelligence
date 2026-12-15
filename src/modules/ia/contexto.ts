@@ -8,9 +8,10 @@
  */
 import type { DashboardConsolidado } from "@/modules/analise/painel";
 import type { AnaliseProduto, CenarioDesconto } from "@/modules/analise/precificacao";
+import type { AnaliseDRE, DRETexto } from "@/modules/analise/resultado";
 import { CLASSIFICACOES, type StatusDado, formatarMarkup, formatarMoeda, formatarPercentual } from "@/modules/pricing-engine";
 
-export type TipoContexto = "catalogo" | "produto" | "simulacao";
+export type TipoContexto = "catalogo" | "produto" | "simulacao" | "dre";
 export type Unidade = "moeda" | "percentual" | "quantidade" | "multiplicador" | "texto";
 /** fato_simulado: resultado do motor com os dados cadastrados; estimativa: depende de previsão (rateio); premissa: parâmetro cadastrado. */
 export type Natureza = "fato_simulado" | "estimativa" | "premissa";
@@ -249,6 +250,110 @@ export function contextoSimulacao(a: AnaliseProduto): ContextoIA {
  * Eles não substituem indicadores: um fato ou estimativa continua exigindo
  * ao menos uma evidência numérica do motor.
  */
+// ---------------------------------------------------------------------------
+// Fase 10: DRE gerencial projetada, simulação empresarial e sensibilidade.
+// ---------------------------------------------------------------------------
+
+/** Avisos obrigatórios do contexto de DRE: projeção mensal fictícia, não resultado realizado. */
+export const AVISOS_DRE = [
+  "Todos os dados são fictícios, criados para demonstração. Não representam a Popô Baterias.",
+  "A DRE é uma projeção gerencial mensal do segmento de baterias, não um resultado realizado nem uma demonstração contábil formal.",
+  "Não há lucro líquido: faltam despesas financeiras, outras receitas e impostos sobre o lucro.",
+  "Os percentuais gerenciais são sobre o faturamento (receita bruta menos descontos); há também percentuais sobre a receita líquida.",
+  "O ponto de equilíbrio pressupõe a mesma composição de vendas e a mesma estrutura de custos da projeção. É diferente do preço de equilíbrio de cada bateria.",
+  "Os efeitos econômicos das baterias usadas ainda não foram validados e não entram nos indicadores.",
+];
+
+const NOME_INDICADOR: Record<string, { rotulo: string; unidade: Unidade }> = {
+  faturamento: { rotulo: "Faturamento projetado (receita bruta menos descontos)", unidade: "moeda" },
+  margemContribuicao: { rotulo: "Margem de contribuição global projetada (R$)", unidade: "moeda" },
+  margemContribuicaoPercentual: { rotulo: "Margem de contribuição global (% do faturamento)", unidade: "percentual" },
+  lucroBrutoPercentualReceitaLiquida: { rotulo: "Lucro bruto (% da receita líquida)", unidade: "percentual" },
+  resultadoOperacional: { rotulo: "Resultado operacional projetado (R$)", unidade: "moeda" },
+  margemOperacional: { rotulo: "Margem operacional projetada (% do faturamento)", unidade: "percentual" },
+  pontoEquilibrio: { rotulo: "Ponto de equilíbrio mensal (faturamento)", unidade: "moeda" },
+  margemSeguranca: { rotulo: "Margem de segurança (R$)", unidade: "moeda" },
+  margemSegurancaPercentual: { rotulo: "Margem de segurança (% do faturamento)", unidade: "percentual" },
+};
+
+function evidenciasDRE(d: DRETexto, prefixo: string, rotuloPrefixo: string): Evidencia[] {
+  const e: Evidencia[] = [];
+  for (const l of d.linhas) {
+    const rot = `${rotuloPrefixo}${l.rotulo.replace(/^\(?[−=+]\)?\s*/, "").replace(/^= /, "")}`;
+    e.push(ev(`${prefixo}.linha.${l.chave}`, rot, l.valor, "moeda", "estimativa", l.status));
+    if (l.chave !== "faturamento" && l.chave !== "receitaBruta") {
+      e.push(ev(`${prefixo}.linha.${l.chave}.percentualFaturamento`, `${rot} (% do faturamento)`, l.percentualFaturamento, "percentual", "estimativa", l.status));
+    }
+    if (["lucroBruto", "margemContribuicao", "resultadoOperacional", "cmv"].includes(l.chave)) {
+      e.push(ev(`${prefixo}.linha.${l.chave}.percentualReceitaLiquida`, `${rot} (% da receita líquida)`, l.percentualReceitaLiquida, "percentual", "estimativa", l.status));
+    }
+  }
+  for (const [k, ind] of Object.entries(d.indicadores)) {
+    const n = NOME_INDICADOR[k];
+    if (!n || k === "faturamento" || k === "margemContribuicao" || k === "resultadoOperacional") continue;
+    e.push(ev(`${prefixo}.indicador.${k}`, `${rotuloPrefixo}${n.rotulo}`, ind.valor, n.unidade, "estimativa", ind.qualidade.status));
+  }
+  return e;
+}
+
+export function contextoDRE(a: AnaliseDRE): ContextoIA {
+  const p = a.projecao;
+  const e = evidenciasDRE(a.dre, "dre", "");
+  for (const s of a.sensibilidade) {
+    if (s.codigo === "base") continue;
+    const b = `sensibilidade.${s.codigo}`;
+    e.push(
+      ev(`${b}.resultadoOperacional`, `Cenário "${s.rotulo}": resultado operacional`, s.resultadoOperacional, "moeda", "estimativa"),
+      ev(`${b}.margemOperacional`, `Cenário "${s.rotulo}": margem operacional`, s.margemOperacional, "percentual", "estimativa"),
+      ev(`${b}.margemSegurancaPercentual`, `Cenário "${s.rotulo}": margem de segurança`, s.margemSegurancaPercentual, "percentual", "estimativa"),
+    );
+  }
+  const parametros = [
+    { rotulo: "Projeção", valor: `${p.codigo} · ${p.nome}` },
+    { rotulo: "Competência", valor: dataBR(p.competencia).slice(3) },
+    {
+      rotulo: "Modo",
+      valor: p.modo === "consolidado" ? "Projeção agregada informada pelo gestor (não decorre do catálogo)" : "Composição prevista de vendas (quantidades × preços e custos vigentes)",
+    },
+    { rotulo: "Despesas fixas", valor: a.criterioDespesasFixas },
+  ];
+  const alertas = [...a.dre.avisos, ...a.dre.erros];
+  for (const [k, ind] of Object.entries(a.dre.indicadores)) if (ind.motivo) alertas.push(`${NOME_INDICADOR[k]?.rotulo ?? k}: ${ind.motivo}`);
+  if (a.simulacao) {
+    parametros.push({ rotulo: "Simulação", valor: a.simulacao.premissas.join(" ") || "Sem variações" });
+    for (const d of a.simulacao.diferencas) {
+      const u: Unidade = d.emPontosPercentuais ? "percentual" : "moeda";
+      e.push(
+        ev(`simulacao.${d.chave}.simulado`, `Cenário simulado: ${d.rotulo.toLowerCase()}`, d.simulado, u, "estimativa"),
+        ev(`simulacao.${d.chave}.diferenca`, `Diferença simulado − inicial: ${d.rotulo.toLowerCase()}${d.emPontosPercentuais ? " (pontos percentuais)" : ""}`, d.diferenca, u, "estimativa"),
+      );
+    }
+    alertas.push(...a.simulacao.erros);
+  }
+  const pendencias = [...new Set(a.dre.linhas.flatMap((l) => l.faltantes))];
+  const hipoteses = [
+    "Projeção mensal fictícia: quantidades, preços e despesas previstos não são vendas realizadas.",
+    "Nas simulações e na sensibilidade, despesas variáveis e taxas acompanham o faturamento; preço e volume não se influenciam automaticamente.",
+    ...(p.modo === "composicao" ? ["A composição das modalidades de recebimento informada se mantém no mês."] : []),
+  ];
+  return {
+    tipo: "dre",
+    titulo: `DRE gerencial projetada ${p.codigo}`,
+    versaoMotor: `DRE ${a.versao}`,
+    parametros,
+    evidencias: e,
+    produtos: [],
+    alertas,
+    pendencias,
+    hipoteses,
+    limitacoes: [
+      "Sem ROI, payback ou rentabilidade sobre o capital nesta fase.",
+      "Outras atividades e serviços da empresa não entram: só o segmento de baterias.",
+    ],
+    avisos: AVISOS_DRE,
+  };
+}
+
 export type TipoFundamento = "hipotese" | "pendencia" | "alerta";
 export interface Fundamento {
   id: string;

@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [0.10.0] - 2026-12-16 (somente homologação)
+
+### Fase 10: DRE gerencial e inteligência de lucratividade
+
+- **Custo efetivo de aquisição:** componentes opcionais (mercadoria, frete, seguro, tributos não recuperáveis, outras despesas, desconto, bonificação, créditos); o servidor soma e o banco confere. Custos consolidados continuam valendo.
+- **Despesas variáveis em reais por unidade:** nova seção em Despesas variáveis; somam-se ao custo na precificação (motor 1.7.0). Sem elas, os cenários da v0.9.0 não mudam.
+- **DRE gerencial projetada** (`/inteligencia/dre`): modo agregado e modo por composição de vendas, % do faturamento e da receita líquida, origem e qualidade de cada linha, margem global, resultado operacional, ponto de equilíbrio mensal e margem de segurança.
+- **Simulador de resultado empresarial**, **análise de sensibilidade** (8 cenários) e **evolução registrada dos custos**.
+- **Analista IA:** contexto da DRE, perguntas rápidas próprias, prompt `analista-financeiro-v1.2.0` e 6 casos novos de avaliação real.
+- **Banco:** migration aditiva `20261216100000_fase10_custo_efetivo_e_projecoes.sql` com RLS, auditoria e 20 testes pgTAP.
+- **Testes:** cenário obrigatório 200 mil e casos-limite no motor, validação do cadastro, contexto da IA e 8 testes de interface.
+- Produção continua na v0.5.0. Fase 11 não iniciada.
+
 ### Encerramento do MVP demonstrável (15/12/2026)
 
 - Registro do encerramento do MVP v0.9.0 no roadmap e no README. Pré-release v0.9.0 marcada no commit `e3f2716` (homologação). Produção continua na v0.5.0, sem IA. Fases 10 a 12 seguem planejadas, sem início automático.

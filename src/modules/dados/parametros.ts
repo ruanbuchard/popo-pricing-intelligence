@@ -10,6 +10,7 @@ import {
   type Dado,
   type EntradasPreco,
   calcularPercentualFixo,
+  custoComDespesasUnitarias,
   dadoPendente,
   somarComponentes,
 } from "@/modules/pricing-engine";
@@ -18,12 +19,12 @@ import { paraDadoSeguro, selecionarComTexto } from "./numerico";
 type Linha = Record<string, unknown>;
 
 /** Filtro de vigência: começou até a data e não terminou antes dela. */
-function vigenteEm<T extends { lte: (c: string, v: string) => T; or: (f: string) => T }>(q: T, data: string): T {
+export function vigenteEm<T extends { lte: (c: string, v: string) => T; or: (f: string) => T }>(q: T, data: string): T {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) throw new Error("Data de referência inválida");
   return q.lte("vigencia_inicio", data).or(`vigencia_fim.is.null,vigencia_fim.gte.${data}`);
 }
 
-async function ler(promessa: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<Linha[]> {
+export async function ler(promessa: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<Linha[]> {
   const { data, error } = await promessa;
   if (error) throw new Error(`Falha ao ler parâmetros: ${error.message}`);
   return (data ?? []) as Linha[];
@@ -99,7 +100,7 @@ export async function carregarParametrosProduto(
   if (!produto) throw new Error("Produto não encontrado ou sem permissão de leitura");
 
   const colsQ = ["id", "vigencia_inicio", "status_dado"];
-  const [aquisicao, reposicao, precos, tributos, variaveis, fixas, faturamento, politicas] = await Promise.all([
+  const [aquisicao, reposicao, precos, tributos, variaveis, fixas, faturamento, politicas, unitarias] = await Promise.all([
     ler(client.from("custos_aquisicao").select(selecionarComTexto(["custo_unitario"], [...colsQ, "corrige_id", "criado_em"])).eq("produto_id", produtoId)),
     ler(client.from("custos_reposicao").select(selecionarComTexto(["custo_unitario"], [...colsQ, "corrige_id", "criado_em"])).eq("produto_id", produtoId)),
     ler(vigenteEm(client.from("precos_tabela").select(selecionarComTexto(["preco"], colsQ)).eq("produto_id", produtoId), data)),
@@ -115,6 +116,7 @@ export async function carregarParametrosProduto(
         data,
       ),
     ),
+    ler(vigenteEm(client.from("despesas_variaveis_unitarias").select(selecionarComTexto(["valor_unitario"], colsQ)), data)),
   ]);
 
   const politica = politicas[0];
@@ -155,7 +157,12 @@ export async function carregarParametrosProduto(
     custoAquisicao,
     custoReposicao,
     entradasPreco: {
-      custo: baseCusto === "reposicao" ? custoReposicao : baseCusto === "aquisicao" ? custoAquisicao : dadoPendente("Metas de rentabilidade sem base de custo vigente"),
+      // Fase 10: despesas variáveis em reais por unidade somam-se ao custo (uma única vez).
+      // Sem despesa unitária vigente, o custo é o mesmo da v0.9.0.
+      custo: custoComDespesasUnitarias(
+        baseCusto === "reposicao" ? custoReposicao : baseCusto === "aquisicao" ? custoAquisicao : dadoPendente("Metas de rentabilidade sem base de custo vigente"),
+        unitarias.map((l) => paraDadoSeguro(l.valor_unitario, l.status_dado, "Despesa variável por unidade")),
+      ),
       tributos: somarComponentes(tributos.map((l) => paraDadoSeguro(l.taxa, l.status_dado, "Tributo")), "tributos"),
       despesasVariaveis: somarComponentes(variaveis.map((l) => paraDadoSeguro(l.taxa, l.status_dado, "Despesa variável")), "despesas variáveis"),
       condicaoPagamento: condicao,

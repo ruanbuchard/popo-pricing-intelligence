@@ -13,7 +13,8 @@ Navegador (só filtros: produto, data, base, modalidade, desconto, pergunta)
        ├─ limites: 1 análise por vez, N por usuário/hora, N global/dia
        ├─ carregador.ts: lê o banco com a sessão do usuário (RLS) e chama
        │    o motor (DashboardConsolidado, AnaliseProduto)
-       ├─ contexto.ts: evidências com ids estáveis (ex.: produto.VOL-60.precoAlvo)
+       ├─ contexto.ts: evidências com ids estáveis (ex.: produto.VOL-60.precoAlvo,
+       │    dre.indicador.pontoEquilibrio, sensibilidade.fat-10.resultadoOperacional)
        ├─ provedor.ts: OpenAI Responses API + Structured Outputs (store: false)
        ├─ esquema.ts: Zod valida o JSON; limites de tamanho no servidor
        └─ validacao.ts: confere a resposta contra as evidências (ver abaixo)
@@ -126,3 +127,7 @@ As chamadas usam `store: false`: a resposta não fica guardada para consulta pos
 | "erro 429" | Limite de requisições da OpenAI | Aguardar alguns minutos |
 | "orçamento ou saldo" | Saldo ou orçamento do projeto esgotado | Revisar o orçamento na OpenAI |
 | "temporariamente indisponível" | OpenAI fora do ar, chave inválida ou modelo inexistente | Conferir o log (`ia.analise`, campo `codigo`) |
+
+## Contexto da DRE gerencial (Fase 10, prompt v1.2.0)
+
+O tipo `dre` envia ao modelo só a projeção escolhida (e as variações da simulação, se houver): linhas da DRE com % do faturamento e da receita líquida, margem global, margem operacional, ponto de equilíbrio, margem de segurança, os oito cenários de sensibilidade e o cenário simulado. Avisos próprios: projeção mensal fictícia, não resultado realizado nem demonstração contábil; sem lucro líquido; ponto de equilíbrio depende da composição de vendas. O prompt `analista-financeiro-v1.2.0` acrescenta essas regras e a distinção entre lucro bruto, margem de contribuição e resultado operacional. A validação de números e referências é a mesma da Fase 09. Avaliação real: seis casos novos de DRE em `src/modules/ia/avaliacao.real.test.ts` (14 casos no total).

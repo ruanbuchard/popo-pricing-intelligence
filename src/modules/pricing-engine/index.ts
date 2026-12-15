@@ -18,3 +18,5 @@ export * from "./analise";
 export * from "./comercial";
 export * from "./modalidades";
 export * from "./painel";
+export * from "./custoEfetivo";
+export * from "./resultado";

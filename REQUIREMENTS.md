@@ -40,6 +40,11 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | US16 | Gestor | Pedir ao analista de IA uma explicação | Entender causas e riscos | RN-IA01 a RN-IA08 |
 | US17 | Gestor | Consultar quem alterou um custo ou parâmetro | Garantir rastreabilidade | RN-AU01 a RN-AU03 |
 | US18 | Qualquer usuário | Ver claramente quando os dados são fictícios | Não confundir demonstração com realidade | RN-Q04 |
+| US19 (Fase 10) | Gestor | Detalhar o custo efetivo de aquisição sem ser obrigado a inventar componentes | Conhecer o custo real de cada bateria | RN-F01 |
+| US20 (Fase 10) | Gestor | Cadastrar despesas variáveis em reais por unidade | Precificar com todas as despesas, uma única vez | RN-F02 |
+| US21 (Fase 10) | Gestor | Consultar a DRE gerencial projetada do mês | Saber o resultado operacional esperado, o ponto de equilíbrio e a margem de segurança | RN-PL01 a RN-PL05, RN-F03 a RN-F08 |
+| US22 (Fase 10) | Gestor | Simular faturamento, preços, custos e despesas e ver a sensibilidade | Avaliar riscos antes de decidir | RN-F07 |
+| US23 (Fase 10) | Gestor | Pedir à IA a interpretação da DRE | Entender o que compromete o resultado | RN-IA01 a RN-IA08 |
 
 ## Classificação do escopo funcional
 

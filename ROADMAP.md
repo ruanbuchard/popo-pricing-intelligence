@@ -30,6 +30,17 @@ Visão de longo prazo (realinhamento de 15/12/2026): um **CFO Digital** para peq
 
 Legenda das situações: **planejada** (só documentada), **implementada** (no código), **testada** (testes automáticos aprovados), **publicada** (em homologação ou produção, como indicado).
 
+## Fase 10: DRE gerencial e inteligência de lucratividade (v0.10.0, homologação)
+
+| Incremento | Situação |
+| --- | --- |
+| 10.1 Composição financeira e modelagem (custo efetivo, despesas em reais, premissas, composição de vendas) | Implementado e testado |
+| 10.2 Motor consolidado (DRE, margem global, resultado, equilíbrio, margem de segurança) | Implementado e testado |
+| 10.3 Telas (DRE gerencial, simulador empresarial, sensibilidade, evolução dos custos) | Implementado e testado |
+| 10.4 Analista IA com contexto da DRE (prompt v1.2.0) e avaliação real | Implementado; homologação conforme o relatório da fase |
+
+Produção continua na v0.5.0. A Fase 11 (ROI, payback, rentabilidade sobre o capital) depende de nova aprovação.
+
 ## Product Backlog (realinhamento de 15/12/2026)
 
 | Prioridade | Item | Fase prevista | Situação |
@@ -81,14 +92,14 @@ Registradas no realinhamento de 14/12/2026. Nenhuma delas existe no sistema hoje
 
 | Evolução | Situação |
 | --- | --- |
-| Composição detalhada do custo efetivo de aquisição | Futura |
-| Despesas variáveis unitárias em reais (ver [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md)) | Futura |
-| Evolução percentual dos custos | Futura |
-| Análise de sensibilidade ao faturamento previsto | Futura |
-| Simulação de aumento dos custos de aquisição | Futura |
-| Simulação de aumento das despesas | Futura |
-| Ponto de equilíbrio mensal da empresa ou segmento | Futura (Fase 10) |
-| Margem de contribuição global ponderada pelo volume efetivo das vendas | Futura |
+| Composição detalhada do custo efetivo de aquisição | Implementada na Fase 10 (v0.10.0) |
+| Despesas variáveis unitárias em reais (ver [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md)) | Implementada na Fase 10 |
+| Evolução percentual dos custos | Implementada na Fase 10 |
+| Análise de sensibilidade ao faturamento previsto | Implementada na Fase 10 |
+| Simulação de aumento dos custos de aquisição | Implementada na Fase 10 |
+| Simulação de aumento das despesas | Implementada na Fase 10 |
+| Ponto de equilíbrio mensal da empresa ou segmento | Implementado na Fase 10 (segmento de baterias, projeção) |
+| Margem de contribuição global ponderada pela composição prevista de vendas | Implementada na Fase 10 (previsão, não vendas realizadas) |
 | Validação do impacto econômico das baterias usadas | Futura |
 
 Fora do escopo (não serão feitos no MVP): contas a pagar, controle de boletos, conciliação bancária, gestão de recebíveis, integração com máquinas de cartão e gestão de múltiplas operadoras.
