@@ -47,7 +47,9 @@ test.describe("Dashboard (Gestor)", () => {
     await page.getByRole("link", { name: "Maior margem de contribuição" }).click();
     const ranking = page.getByRole("table", { name: "Ranking de atenção financeira" });
     await expect(ranking.locator("tbody tr").first()).toContainText("TEN-M5");
-    await expect(ranking.locator("tbody tr").last()).toContainText("TEN-100");
+    // Indicador ausente vai para o fim: a última linha é sempre de dados insuficientes
+    // (TEN-100 ou baterias criadas por outros testes, sem custo e preço).
+    await expect(ranking.locator("tbody tr").last()).toContainText("Dados insuficientes");
     await ranking.getByRole("link", { name: "TEN-M5" }).click();
     await expect(page).toHaveURL(/inteligencia\/precificacao\?.*base=reposicao/);
     await expect(page.getByRole("heading", { name: "Precificação", level: 1 })).toBeVisible();
