@@ -106,7 +106,8 @@ $$, 'P0001', null, 'Projecao consolidada nao recebe itens');
 
 reset role;
 select is(
-  (select count(*)::int from public.log_auditoria where tabela = 'projecoes_resultado'),
+  (select count(*)::int from public.log_auditoria where tabela = 'projecoes_resultado'
+     and registro_id in ('00000000-0000-0000-0000-0000001a0001', '00000000-0000-0000-0000-0000001a0002')),
   3, 'Criacao e alteracao das projecoes ficam na auditoria');
 
 -- ---------------------------------------------------------------- Vendedor

@@ -33,8 +33,8 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select lives_ok($$
   insert into public.fornecedores (id, codigo, nome) values ('00000000-0000-0000-0000-00000000f001', 'FORN-T1', 'Fornecedor Teste');
   insert into public.categorias_devolucao (id, codigo, nome) values
-    ('00000000-0000-0000-0000-00000000c001', 'P60', 'Ate 60 Ah'),
-    ('00000000-0000-0000-0000-00000000c002', 'M90', '61 a 90 Ah');
+    ('00000000-0000-0000-0000-00000000c001', 'TST-P60', 'Ate 60 Ah'),
+    ('00000000-0000-0000-0000-00000000c002', 'TST-M90', '61 a 90 Ah');
   insert into public.produtos (id, codigo, marca, modelo, categoria, capacidade_ah, fornecedor_id, categoria_devolucao_id)
   values ('00000000-0000-0000-0000-00000000a001', 'BAT-T60', 'Marca Teste', 'T60', 'automotiva', 60,
           '00000000-0000-0000-0000-00000000f001', '00000000-0000-0000-0000-00000000c001');
@@ -120,7 +120,7 @@ select lives_ok($$
   insert into public.regras_bateria_usada (categoria_devolucao_id, adicional_sem_devolucao, beneficio_liquido, percentual_despesas_adicional,
     vigencia_inicio, status_dado, origem, data_referencia, responsavel)
   values ('00000000-0000-0000-0000-00000000c001', 70.0000, 70.0000, 0.150000, '2026-01-01', 'ficticia', 'Teste', '2026-01-01', 'Gestor');
-$$, 'REV-06: regra vigente para a categoria P60');
+$$, 'REV-06: regra vigente para a categoria TST-P60');
 select throws_ok($$
   insert into public.regras_bateria_usada (categoria_devolucao_id, adicional_sem_devolucao, beneficio_liquido, percentual_despesas_adicional,
     vigencia_inicio, status_dado, origem, data_referencia, responsavel)
@@ -139,8 +139,9 @@ $$, '23514', null, 'REV-06: regra com valor vazio precisa estar pendente');
 
 -- Politica: limite de desconto vazio e permitido (= nao configurado, RN-V02).
 select lives_ok($$
-  insert into public.politicas_preco (margem_desejada, desconto_maximo_vendedor, base_custo, vigencia_inicio, status_dado, origem, data_referencia, responsavel)
-  values (0.100000, null, 'aquisicao', '2026-01-01', 'ficticia', 'Teste', '2026-01-01', 'Gestor');
+  -- F10-R06: vigencia fechada em 2001, fora de qualquer politica de demonstracao.
+  insert into public.politicas_preco (margem_desejada, desconto_maximo_vendedor, base_custo, vigencia_inicio, vigencia_fim, status_dado, origem, data_referencia, responsavel)
+  values (0.100000, null, 'aquisicao', '2001-01-01', '2001-12-31', 'ficticia', 'Teste', '2001-01-01', 'Gestor');
 $$, 'Politica sem limite do Vendedor (nao configurado) e aceita');
 
 -- Auditoria de cada gravacao.
