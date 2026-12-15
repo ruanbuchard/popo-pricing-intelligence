@@ -299,6 +299,9 @@ function evidenciasDRE(d: DRETexto, prefixo: string, rotuloPrefixo: string): Evi
 export function contextoDRE(a: AnaliseDRE): ContextoIA {
   const p = a.projecao;
   const e = evidenciasDRE(a.dre, "dre", "");
+  if (a.dre.alavancagem.valor !== null) {
+    e.push(ev("dre.indicador.grauAlavancagemOperacional", "Grau de alavancagem operacional (margem de contribuição ÷ resultado operacional)", a.dre.alavancagem.valor, "multiplicador", "estimativa"));
+  }
   for (const s of a.sensibilidade) {
     if (s.codigo === "base") continue;
     const b = `sensibilidade.${s.codigo}`;
@@ -318,6 +321,8 @@ export function contextoDRE(a: AnaliseDRE): ContextoIA {
     { rotulo: "Despesas fixas", valor: a.criterioDespesasFixas },
   ];
   const alertas = [...a.dre.avisos, ...a.dre.erros];
+  if (a.dre.alavancagem.situacao !== "positivo") alertas.push(`Grau de alavancagem operacional: ${a.dre.alavancagem.explicacao}`);
+  else parametros.push({ rotulo: "Premissa do GAO", valor: a.dre.alavancagem.premissa });
   for (const [k, ind] of Object.entries(a.dre.indicadores)) if (ind.motivo) alertas.push(`${NOME_INDICADOR[k]?.rotulo ?? k}: ${ind.motivo}`);
   if (a.simulacao) {
     parametros.push({ rotulo: "Simulação", valor: a.simulacao.premissas.join(" ") || "Sem variações" });

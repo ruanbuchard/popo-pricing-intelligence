@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CabecalhoPagina, AcessoRestrito } from "@/components/app/pagina";
 import { AvisoFicticio } from "@/components/app/aviso-ficticio";
 import { Aviso, CartaoIndicador, Nota } from "@/components/analise/blocos";
-import { dataBR, moeda, percentual, AUSENTE } from "@/components/analise/formato";
+import { dataBR, multiplicador, moeda, percentual, AUSENTE } from "@/components/analise/formato";
 import { classesBotao } from "@/components/ui/botao";
 import { Card, CabecalhoCard } from "@/components/ui/card";
 import { Entrada, Rotulo, Selecao } from "@/components/ui/campo";
@@ -11,7 +11,6 @@ import { exigirUsuario, podeVerFinanceiro } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { type Busca } from "@/modules/analise/parametros-url";
-import { listarProdutos } from "@/modules/analise/precificacao";
 import {
   type AnaliseDRE,
   type ChaveAjuste,
@@ -20,13 +19,12 @@ import {
   CHAVES_AJUSTE,
   PARAMETRO_AJUSTE,
   analisarProjecaoDRE,
-  evolucaoCustosProduto,
   lerFiltrosDRE,
 } from "@/modules/analise/resultado";
 import { ROTULOS_AJUSTES } from "@/modules/pricing-engine";
 import { AnaliseIA } from "@/components/ia/analise-ia";
 import { estadoIA } from "@/modules/ia/config";
-import { GraficoEvolucaoCustos, GraficoSensibilidade, type PontoCusto } from "./graficos-dre";
+import { GraficoSensibilidade } from "./graficos-dre";
 
 const AJUDA: Record<string, string> = {
   faturamento: "Receita bruta menos descontos previstos. Base dos percentuais gerenciais.",
@@ -198,6 +196,20 @@ function Sensibilidade({ a }: { a: AnaliseDRE }) {
         descricao="Cenários rápidos calculados pelo motor sobre a mesma projeção. São hipóteses, não previsões."
       />
       <div className="mt-4 flex flex-col gap-6">
+        <div className="rounded-lg border border-borda bg-fundo p-4" id="alavancagem">
+          <p className="text-sm font-medium">Grau de alavancagem operacional (GAO)</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">
+            {a.dre.alavancagem.valor !== null
+              ? multiplicador(a.dre.alavancagem.valor)
+              : a.dre.alavancagem.situacao === "negativo"
+                ? "Não se aplica (prejuízo operacional)"
+                : a.dre.alavancagem.situacao === "nulo"
+                  ? "Não definido (resultado zero)"
+                  : AUSENTE}
+          </p>
+          <p className="mt-1 text-sm text-suave">{a.dre.alavancagem.explicacao}</p>
+          <Nota>GAO = margem de contribuição ÷ resultado operacional. {a.dre.alavancagem.premissa}</Nota>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">Resultado por cenário de sensibilidade</caption>
@@ -309,23 +321,8 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
   const busca = await searchParams;
   const f = lerFiltrosDRE(busca);
   const client = await createSupabaseServerClient();
-  const [{ projecoes, analise: a }, produtos] = await Promise.all([analisarProjecaoDRE(client, f), listarProdutos(client)]);
-  const produtoId = f.produto ?? produtos.find((p) => p.codigo === "VOL-60")?.id ?? produtos[0]?.id;
-  const evolucao = produtoId ? await evolucaoCustosProduto(client, produtoId) : [];
+  const { projecoes, analise: a } = await analisarProjecaoDRE(client, f);
   const ia = estadoIA();
-
-  // Gráfico: em cada data de vigência registrada, o custo vigente de cada tipo (último registro até a data).
-  const datas = [...new Set(evolucao.map((e) => e.vigenciaInicio))].sort();
-  const vigente = (tipo: "aquisicao" | "reposicao", data: string) =>
-    evolucao.filter((e) => e.tipo === tipo && e.vigenciaInicio <= data).at(-1)?.custo ?? null;
-  const pontosCusto: PontoCusto[] = datas.map((d) => ({
-    data: d,
-    dataTexto: dataBR(d),
-    aquisicao: vigente("aquisicao", d),
-    reposicao: vigente("reposicao", d),
-    aquisicaoTexto: moeda(vigente("aquisicao", d)),
-    reposicaoTexto: moeda(vigente("reposicao", d)),
-  }));
 
   return (
     <>
@@ -400,57 +397,6 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
         </>
       )}
 
-      <Card className="mb-6 p-5" id="evolucao-custos">
-        <CabecalhoCard
-          titulo="Evolução dos custos registrados"
-          descricao="Histórico de custos de aquisição e de reposição da bateria. Só registros cadastrados: nenhuma lacuna é preenchida."
-        />
-        <form method="get" action="/inteligencia/dre#evolucao-custos" className="mt-4 flex flex-wrap items-end gap-3">
-          {a ? <input type="hidden" name="projecao" value={a.projecao.id} /> : null}
-          <div>
-            <Rotulo htmlFor="produto">Bateria</Rotulo>
-            <Selecao id="produto" name="produto" defaultValue={produtoId}>
-              {produtos.map((p) => <option key={p.id} value={p.id}>{p.codigo} · {p.marca} {p.modelo}</option>)}
-            </Selecao>
-          </div>
-          <button type="submit" className={classesBotao("secundario")}>Ver histórico</button>
-        </form>
-        {evolucao.length === 0 ? (
-          <p className="mt-4 text-sm text-suave">Nenhum custo registrado para esta bateria.</p>
-        ) : (
-          <div className="mt-4 grid gap-6 xl:grid-cols-2">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[480px] text-sm">
-                <caption className="sr-only">Histórico registrado de custos</caption>
-                <thead>
-                  <tr className="border-b border-borda text-left text-xs text-suave">
-                    <th scope="col" className="py-2 pr-3 font-medium">Tipo</th>
-                    <th scope="col" className="py-2 pr-3 font-medium">Vigência a partir de</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Custo</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Variação</th>
-                    <th scope="col" className="py-2 text-right font-medium">Variação %</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {evolucao.map((e) => (
-                    <tr key={`${e.tipo}-${e.vigenciaInicio}`} className="border-b border-borda/60 last:border-0">
-                      <th scope="row" className="py-2 pr-3 text-left font-normal">{e.tipo === "aquisicao" ? "Aquisição" : "Reposição"}</th>
-                      <td className="py-2 pr-3">{dataBR(e.vigenciaInicio)}</td>
-                      <td className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">{moeda(e.custo)}</td>
-                      <td className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">{moeda(e.variacao)}</td>
-                      <td className="py-2 text-right tabular-nums">{percentual(e.variacaoPercentual)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div>
-              <p className="mb-1 text-sm font-medium">Custo vigente em cada nova vigência</p>
-              <GraficoEvolucaoCustos dados={pontosCusto} />
-            </div>
-          </div>
-        )}
-      </Card>
     </>
   );
 }

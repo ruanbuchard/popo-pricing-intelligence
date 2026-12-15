@@ -28,6 +28,16 @@ test.describe("DRE gerencial (Gestor)", () => {
     const dre = page.getByRole("table", { name: "DRE gerencial projetada" });
     await expect(dre.getByRole("row", { name: /Lucro bruto projetado/ })).toContainText("R$ 61.000,00");
     await expect(dre).not.toContainText("Lucro líquido");
+    // F10-R04: GAO = 50.000 ÷ 20.000.
+    await expect(page.locator("#alavancagem")).toContainText("2,50×");
+  });
+
+  test("F10-R03: a DRE por composição fecha ao centavo", async ({ page }) => {
+    await page.goto(`/inteligencia/dre?projecao=${MIX}`);
+    const dre = page.getByRole("table", { name: "DRE gerencial projetada" });
+    await expect(dre.getByRole("row", { name: /Margem de contribuição/ }).first()).toContainText("R$ 29.564,95");
+    await expect(dre.getByRole("row", { name: /Resultado operacional projetado/ })).toContainText("R$ -435,05");
+    await expect(page.locator("#alavancagem")).toContainText("Não se aplica (prejuízo operacional)");
   });
 
   test("simulador: faturamento −10% sem alterar a projeção", async ({ page }) => {
@@ -61,8 +71,10 @@ test.describe("DRE gerencial (Gestor)", () => {
     await expect(page.getByRole("table", { name: "Composição prevista de vendas" })).toContainText("VOL-60");
   });
 
-  test("evolução dos custos mostra só registros cadastrados", async ({ page }) => {
+  test("F10-R05: evolução dos custos fica no Histórico de custos", async ({ page }) => {
     await page.goto(`/inteligencia/dre?projecao=${REF}`);
+    await expect(page.getByRole("table", { name: "Histórico registrado de custos" })).toHaveCount(0);
+    await page.goto("/cadastros/custos");
     const t = page.getByRole("table", { name: "Histórico registrado de custos" });
     await expect(t.getByRole("row", { name: /01\/01\/2027/ })).toContainText("R$ 355,00");
     await expect(t.getByRole("row", { name: /01\/01\/2027/ })).toContainText("1,43%");
