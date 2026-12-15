@@ -76,7 +76,11 @@ jobs:
             if [ -s /tmp/pendentes.txt ]; then sed 's/^/- /' /tmp/pendentes.txt; else echo "Nenhuma."; fi
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Bloqueia migrations destrutivas sem confirmacao do proprietario
+        # pipefail: sem ele, o "| tee" devolvia o codigo do tee (0) e o bloqueio
+        # so avisava, sem parar o deploy (incidente de 15/12/2026, v0.5.0).
+        shell: bash
         run: |
+          set -euo pipefail
           [ -s /tmp/pendentes.txt ] || { echo "Nenhuma migration pendente."; exit 0; }
           mapfile -t arquivos < <(sed 's#^#supabase/migrations/#' /tmp/pendentes.txt)
           bash scripts/check-destructive-migrations.sh --confirmados "$CONFIRMADAS" "${arquivos[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

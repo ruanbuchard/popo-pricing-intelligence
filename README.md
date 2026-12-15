@@ -24,11 +24,11 @@ Plataforma de inteligência financeira para formação de preços e análise de 
 | 03 — Ambientes e repositório | Concluída, em produção (v0.1.0) |
 | 04 — Motor financeiro | Concluída, em produção (v0.2.0) |
 | 04.1 — Auditoria técnica e financeira | Concluída, em produção (v0.2.0) |
-| 05 — Cadastros, custos e parâmetros | Em homologação (v0.3.0) |
-| 06 — Precificação e simulador financeiro | Em homologação (v0.4.0) |
-| 06.1 — Realinhamento estratégico | Em homologação (v0.4.0) |
-| 06.2 — Precificação por modalidade de recebimento | Em homologação (v0.4.0) |
-| 07 — Dashboard de inteligência financeira | Em homologação (v0.5.0) |
+| 05 — Cadastros, custos e parâmetros | Concluída, em produção (v0.5.0) |
+| 06 — Precificação e simulador financeiro | Concluída, em produção (v0.5.0) |
+| 06.1 — Realinhamento estratégico | Concluída, em produção (v0.5.0) |
+| 06.2 — Precificação por modalidade de recebimento | Concluída, em produção (v0.5.0) |
+| 07 — Dashboard de inteligência financeira | Concluída, em produção (v0.5.0) |
 | 08 — Analista financeiro com OpenAI | Planejada |
 | 09 — Homologação final | Planejada |
 

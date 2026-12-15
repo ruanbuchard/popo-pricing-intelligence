@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Correção
+
+- Deploy de produção: o bloqueio de migrations sensíveis passa a parar o deploy de fato (`pipefail`). Antes, o `| tee` mascarava o código de saída e o passo só avisava.
+
+## [0.5.0] - 2026-12-15
+
+Publica em produção as Fases 05, 06, 06.1, 06.2 e 07, com três migrations aditivas.
+
 ### Fase 07: dashboard de inteligência financeira (versão 0.5.0, publicada só em homologação)
 
 - Motor 1.6.0: `montarPainel` e `ordenarRanking` (agregações com Decimal.js, médias aritméticas simples, sem ponderação por vendas).

@@ -10,7 +10,7 @@ O que fazer quando algo dá errado. Registre cada incidente no fim deste arquivo
 - O deploy também confere se `versao` em `/api/ready` é a do `package.json`. Se a Railway ainda servir a versão anterior, o healthcheck tenta de novo por até 5 minutos.
 - `avisos` em `/api/ready` não derrubam o sistema, mas devem ser resolvidos (ex.: apagar `SUPABASE_SECRET_KEY` do Railway).
 - `ia` aparece só como informação: com a IA fora do ar, o sistema continua `pronto`.
-- Logs: Railway > serviço `web` > **Deployments > View logs**.
+- Logs: Railway > serviço `web` (homologação) ou `grand-cooperation` (produção) > **Deployments > View logs**.
 
 ## Deploy falhou
 
@@ -35,7 +35,7 @@ Só o proprietário faz esse disparo. Comentários dentro da migration não libe
 
 ## Voltar a aplicação para a versão anterior
 
-1. Railway > serviço `web` > **Deployments**.
+1. Railway > serviço `web` (homologação) ou `grand-cooperation` (produção) > **Deployments**.
 2. No deploy anterior que funcionava, menu **⋯ > Redeploy**.
 3. Abrir um pull request revertendo o commit problemático (`git revert`), para o Git voltar a refletir o que está no ar.
 
@@ -71,4 +71,4 @@ Railway > Variables > `AI_ENABLED=false` e redeploy. O restante do sistema conti
 
 | Data | Ambiente | O que aconteceu | Ação |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| 15/12/2026 | Produção (v0.5.0) | O bloqueio de migrations sensíveis só avisou e não parou o deploy disparado pelo push: o `\| tee` devolvia o código 0 por falta de `pipefail`. O `grant` da função de prontidão para `anon` foi aplicado sem a confirmação digitada. A publicação tinha sido autorizada pelo proprietário, e as três migrations eram aditivas e já estavam revisadas no Release Gate. | `set -euo pipefail` e `shell: bash` no passo de bloqueio; demonstrado que o código passa de 0 para 1 sem a confirmação. Produção conferida: v0.5.0 pronta. |
