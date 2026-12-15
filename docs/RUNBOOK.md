@@ -67,6 +67,14 @@ O banco impede desativar, rebaixar ou apagar o último administrador ativo, incl
 
 Railway > Variables > `AI_ENABLED=false` e redeploy. O restante do sistema continua funcionando.
 
+## Analista de IA: saldo, limite ou indisponibilidade
+
+- Logs da Railway: procure `"evento":"ia.analise"`. O campo `codigo` diz a causa (`saldo_esgotado`, `limite_openai`, `timeout`, `indisponivel`, `autenticacao`).
+- `saldo_esgotado`: o orçamento do projeto na OpenAI acabou. Aumente o limite em platform.openai.com > projeto > Limits, ou deixe a IA desligada.
+- `autenticacao`: chave revogada ou errada. Gere outra chave no projeto do ambiente e troque `OPENAI_API_KEY` na Railway.
+- Suspeita de vazamento da chave: revogue em OpenAI > API keys **antes** de qualquer outra ação.
+- Avaliação real: GitHub > Actions > "Avaliacao do analista de IA" > Run workflow (branch `develop`). Custa cerca de US$ 0,20. Ver [OPENAI.md](OPENAI.md).
+
 ## Registro de incidentes
 
 | Data | Ambiente | O que aconteceu | Ação |

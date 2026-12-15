@@ -84,9 +84,14 @@ Regras:
 
 - A IA **não calcula** preços nem margens. Ela recebe resultados prontos do motor financeiro e só explica.
 - Enviamos o mínimo: códigos de bateria, números calculados e status de qualidade. Nada de dados de clientes, e-mails ou chaves.
-- A resposta passa por um esquema Zod (Structured Outputs). Se vier fora do formato ou citar número que não existe no resumo, é descartada.
-- A IA não grava dados, não roda SQL, não muda preços e ignora instruções dentro de documentos importados.
-- Desligar `AI_ENABLED` desativa a IA sem afetar o resto do sistema.
+- A resposta passa por um esquema Zod (Structured Outputs). Fora do formato, é descartada. Referências a indicadores ou produtos que não existem no contexto são removidas; números que não vieram do motor geram aviso na tela, e os valores exibidos nas evidências vêm sempre do contexto oficial.
+- A IA não grava dados, não roda SQL, não muda preços, não tem ferramentas e trata a pergunta do usuário e os textos do banco como conteúdo, nunca como instrução (proteção contra prompt injection: marcações delimitadas, `<` e `>` neutralizados na pergunta, regras no prompt versionado).
+- Só no servidor (Server Function); a chave `OPENAI_API_KEY` nunca usa `NEXT_PUBLIC_` e não aparece em logs, respostas ou capturas.
+- Só Administrador e Gestor. O navegador envia filtros; o servidor monta o contexto com a sessão do usuário (RLS).
+- Limites: uma análise por vez por usuário, por hora e por dia, pergunta até 500 caracteres, `max_output_tokens`, tempo-limite e nenhuma nova tentativa automática. Orçamento definido no projeto da OpenAI.
+- `store: false` em todas as chamadas. **Não equivale a retenção zero**: a OpenAI pode guardar registros por um período para monitorar abuso. Por isso só dados fictícios.
+- Produção só liga a IA com `AI_PRODUCAO_AUTORIZADA=true` (não configurado). Cada ambiente usa a própria chave.
+- Desligar `AI_ENABLED` desativa a IA sem afetar o resto do sistema. Detalhes em [docs/OPENAI.md](docs/OPENAI.md).
 
 ## LGPD
 

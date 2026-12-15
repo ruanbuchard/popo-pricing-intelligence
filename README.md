@@ -29,7 +29,7 @@ Plataforma de inteligência financeira para formação de preços e análise de 
 | 06.1 — Realinhamento estratégico | Concluída, em produção (v0.5.0) |
 | 06.2 — Precificação por modalidade de recebimento | Concluída, em produção (v0.5.0) |
 | 07 — Dashboard de inteligência financeira | Concluída, em produção (v0.5.0) |
-| 08 — Analista financeiro com OpenAI | Planejada |
+| 08 — Analista financeiro com OpenAI | Concluída em homologação (v0.6.0) |
 | 09 — Homologação final | Planejada |
 
 ### Menu

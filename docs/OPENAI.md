@@ -1,0 +1,100 @@
+# Integração com a OpenAI (Fase 08)
+
+O analista financeiro interpreta resultados que o motor já calculou. **O código calcula, os dados fundamentam, a IA interpreta e o gestor decide.**
+
+## Como funciona
+
+```
+Navegador (só filtros: produto, data, base, modalidade, desconto, pergunta)
+  └─ Server Function analisarComIA (src/modules/ia/acoes.ts)
+       ├─ estadoIA(): ambiente, AI_ENABLED, chave e modelo
+       ├─ sessão: só Administrador e Gestor
+       ├─ Zod: tipo, até 10 filtros, pergunta até 500 caracteres
+       ├─ limites: 1 análise por vez, N por usuário/hora, N global/dia
+       ├─ carregador.ts: lê o banco com a sessão do usuário (RLS) e chama
+       │    o motor (DashboardConsolidado, AnaliseProduto)
+       ├─ contexto.ts: evidências com ids estáveis (ex.: produto.VOL-60.precoAlvo)
+       ├─ provedor.ts: OpenAI Responses API + Structured Outputs (store: false)
+       ├─ esquema.ts: Zod valida o JSON; limites de tamanho no servidor
+       └─ validacao.ts: descarta ids e produtos inexistentes; avisa números
+            que não vieram do motor
+```
+
+- O navegador **não** envia números financeiros. O servidor monta o contexto a partir dos filtros.
+- O modelo não tem ferramentas, não acessa o Supabase, não roda SQL e não grava nada.
+- Na tela, os valores das evidências vêm do contexto oficial, não do texto do modelo.
+- A resposta aparece com o selo "Gerado por IA" (ou "Resposta simulada" no modo de testes) e o aviso de que a decisão é do gestor.
+
+## Modelo
+
+Padrão: **`gpt-6.1-terra`** com `reasoning.effort = low`. Alternativa mais barata: `gpt-6-luna`. A escolha está no [ADR 0012](adr/0012-analista-ia-openai.md).
+
+O modelo é configurável por `OPENAI_MODEL`, sem mudar código.
+
+## Variáveis de ambiente (somente no servidor)
+
+| Variável | Padrão | Função |
+| --- | --- | --- |
+| `AI_ENABLED` | `false` | Liga o analista. Com `false`, os botões aparecem desativados com o motivo. |
+| `OPENAI_API_KEY` | (vazio) | Chave do projeto da OpenAI **do próprio ambiente**. Nunca com `NEXT_PUBLIC_`. |
+| `OPENAI_MODEL` | (vazio) | Ex.: `gpt-6.1-terra`. |
+| `AI_REASONING_EFFORT` | `low` | `none`, `low`, `medium` ou `high`. |
+| `AI_MAX_OUTPUT_TOKENS` | `4000` | Teto de tokens de saída (inclui raciocínio). Faixa 500 a 16000. |
+| `AI_TIMEOUT_MS` | `60000` | Tempo-limite de cada chamada. Sem novas tentativas automáticas. |
+| `AI_LIMITE_USUARIO_HORA` | `20` | Análises por usuário por hora. |
+| `AI_LIMITE_GLOBAL_DIA` | `150` | Análises da aplicação em 24 h. |
+| `AI_PRODUCAO_AUTORIZADA` | `false` | Em `production` a IA só liga com `true`. Não configurado: produção sem IA. |
+| `AI_PROVEDOR` | `openai` | `mock` só é aceito em `development` (testes de interface). |
+
+Os limites ficam na memória do processo (uma instância na Railway). Um reinício zera as contagens. **O teto real de gasto é o orçamento do projeto na OpenAI.**
+
+## Configurar a chave em homologação
+
+1. Em [platform.openai.com](https://platform.openai.com), crie o projeto `popo-homologacao` e defina o limite de orçamento mensal (US$ 5).
+2. Nesse projeto, crie a chave `railway-staging`. Copie-a direto para o passo 3. Nunca cole a chave em chat, e-mail, issue ou arquivo.
+3. Railway > projeto > ambiente **staging** > serviço `web` > **Variables**: `OPENAI_API_KEY`, `OPENAI_MODEL=gpt-6.1-terra`, `AI_ENABLED=true`. Depois, **Deploy**.
+4. GitHub > Settings > Environments > **staging** > secret `OPENAI_API_KEY` (a mesma chave de homologação, para a avaliação real).
+
+Produção não recebe essas variáveis nesta fase.
+
+## Custo estimado por análise
+
+Preços oficiais (dez/2026, por 1 milhão de tokens): `gpt-6.1-terra` US$ 1,00 de entrada e US$ 5,00 de saída; `gpt-6-luna` US$ 0,10 e US$ 0,50.
+
+| Análise | Entrada | Saída (com raciocínio) | terra | luna |
+| --- | --- | --- | --- | --- |
+| Catálogo (maior contexto) | ~8.000 | até 4.000 | ~US$ 0,028 | ~US$ 0,003 |
+| Produto ou simulação | ~5.000 | ~2.000 | ~US$ 0,015 | ~US$ 0,0015 |
+
+Com US$ 5, são cerca de 200 a 300 análises com o `terra`. Os tokens reais de cada análise aparecem em "Dados utilizados nesta análise" e no log.
+
+## Registro de uso
+
+Cada análise grava no log do servidor (sem pergunta, valores financeiros ou chave):
+
+```json
+{"evento":"ia.analise","tipo":"produto","provedor":"openai","modelo":"...","promptVersao":"analista-financeiro-v1.0.0","ambiente":"staging","status":"ok","requestId":"req_...","duracaoMs":8200,"tokensEntrada":5100,"tokensSaida":1800,"tokensRaciocinio":600,"referenciasInvalidas":0,"numerosNaoEncontrados":0}
+```
+
+## Retenção de dados
+
+As chamadas usam `store: false`: a resposta não fica guardada para consulta posterior na OpenAI. **Isso não equivale a retenção zero.** A OpenAI pode manter registros por um período para monitorar abuso, conforme a política da conta. Por isso o MVP só envia dados fictícios.
+
+## Testes
+
+| Tipo | Onde | Custo |
+| --- | --- | --- |
+| Unitários com mocks (configuração, contexto, validação, erros 429, timeout, recusa, limites, segredos) | `src/modules/ia/ia.test.ts`, no CI | Zero |
+| Integração com o Supabase local (valores oficiais no contexto, minimização) | `src/modules/ia/contexto.integracao.test.ts`, no CI | Zero |
+| Interface com provedor simulado | `e2e/analista-ia.spec.ts`, no CI (`AI_PROVEDOR=mock`) | Zero |
+| **Avaliação real** (8 casos, critérios objetivos) | `src/modules/ia/avaliacao.real.test.ts`, workflow manual "Avaliacao do analista de IA" | ~US$ 0,20 por execução |
+
+## Problemas comuns
+
+| Mensagem | Causa provável | O que fazer |
+| --- | --- | --- |
+| "desativado neste ambiente" | `AI_ENABLED` ausente ou `false` | Ajustar a variável e fazer deploy |
+| "não está configurado" | Falta chave ou modelo | Conferir `OPENAI_API_KEY` e `OPENAI_MODEL` |
+| "erro 429" | Limite de requisições da OpenAI | Aguardar alguns minutos |
+| "orçamento ou saldo" | Saldo ou orçamento do projeto esgotado | Revisar o orçamento na OpenAI |
+| "temporariamente indisponível" | OpenAI fora do ar, chave inválida ou modelo inexistente | Conferir o log (`ia.analise`, campo `codigo`) |

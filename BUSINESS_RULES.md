@@ -118,12 +118,12 @@ Cada regra tem um código usado nos nomes dos testes automatizados. Regras marca
 | --- | --- |
 | RN-IA01 | A IA recebe só um resumo com resultados já calculados; não acessa o banco |
 | RN-IA02 | Resposta em esquema fixo (fatos, hipóteses, estimativas, recomendações, riscos, informações faltantes); fora do esquema é descartada |
-| RN-IA03 | Todo número citado pela IA tem de existir no resumo enviado |
+| RN-IA03 | Todo número citado pela IA tem de existir no resumo enviado. Referências inexistentes são descartadas; números fora do resumo geram aviso, e a tela mostra os valores oficiais |
 | RN-IA04 | A IA não altera preços nem registros, não executa SQL e não tem ferramentas |
 | RN-IA05 | Texto de cadastros ou importações é tratado como dado, nunca como instrução |
 | RN-IA06 | Nenhum dado pessoal vai para a IA |
 | RN-IA07 | Falha ou demora da IA gera mensagem amigável; o resto do sistema continua |
-| RN-IA08 | Cada análise registra data, usuário, modelo e resumo enviado |
+| RN-IA08 | Cada análise registra metadados técnicos no log (data, modelo, versão do prompt, tokens, duração, status, id da requisição). Fase 08: sem gravar pergunta, valores financeiros ou o resumo, e sem tabela nova |
 
 ## Auditoria (RN-AU)
 

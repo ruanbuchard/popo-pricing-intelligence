@@ -16,7 +16,7 @@ Cada fase termina com um relatório de 9 itens (objetivo, atividades, decisões,
 | 06.1 | Realinhamento estratégico do produto | Concluída, em produção (v0.5.0) |
 | 06.2 | Precificação por modalidade de recebimento | Concluída, em produção (v0.5.0) |
 | 07 | Dashboard de inteligência financeira | Concluída, em produção (v0.5.0) |
-| 08 | Analista financeiro integrado à OpenAI API | Planejada |
+| 08 | Analista financeiro integrado à OpenAI API ([OPENAI.md](docs/OPENAI.md)) | Concluída em homologação (v0.6.0); IA desligada em produção |
 | 09 | Homologação final | Planejada |
 
 O escopo não cresce antes da integração com IA (Fase 08).
