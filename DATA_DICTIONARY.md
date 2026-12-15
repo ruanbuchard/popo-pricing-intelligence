@@ -112,3 +112,26 @@ Migration `20261216100000_fase10_custo_efetivo_e_projecoes.sql`, aditiva (nenhum
 | `projecao_modalidades` | `projecao_id`, `condicao_codigo`, `participacao` (0 a 1) | Só em projeção por composição; soma 100% conferida pelo motor; RLS |
 
 Nenhuma dessas tabelas registra venda realizada. Testes: `supabase/tests/database/fase10_projecoes.test.sql` (20 testes).
+
+## Fase 11: projeções transacionais, capital operacional e investimentos
+
+Migrations aditivas: nenhuma coluna ou tabela removida, nenhuma migration anterior alterada.
+
+`20261217100000_fase11_projecoes_transacionais.sql`. Necessidade: gravar cabeçalho, produtos e modalidades de uma projeção numa só transação (F10-R01).
+
+| Função | O que faz | Segurança |
+| --- | --- | --- |
+| `salvar_projecao(p_cabecalho jsonb, p_itens jsonb, p_modalidades jsonb)` | Cria ou atualiza a projeção e substitui itens e modalidades; projeção consolidada não aceita itens; modalidades precisam somar 100% | `security invoker` (vale a RLS de quem chama); só `authenticated` |
+| `duplicar_projecao(p_origem uuid, p_codigo text, p_nome text, p_competencia date)` | Copia a projeção, itens e modalidades para um novo código e mês | idem |
+
+`20261217120000_fase11_capital_e_investimentos.sql`. Necessidade: guardar o capital operacional informado e os projetos de investimento, que não cabiam nas tabelas existentes.
+
+| Tabela | Colunas principais | Regras |
+| --- | --- | --- |
+| `capital_operacional` | `segmento`, `competencia` (dia 1), `momento` (`inicio`/`fim`/`referencia`), `modo` (`consolidado`/`detalhado`), componentes (`estoque`, `contas_receber`, `disponibilidades`, `equipamentos`, `instalacoes`, `veiculos`, `outros_ativos`, `fornecedores`, `outros_passivos`), `capital_consolidado` (> 0), `criterio_avaliacao`, qualidade, `ativo` | Q; consolidado e componentes nunca juntos; dado pendente sem valor; uma posição ativa por segmento, mês e momento; RLS Administrador/Gestor; auditoria |
+| `investimentos` | `codigo` (único), `nome`, `categoria`, `descricao`, `investimento_inicial` (> 0), `capital_giro_adicional`, `data_inicio`, `horizonte` (1 a 120), `periodicidade`, `modo_fluxo` (`constante`/`variavel`), `beneficio_constante`, `custo_constante`, `valor_residual`, `tma` (> −1, opcional), `tma_periodicidade`, `premissas`, qualidade, `ativo` | Q; fluxo constante não usa a tabela de fluxos; RLS; auditoria |
+| `investimento_fluxos` | `investimento_id`, `periodo`, `beneficio`, `custo` | Só em projeto de fluxo variável e dentro do horizonte (gatilho); período único por projeto; RLS |
+
+Função `salvar_investimento(p_projeto jsonb, p_fluxos jsonb)`: grava o projeto e os fluxos numa transação (`security invoker`, só `authenticated`).
+
+Nenhuma dessas tabelas registra investimento financeiro, ativo patrimonial ou resultado realizado. Testes: `supabase/tests/database/fase11_projecoes_transacionais.test.sql` e `fase11_capital_investimentos.test.sql`.

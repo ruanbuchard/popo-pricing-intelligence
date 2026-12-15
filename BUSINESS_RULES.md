@@ -162,7 +162,7 @@ Regras usadas no MVP que **ainda não são fatos da empresa**. Cada uma precisa 
 
 Observação ligada à H-01: como hoje ninguém confere o que cai na conta, a taxa efetiva real não está comprovada. Uma conferência do extrato contra as vendas (conciliação) fica registrada como sugestão para depois do MVP, fora do escopo atual.
 
-## Regras da DRE gerencial (Fase 10, implementadas) e da Fase 11 (planejadas)
+## Regras da DRE gerencial (Fase 10) e da Fase 11 (implementadas)
 
 | Código | Regra |
 | --- | --- |
@@ -171,7 +171,7 @@ Observação ligada à H-01: como hoje ninguém confere o que cai na conta, a ta
 | RN-PL03 | Despesas fixas entram em valor absoluto na DRE; nunca junto com o rateio percentual |
 | RN-PL04 | Margem global vem de margem informada ou do mix previsto; nunca da média simples do catálogo |
 | RN-PL05 | Simulações empresariais não alteram parâmetros cadastrados e não presumem reação da demanda a preços |
-| RN-PL06 | (Fase 11, planejada) ROI e payback não garantem retorno; nenhum ganho é atribuído a um investimento sem evidência |
+| RN-PL06 | (Fase 11, implementada) ROI e payback não garantem retorno; nenhum ganho é atribuído a um investimento sem evidência |
 | RN-PL07 | Custo efetivo de aquisição sem encargo presumido por boleto e sem dupla contagem com despesas variáveis |
 | RN-PL08 | Escopo inicial: segmento de baterias; outras atividades só após validar critérios de alocação |
 
@@ -189,3 +189,20 @@ Na Fase 10 as regras RN-PL01 a RN-PL05, RN-PL07 e RN-PL08 passaram a ser garanti
 | RN-F08 | Despesas fixas da DRE: só as do segmento de baterias, sem as financeiras (RN-D02) |
 
 Hipótese nova: **H-10** — bonificações e créditos tributários recuperáveis reduzem o custo efetivo. Tratamento a validar com a contabilidade; não presumir regime tributário. Os campos existem, mas os dados fictícios não os usam.
+
+| Código | Regra (Fase 11) |
+| --- | --- |
+| RN-R01 | Capital operacional = ativos operacionais − passivos operacionais; informado por componente ou consolidado, nunca os dois no mesmo registro; dívidas financeiras não entram |
+| RN-R02 | Capital médio só com início e fim do mesmo mês; com uma posição, "posição de referência" |
+| RN-R03 | Capital e DRE do mesmo segmento e mês; capital de outro mês nunca é usado; ausente não vira zero |
+| RN-R04 | Retorno operacional sobre o capital = RO ÷ capital; não é ROIC contábil, ROE, ROA nem rentabilidade líquida |
+| RN-R05 | Retorno anual simples só com a premissa de 12 meses iguais e capital constante; sem juros compostos |
+| RN-I01 | Investimento avaliado por fluxo de caixa incremental; o resultado operacional da DRE nunca é usado como fluxo |
+| RN-I02 | O investimento inicial entra uma única vez (período 0) |
+| RN-I03 | Sem recuperação no horizonte: "Investimento não recuperado no período projetado." (nunca payback zero) |
+| RN-I04 | TMA nunca é presumida; taxa anual em fluxos mensais é convertida pela taxa efetiva equivalente |
+| RN-I05 | A comparação nunca elege o maior ROI como melhor investimento e avisa diferenças de horizonte, capital e taxa |
+| RN-I06 | Sensibilidade não grava nada; não há previsão probabilística nesta fase |
+| RN-I07 | TIR só com raiz única encontrada; múltiplas raízes ou ausência de mudança de sinal são informadas como tal |
+| RN-PL09 | DRE fecha ao centavo: linhas-base em centavos antes dos subtotais (DRE 1.1.0) |
+| RN-PL10 | GAO = MC ÷ RO, só como multiplicador quando o resultado é positivo |

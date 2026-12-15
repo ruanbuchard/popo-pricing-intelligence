@@ -23,8 +23,8 @@ export function formatarPercentual(fracao: ValorDecimal): string {
 }
 
 /** Multiplicador com 2 casas e "×". Ex.: "2.5" → "2,50×". */
-export function formatarMultiplicador(valor: ValorDecimal): string {
-  return `${comSeparadores(arredondar(valor, 2))}×`;
+export function formatarMultiplicador(valor: ValorDecimal, casas = 2): string {
+  return `${comSeparadores(arredondar(valor, casas))}×`;
 }
 
 /** Markup com 4 casas. Ex.: 1,666666... → "1,6667". */

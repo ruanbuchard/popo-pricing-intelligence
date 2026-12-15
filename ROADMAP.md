@@ -22,8 +22,8 @@ A v0.9.0 encerra o MVP demonstrável, publicado só em homologação, com dados 
 | 07 | Dashboard de inteligência financeira | Concluída, em produção (v0.5.0) |
 | 08 | Analista financeiro integrado à OpenAI API ([OPENAI.md](docs/OPENAI.md)) | Concluída em homologação (v0.6.0); IA desligada em produção |
 | 09 | Homologação final do MVP | Concluída em homologação: MVP demonstrável v0.9.0 (pré-release), sem validação com dados reais |
-| 10 | DRE gerencial projetada e inteligência de lucratividade | Planejada (depende de autorização) |
-| 11 | Rentabilidade e investimentos (capital investido, ROI, payback) | Planejada (depende de autorização) |
+| 10 | DRE gerencial projetada e inteligência de lucratividade | Concluída em homologação (v0.10.0) |
+| 11 | Rentabilidade, ROI e investimentos | Concluída em homologação (v0.11.0), aguardando validação do PO |
 | 12 | Implantação empresarial e validação dos dados reais | Planejada (depende de autorização) |
 
 Visão de longo prazo (realinhamento de 15/12/2026): um **CFO Digital** para pequenas e médias empresas, apoiado em cinco pilares: custos, precificação, margens e lucratividade, rentabilidade e retorno sobre investimentos, e IA aplicada à decisão. Não será ERP, frente de caixa, sistema de vendas, controle de estoque nem sistema contábil completo.
@@ -40,6 +40,17 @@ Legenda das situações: **planejada** (só documentada), **implementada** (no c
 | 10.4 Analista IA com contexto da DRE (prompt v1.2.0) e avaliação real | Implementado; homologação conforme o relatório da fase |
 
 Produção continua na v0.5.0. A Fase 11 (ROI, payback, rentabilidade sobre o capital) depende de nova aprovação.
+
+## Fase 11: rentabilidade, ROI e investimentos (v0.11.0, homologação)
+
+| Incremento | Situação |
+| --- | --- |
+| 11.1 Ajustes F10-R01 a F10-R06 | Implementado e testado |
+| 11.2 Capital operacional e tela Rentabilidade | Implementado e testado |
+| 11.3 ROI, Payback, VPL, TIR, comparação e sensibilidade | Implementado e testado |
+| 11.4 Analista IA (prompt v1.3.0) e avaliação real | Implementado; homologação conforme o relatório da fase |
+
+Produção continua na v0.5.0. A Fase 12 (implantação com dados reais) depende de nova aprovação.
 
 ## Product Backlog (realinhamento de 15/12/2026)
 

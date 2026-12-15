@@ -3,7 +3,7 @@ import { Archive, ArchiveRestore, CircleAlert, CircleCheck } from "lucide-react"
 import { CabecalhoPagina, AcessoRestrito } from "@/components/app/pagina";
 import { AvisoFicticio } from "@/components/app/aviso-ficticio";
 import { Aviso, CartaoIndicador, Nota } from "@/components/analise/blocos";
-import { dataBR, moeda, multiplicador, percentual, AUSENTE } from "@/components/analise/formato";
+import { dataBR, moeda, giro, percentual, AUSENTE } from "@/components/analise/formato";
 import { AnaliseIA } from "@/components/ia/analise-ia";
 import { classesBotao } from "@/components/ui/botao";
 import { Card, CabecalhoCard } from "@/components/ui/card";
@@ -90,7 +90,7 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
           <section aria-label="Indicadores de rentabilidade" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <CartaoIndicador titulo="Retorno operacional sobre o capital (mês)" valor={percentual(a.retornoOperacional)} ajuda="Resultado operacional projetado ÷ capital operacional informado." />
             <CartaoIndicador titulo="Margem operacional" valor={percentual(a.margemOperacional)} ajuda="Resultado operacional ÷ faturamento projetado (lucratividade)." />
-            <CartaoIndicador titulo="Giro do capital (mês)" valor={multiplicador(a.giroCapital)} ajuda="Faturamento ÷ capital operacional. Não é giro de estoque." />
+            <CartaoIndicador titulo="Giro do capital (mês)" valor={giro(a.giroCapital)} ajuda="Faturamento ÷ capital operacional. Não é giro de estoque." />
             <CartaoIndicador
               titulo={a.capitalBase.tipo === "medio" ? "Capital médio do período" : "Capital operacional informado"}
               valor={moeda(a.capitalBase.valor)}
@@ -110,7 +110,7 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
                     ["Resultado operacional projetado", moeda(a.resultadoOperacional)],
                     ["Margem operacional (resultado ÷ faturamento)", percentual(a.margemOperacional)],
                     ["Capital operacional (base)", moeda(a.capitalBase.valor)],
-                    ["Giro do capital (faturamento ÷ capital)", multiplicador(a.giroCapital)],
+                    ["Giro do capital (faturamento ÷ capital)", giro(a.giroCapital)],
                     ["Retorno operacional (margem × giro)", percentual(a.retornoOperacional)],
                     ["Retorno anual simples (× 12, ver premissa)", percentual(a.retornoAnualSimples)],
                   ].map(([r, v]) => (

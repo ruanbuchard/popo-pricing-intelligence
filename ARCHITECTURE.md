@@ -29,6 +29,8 @@ GitHub Actions ──> testes ──> migrations (Supabase CLI) ──> deploy (
 | `simulations` | Desconto, pagamento e opção sem bateria usada | `pricing-engine`, `pricing` |
 | `dashboard` | Indicadores e ranking | `pricing` |
 | DRE gerencial (Fase 10) | `pricing-engine/resultado.ts` (DRE, simulação, sensibilidade), `dados/projecoes.ts` (leitura com RLS), `analise/resultado.ts` (orquestração e texto), tela `/inteligencia/dre` | `pricing-engine`, banco |
+| Rentabilidade e investimentos (Fase 11) | `pricing-engine/rentabilidade.ts` e `pricing-engine/investimentos.ts` (cálculo), `dados/capital-investimentos.ts` (leitura com RLS), `analise/rentabilidade.ts` (orquestração e texto), `rentabilidade/` (formulários e ações no servidor), telas `/inteligencia/rentabilidade` e `/inteligencia/investimentos` | `pricing-engine`, `dados/projecoes.ts`, banco |
+| Cadastro de projeções (Fase 11) | `projecoes/` (validação e ações), funções `salvar_projecao` e `duplicar_projecao` (gravação transacional), dentro da tela da DRE | banco |
 | `ia` (`src/modules/ia`) | Contexto com evidências, chamada à OpenAI (Responses API, Structured Outputs), validação e limites. Ver [ADR 0012](docs/adr/0012-analista-ia-openai.md) | `analise` (só leitura), Zod, SDK da OpenAI |
 | `audit` | Leitura da auditoria | Banco |
 | `auth` | Sessão, perfil e proteção de rotas | Supabase Auth |

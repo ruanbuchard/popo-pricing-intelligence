@@ -24,7 +24,7 @@ test.describe("Rentabilidade (Gestor)", () => {
     const tabela = page.getByRole("table", { name: "Decomposição da rentabilidade" });
     await expect(tabela.getByRole("row", { name: /Capital operacional \(base\)/ })).toContainText("R$ 320.000,00");
     await expect(tabela.getByRole("row", { name: /Margem operacional/ })).toContainText("10,00%");
-    await expect(tabela.getByRole("row", { name: /Giro do capital/ })).toContainText("0,63");
+    await expect(tabela.getByRole("row", { name: /Giro do capital/ })).toContainText("0,625×");
     await expect(tabela.getByRole("row", { name: /Retorno operacional \(margem × giro\)/ })).toContainText("6,25%");
     await expect(tabela.getByRole("row", { name: /Retorno anual simples/ })).toContainText("75,00%");
     await expect(page.getByText("Não é ROIC contábil, ROE, ROA nem rentabilidade líquida", { exact: false })).toBeVisible();
@@ -46,6 +46,9 @@ test.describe("Rentabilidade (Gestor)", () => {
     await expect(page.getByRole("table", { name: /Posições de capital/ })).toContainText(`03/${ano}`);
     const tabela = page.getByRole("table", { name: "Decomposição da rentabilidade" });
     await expect(tabela.getByRole("row", { name: /Capital operacional \(base\)/ })).toContainText("R$ 320.000,00");
+    // Arquiva ao final para não acumular dados de teste.
+    await page.getByRole("button", { name: `Arquivar capital de 03/${ano}` }).click();
+    await expect(page.getByRole("table", { name: /Posições de capital/ }).getByRole("row", { name: new RegExp(`03/${ano}`) })).toContainText("Arquivad");
   });
 });
 

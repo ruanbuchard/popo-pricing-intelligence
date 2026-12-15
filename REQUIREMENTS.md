@@ -45,6 +45,11 @@ Prioridades: **P0** = indispensável para o MVP; **P1** = necessário para dados
 | US21 (Fase 10) | Gestor | Consultar a DRE gerencial projetada do mês | Saber o resultado operacional esperado, o ponto de equilíbrio e a margem de segurança | RN-PL01 a RN-PL05, RN-F03 a RN-F08 |
 | US22 (Fase 10) | Gestor | Simular faturamento, preços, custos e despesas e ver a sensibilidade | Avaliar riscos antes de decidir | RN-F07 |
 | US23 (Fase 10) | Gestor | Pedir à IA a interpretação da DRE | Entender o que compromete o resultado | RN-IA01 a RN-IA08 |
+| US24 (Fase 11) | Gestor | Cadastrar, editar, duplicar e arquivar projeções dentro da DRE | Montar cenários sem depender de carga técnica | RN-F03, RN-F04 |
+| US25 (Fase 11) | Gestor | Informar o capital operacional do mês e ver o retorno sobre ele | Saber quanto o resultado remunera o capital empregado | RN-R01 a RN-R05 |
+| US26 (Fase 11) | Gestor | Cadastrar investimentos e ver ROI, payback, VPL e TIR | Avaliar se um projeto específico se paga e remunera a TMA | RN-I01 a RN-I07 |
+| US27 (Fase 11) | Gestor | Comparar investimentos e simular premissas | Decidir com as diferenças de horizonte, capital e risco à vista | RN-I05, RN-I06 |
+| US28 (Fase 11) | Gestor | Pedir à IA a interpretação da rentabilidade e dos investimentos | Entender os indicadores sem confundir lucro, caixa e retorno | RN-IA01 a RN-IA08 |
 
 ## Classificação do escopo funcional
 

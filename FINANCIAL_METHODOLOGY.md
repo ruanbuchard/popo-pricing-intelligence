@@ -345,3 +345,51 @@ Os 22 casos de referência estão em `motor.test.ts`, um bloco `it` por código 
 **Simulação e sensibilidade.** Volume (quantidade ou faturamento, nunca os dois) escala receita, tributos, CMV, despesas variáveis e taxas; preço escala receita e itens proporcionais ao faturamento, com quantidades e custos constantes (não presume reação da demanda); CMV, despesas fixas, variáveis e taxas têm alavancas próprias. Oito cenários fixos: faturamento −20/−10/0/+10/+20%, custos de aquisição +5%, despesas fixas +10%, despesas financeiras −20%, cada um com as premissas constantes declaradas. Nada é gravado.
 
 **Evolução dos custos.** Variação absoluta e percentual entre registros consecutivos do histórico (aquisição e reposição), em ordem de vigência, sem interpolar lacunas.
+
+## Fase 11: ajustes da DRE (DRE 1.1.0)
+
+**F10-R03, arredondamento.** Cada linha-base da DRE (receita bruta, descontos, tributos, CMV, despesas variáveis percentuais e por unidade, taxas, despesas fixas) é arredondada a centavos (meio para cima) **antes** dos subtotais. Os subtotais (faturamento, receita líquida, lucro bruto, MC, resultado operacional) são somas exatas das linhas exibidas. Motivo: a DRE é um demonstrativo em reais; uma linha de R$ 29.564,955 não existe como valor monetário. As fórmulas não mudaram; mudou só o momento do arredondamento, que agora fica documentado e testado. Antes, a MC da composição de teste aparecia como R$ 29.564,96 (valor interno 29.564,955) e o resultado como −R$ 435,05 (calculado com o valor interno): diferença de um centavo na conciliação. Agora: MC R$ 29.564,95 − despesas fixas R$ 30.000,00 = −R$ 435,05. Percentuais e indicadores derivados (MC%, PE, MS) usam as linhas já em centavos.
+
+**F10-R02, despesas nas simulações.** Preço: escala só a receita e os itens proporcionais ao faturamento (tributos, despesas variáveis percentuais, taxas); CMV, despesas em reais por unidade e despesas fixas ficam constantes, porque a quantidade não mudou. Quantidade: escala receita, CMV, despesas variáveis percentuais e por unidade, tributos e taxas; despesas fixas ficam constantes. Na projeção agregada, sem detalhamento por unidade, as despesas variáveis informadas são tratadas como proporcionais ao faturamento, e a tela diz isso. Participações das modalidades de recebimento que não somam 100% são recusadas no servidor e no banco.
+
+**F10-R04, grau de alavancagem operacional (GAO).** GAO = margem de contribuição ÷ resultado operacional. Exemplo: 50.000 ÷ 20.000 = 2,5 (uma variação de 10% no volume muda o resultado em cerca de 25%). Premissa: mesma estrutura de custos, preços e composição de vendas. Resultado zero: GAO não definido. Resultado negativo: o quociente não é apresentado como multiplicador de crescimento do lucro ("não se aplica, prejuízo operacional"). Fica na análise de sensibilidade da DRE, sem módulo próprio.
+
+## Fase 11: rentabilidade operacional (rentabilidade 1.0.0)
+
+**Capital operacional líquido** = ativos operacionais (estoque médio ao custo, contas a receber operacionais, disponibilidades necessárias, equipamentos, instalações, veículos atribuídos ao segmento, outros) − passivos operacionais (fornecedores, outros). Pode ser informado por componente ou consolidado (nunca os dois no mesmo registro). Dívidas financeiras não entram como passivo operacional. Capital social, patrimônio líquido e capital investido não são tratados como equivalentes ao capital operacional.
+
+**Base.** Com posições de início e fim do mesmo mês: capital médio = (inicial + final) ÷ 2. Com uma só posição: "posição de referência", sem chamá-la de capital médio. O capital é sempre do mesmo segmento e do mesmo mês da DRE projetada; capital de outro mês nunca é usado. Campo ausente não vira zero: o retorno fica indisponível com o motivo.
+
+**Indicadores.** Margem operacional = RO ÷ faturamento (lucratividade). Giro do capital = faturamento ÷ capital (não é giro de estoque). Retorno operacional sobre o capital = RO ÷ capital × 100 = margem × giro. Não é ROIC contábil, ROE, ROA nem rentabilidade líquida (não há lucro líquido apurado). Retorno anual simples = retorno mensal × 12, exibido só com a premissa de 12 resultados iguais e capital constante; nunca anualizado com juros compostos.
+
+**Cenário de referência (fictício, testado com valores calculados à parte).** Capital 200.000 + 80.000 + 60.000 + 30.000 + 40.000 − 90.000 = 320.000. Faturamento 200.000, RO 20.000: margem 10%, giro 0,625, retorno 6,25% ao mês (75% ao ano simples, sob a premissa).
+
+## Fase 11: ROI e investimentos (investimentos 1.0.0)
+
+**Fluxo incremental.** Período 0: −(investimento inicial + capital de giro adicional). Períodos 1..n: benefício econômico incremental − custos incrementais, no fim de cada período; valor residual somado ao último período. O resultado operacional da DRE nunca é usado como fluxo do investimento. O investimento entra uma só vez (no período 0).
+
+**ROI acumulado no horizonte** = (soma dos fluxos dos períodos 1..n − investimento total) ÷ investimento total × 100. Pode ser negativo. Investimento nulo, negativo ou ausente: indisponível. ROIs de horizontes diferentes não são comparados diretamente (a comparação avisa).
+
+**Payback simples.** Primeiro período em que o fluxo acumulado fica ≥ 0. Interpolado (ex.: 1,67) só com a hipótese declarada de geração uniforme no período. Sem recuperação: "Investimento não recuperado no período projetado." (nunca zero). Payback descontado: o mesmo com fluxos descontados pela TMA.
+
+**VPL** = −investimento + Σ fluxo_t ÷ (1 + i)^t, com i na periodicidade dos fluxos. Taxa anual em fluxos mensais: i = (1 + a)^(1/12) − 1 (e o inverso). TMA ausente: VPL não calculado (a taxa nunca é presumida). TMA ≤ −100%: inválida.
+
+**TIR.** Taxa que zera o VPL, na periodicidade dos fluxos (a anual equivalente é mostrada como composta). Método: varredura de −99% a 10.000% por período para localizar trocas de sinal do VPL e bisseção em cada intervalo, tolerância 1e-12 e até 300 iterações. Sem mudança de sinal nos fluxos: não existe TIR. Mais de uma raiz encontrada, ou fluxos com mais de uma troca de sinal sem raiz única: "múltiplas TIR possíveis", sem eleger uma. Sem convergência: indisponível com motivo.
+
+**Cenário obrigatório (testado com valores calculados à parte).** Investimento 10.000; fluxos 6.000 e 6.000; TMA 10% a.m.; residual 0. ROI 20%; payback 2 meses (1,67 interpolado, sob hipótese); VPL 413,22; TIR 13,07% a.m. (336,51% a.a. composta).
+
+**Comparação e sensibilidade.** A comparação lista investimento, horizonte, ROI, payback, VPL, TIR, TMA e qualidade, avisa diferenças de horizonte, capital e taxa e nunca elege vencedor pelo maior ROI. A sensibilidade simula investimento, benefícios, custos, atraso dos benefícios e nova TMA, sem gravar nada; não há Monte Carlo.
+
+## Conceitos (Fase 11)
+
+| Conceito | O que mede | Não confundir com |
+| --- | --- | --- |
+| Margem | Quanto sobra de cada real vendido em um nível da DRE (bruta, contribuição, operacional) | Markup |
+| Lucratividade | Resultado em relação ao faturamento (margem operacional) | Rentabilidade |
+| Rentabilidade | Resultado em relação ao capital empregado (RO ÷ capital) | Lucratividade, ROE, ROA |
+| ROI | Ganho líquido de um investimento específico ÷ o investimento, num horizonte | Rentabilidade da operação |
+| Fluxo de caixa | Entradas e saídas de dinheiro atribuídas ao projeto | Lucro ou resultado operacional |
+| Payback | Tempo até recuperar o investimento | Retorno ou lucro |
+| VPL | Valor hoje dos fluxos, descontada a TMA, menos o investimento | ROI |
+| TIR | Taxa que zera o VPL, na periodicidade dos fluxos | Taxa anual, quando a TIR é mensal |
+| Custo de oportunidade (TMA) | Retorno mínimo exigido pelo gestor para aceitar o projeto | Taxa de juros real da empresa (nunca presumida) |

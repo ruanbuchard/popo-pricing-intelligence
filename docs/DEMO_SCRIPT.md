@@ -99,11 +99,13 @@ Mostre rapidamente:
 
 Deixe claro o que existe e o que é plano:
 
-| Implementado (v0.9.0) | Planejado |
+| Implementado (homologação, v0.11.0) | Planejado |
 | --- | --- |
-| Precificação, preço por modalidade, simulador, dashboard, cadastros com vigência, analista IA | Fase 10: DRE gerencial, lucratividade, ponto de equilíbrio mensal, margem de segurança |
-| Dados fictícios em homologação | Fase 11: capital investido, rentabilidade, ROI e payback |
-| | Fase 12: implantação com dados reais, validação contábil e tributária |
+| Precificação, preço por modalidade, simulador, dashboard, cadastros com vigência, analista IA | Fase 12: implantação com dados reais, validação contábil e tributária |
+| DRE gerencial, lucratividade, ponto de equilíbrio, margem de segurança, GAO (Fase 10) | |
+| Rentabilidade sobre o capital, ROI, payback, VPL, TIR e comparação de investimentos (Fase 11) | |
+
+Para a demonstração estável, a referência continua sendo a pré-release v0.9.0; as Fases 10 e 11 entram como "evolução já construída em homologação".
 
 > "A versão 1.0 só será declarada depois da implantação com dados reais."
 
@@ -120,3 +122,13 @@ Deixe claro o que existe e o que é plano:
 
 - Se a OpenAI demorar ou falhar, a tela mostra a mensagem de indisponibilidade e todo o resto continua funcionando. Mostre isso como ponto positivo e use as capturas de `docs/evidencias/fase-08` e `fase-09`.
 - Se a homologação estiver fora do ar, use as capturas e o repositório.
+
+## Roteiro opcional da Fase 11 (2 min, homologação)
+
+1. **Rentabilidade**, projeção REF-2027-01: "A empresa projeta R$ 20 mil de resultado sobre R$ 200 mil de faturamento: margem de 10%, isso é lucratividade. Com R$ 320 mil de capital operacional, o retorno é 6,25% no mês: isso é rentabilidade. Margem 10% × giro 0,625 = 6,25%."
+2. **ROI e investimentos**, INV-CAMPANHA: "R$ 10 mil investidos, R$ 6 mil de fluxo em cada um dos dois meses. ROI 20% em 2 meses, payback 2 meses, VPL R$ 413,22 a 10% ao mês e TIR 13,07% ao mês."
+3. **Sensibilidade**, benefícios −20%: "O ROI vira −4% e o investimento não se recupera no horizonte. Nada foi gravado."
+4. **Comparação** dos três projetos: "O sistema não elege o maior ROI; ele mostra que os horizontes e as taxas são diferentes."
+5. **Analista IA**: pergunta rápida "O que representa um VPL negativo?" no INV-SISTEMA.
+
+> "O código calcula. Os dados fundamentam. A inteligência artificial interpreta. O gestor decide."
