@@ -140,7 +140,7 @@ As capturas são do ambiente local com IA simulada. O roteiro completo de 18 flu
 | --- | --- |
 | 00 a 07 — Planejamento, motor, cadastros, precificação, simulador, dashboard | Concluídas, em produção (v0.5.0) |
 | 08 — Analista financeiro com OpenAI | Concluída em homologação (v0.6.0) |
-| 09 — Homologação final do MVP | Em homologação (v0.9.0, candidata ao MVP) |
+| 09 — Homologação final do MVP | Concluída: MVP demonstrável v0.9.0 em homologação (pré-release) |
 | 10 — DRE gerencial e lucratividade | Planejada |
 | 11 — Rentabilidade e investimentos (ROI, payback) | Planejada |
 | 12 — Implantação empresarial com dados reais | Planejada |
