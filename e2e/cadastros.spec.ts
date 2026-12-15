@@ -128,3 +128,23 @@ test("auditoria registra as alterações feitas pela interface", async ({ page }
   await expect(page.getByRole("heading", { name: "Auditoria" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Você" }).first()).toBeVisible();
 });
+
+test("despesas variáveis reúnem as operacionais e as financeiras (taxas de recebimento)", async ({ page }) => {
+  await page.goto("/configuracoes/despesas-variaveis");
+  await expect(page.getByRole("heading", { name: "Despesas variáveis", level: 1 })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Seções de despesas variáveis" })).toBeVisible();
+  const operacionais = page.locator("#despesas_variaveis");
+  const financeiras = page.locator("#condicoes_pagamento");
+  await expect(operacionais.getByRole("heading", { name: "Despesas variáveis operacionais" })).toBeVisible();
+  await expect(financeiras.getByRole("heading", { name: "Despesas variáveis financeiras (taxas de recebimento)" })).toBeVisible();
+  // Taxas continuam cadastradas por modalidade, com vigência e qualidade (mesma tabela de antes).
+  for (const codigo of ["PIX", "DEBITO", "CREDITO-VISTA", "CREDITO-10X"]) {
+    await expect(financeiras.getByRole("row", { name: new RegExp(`^${codigo}\\b`) }).first()).toBeVisible();
+  }
+  // Novas taxas são cadastradas pela própria tela de despesas variáveis.
+  await expect(financeiras.getByRole("link", { name: /Novo|Nova/ })).toHaveAttribute("href", /^\/configuracoes\/despesas-variaveis\?acao=novo&ent=condicoes_pagamento/);
+  // Não há mais item separado no menu, e o endereço antigo leva à seção financeira.
+  await expect(page.getByRole("link", { name: "Taxas de recebimento", exact: true })).toHaveCount(0);
+  await page.goto("/configuracoes/condicoes-pagamento");
+  await expect(page).toHaveURL(/\/configuracoes\/despesas-variaveis#condicoes_pagamento$/);
+});

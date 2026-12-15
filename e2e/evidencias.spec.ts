@@ -14,7 +14,7 @@ const TELAS: [string, string][] = [
   ["/configuracoes/tributos", "06-tributos"],
   ["/configuracoes/despesas-variaveis", "07-despesas-variaveis"],
   ["/configuracoes/despesas-fixas", "08-despesas-fixas-rateio"],
-  ["/configuracoes/condicoes-pagamento", "09-condicoes-pagamento"],
+  ["/configuracoes/despesas-variaveis#condicoes_pagamento", "09-condicoes-pagamento"],
   ["/configuracoes/baterias-usadas", "10-baterias-usadas"],
   ["/configuracoes/metas-rentabilidade", "11-metas-rentabilidade"],
   ["/administracao/auditoria", "12-auditoria"],

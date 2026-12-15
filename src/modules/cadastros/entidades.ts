@@ -162,8 +162,8 @@ export const ENTIDADES: Record<ChaveEntidade, Entidade> = {
     ordenarPor: [{ coluna: "nome", crescente: true }, { coluna: "vigencia_inicio", crescente: false }],
   },
   despesas_variaveis: {
-    chave: "despesas_variaveis", titulo: "Despesas variáveis", singular: "despesa variável", modo: "vigencia", qualidade: true,
-    descricao: "Percentuais sobre o preço, como comissão e garantia. Despesas em reais por unidade ficam para uma fase futura.",
+    chave: "despesas_variaveis", titulo: "Despesas variáveis operacionais", singular: "despesa variável operacional", modo: "vigencia", qualidade: true,
+    descricao: "Percentuais sobre o preço ligados à venda, como comissão e garantia. Não cadastre aqui taxas de PIX, débito ou crédito: elas ficam nas despesas financeiras, para não contar duas vezes. Despesas em reais por unidade ficam para uma fase futura.",
     campos: [
       { nome: "nome", rotulo: "Nome", tipo: "texto", obrigatorio: true, listar: true, max: 80 },
       { nome: "taxa", rotulo: "Percentual (%)", tipo: "percentual", valorFinanceiro: true, listar: true, minimo: "0", maximoExclusivo: "1" },
@@ -190,7 +190,7 @@ export const ENTIDADES: Record<ChaveEntidade, Entidade> = {
     ordenarPor: [{ coluna: "vigencia_inicio", crescente: false }],
   },
   condicoes_pagamento: {
-    chave: "condicoes_pagamento", titulo: "Taxas de recebimento", singular: "taxa de recebimento", modo: "vigencia", qualidade: true,
+    chave: "condicoes_pagamento", titulo: "Despesas variáveis financeiras (taxas de recebimento)", singular: "taxa de recebimento", modo: "vigencia", qualidade: true,
     descricao: "Taxa efetiva de cada modalidade de recebimento das vendas (despesa financeira sobre a venda, não custo da mercadoria). Cartão: recebimento em D+1 com a taxa já descontada (H-01, evidência documental pendente).",
     campos: [
       codigo(),

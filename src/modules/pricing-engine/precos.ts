@@ -100,8 +100,8 @@ export interface ResultadoPrecos {
 const NOMES = {
   custo: "Custo",
   tributos: "Tributos sobre a venda",
-  despesasVariaveis: "Despesas variáveis",
-  condicaoPagamento: "Taxa da condição de pagamento",
+  despesasVariaveis: "Despesas variáveis operacionais",
+  condicaoPagamento: "Taxa de recebimento (despesa variável financeira)",
   despesasFixasRateadas: "Despesas fixas rateadas",
   margemDesejada: "Margem desejada",
 } as const;
