@@ -198,4 +198,12 @@ test("Ensaio de importação: 9 abas, conciliação com a planilha, auditoria e 
   expect(r.precoAlvo!.toFixed(6)).toBe(new Decimal(e.custo.valor!).div(divisor).toFixed(6));
   // Dado fictício nunca vira preço definitivo.
   expect(r.situacao).not.toBe("definitivo");
+
+  // 7. Fim do ensaio: os cadastros do ensaio são INATIVADOS (nunca excluídos), para não
+  // aparecerem nas telas e nos testes seguintes. O histórico e a auditoria ficam.
+  for (const [tabela, codigos] of [["produtos", B], ["fornecedores", [F1, F2]]] as const) {
+    const { error } = await g.from(tabela).update({ ativo: false }).in("codigo", [...codigos]);
+    if (error) throw new Error(error.message);
+  }
+  expect((await linhas(g, "produtos", "ativo", (q) => q.in("codigo", B))).every((x) => x.ativo === false)).toBe(true);
 });

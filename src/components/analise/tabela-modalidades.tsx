@@ -18,7 +18,7 @@ export function TabelaModalidades({ a, titulo = "Precificação por modalidade d
         titulo={titulo}
         descricao={`Qual preço praticar em cada modalidade para atingir a mesma meta. Mesma bateria, ${ROTULO_BASE[a.contexto.baseCusto].toLowerCase()} (${moeda(custo)}), tributos, despesas, rateio e meta; muda só a taxa de recebimento.`}
       />
-      <div className="overflow-x-auto px-5 py-3">
+      <div className="relative overflow-x-auto px-5 py-3">
         <table className="w-full min-w-[880px] text-sm">
           <caption className="sr-only">Precificação por modalidade de recebimento</caption>
           <thead className="text-left text-xs text-suave">

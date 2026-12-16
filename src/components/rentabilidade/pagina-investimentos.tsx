@@ -60,7 +60,7 @@ function Indicadores({ p, i }: { p: ProjetoTexto; i: IndicadoresInvestimentoText
 function TabelaFluxos({ p, i }: { p: ProjetoTexto; i: IndicadoresInvestimentoTexto }) {
   if (!i.fluxos.length || i.erros.length) return null;
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[480px] text-sm">
         <caption className="sr-only">Fluxo de caixa incremental por período</caption>
         <thead>
@@ -203,7 +203,7 @@ export async function PaginaInvestimentos({ searchParams }: { searchParams: Prom
             {a.simulacao ? (
               <div className="mt-4">
                 {a.simulacao.erros.length ? <Aviso tom="negativo" titulo="Simulação com dados inválidos">{a.simulacao.erros.join(" ")}</Aviso> : null}
-                <div className="mt-3 overflow-x-auto">
+                <div className="mt-3 relative overflow-x-auto">
                   <table className="w-full min-w-[520px] text-sm">
                     <caption className="sr-only">Cenário inicial e cenário simulado do investimento</caption>
                     <thead>
@@ -268,7 +268,7 @@ export async function PaginaInvestimentos({ searchParams }: { searchParams: Prom
             </form>
             {a.comparacao ? (
               <>
-                <div className="mt-4 overflow-x-auto">
+                <div className="mt-4 relative overflow-x-auto">
                   <table className="w-full min-w-[720px] text-sm">
                     <caption className="sr-only">Comparação dos projetos selecionados</caption>
                     <thead>
@@ -324,7 +324,7 @@ export async function PaginaInvestimentos({ searchParams }: { searchParams: Prom
           </form>
         </div>
         {formulario}
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">Investimentos cadastrados</caption>
             <thead>

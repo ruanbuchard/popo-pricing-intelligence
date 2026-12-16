@@ -139,7 +139,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Card>
               <CabecalhoCard titulo="Qualidade dos dados" descricao="Quantidade de registros por status. Resultados com dados estimados ou fictícios nunca são definitivos." />
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-fundo text-left text-xs text-suave">
                     <tr>

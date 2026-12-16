@@ -88,7 +88,7 @@ function CartaoGrafico({ titulo, descricao, children, tabela }: { titulo: string
       <div className="px-3 py-3">{children}</div>
       <details className="border-t border-borda">
         <summary className="cursor-pointer px-5 py-2 text-xs font-medium text-suave">Ver os dados em tabela</summary>
-        <div className="overflow-x-auto px-5 pb-3">{tabela}</div>
+        <div className="relative overflow-x-auto px-5 pb-3">{tabela}</div>
       </details>
     </Card>
   );
@@ -290,7 +290,7 @@ function Ranking({ p }: { p: DashboardConsolidado }) {
           </Link>
         ))}
       </nav>
-      <div className="overflow-x-auto px-5 py-3">
+      <div className="relative overflow-x-auto px-5 py-3">
         <table className="w-full min-w-[1080px] text-sm">
           <caption className="sr-only">Ranking de atenção financeira</caption>
           <thead className="text-left text-xs text-suave">

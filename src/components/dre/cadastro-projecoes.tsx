@@ -93,7 +93,7 @@ export async function CadastroProjecoes({ client, busca }: { client: SupabaseCli
         <Link href="/inteligencia/dre?nova=composicao#cadastro-projecoes" className={classesBotao("secundario")}>Nova projeção por composição</Link>
       </div>
       {formulario}
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 relative overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <caption className="sr-only">Projeções cadastradas</caption>
           <thead>

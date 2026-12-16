@@ -198,7 +198,7 @@ function Cenarios({ cenarios, condicao }: { cenarios: CenarioDesconto[]; condica
   return (
     <Card>
       <CabecalhoCard titulo="Comparação de cenários" descricao={`Mesma modalidade de recebimento (${condicao}), base de custo e parâmetros; muda só o desconto. Isola o efeito do desconto.`} />
-      <div className="overflow-x-auto px-5 py-3">
+      <div className="relative overflow-x-auto px-5 py-3">
         <table className="w-full min-w-[760px] table-fixed text-sm">
           <caption className="sr-only">Comparação de descontos</caption>
           <colgroup><col className="w-64" />{cenarios.map((c) => <col key={c.rotulo} />)}</colgroup>
@@ -242,7 +242,7 @@ function Pagamentos({ a }: { a: AnaliseProduto }) {
   return (
     <Card>
       <CabecalhoCard titulo="Taxas de recebimento com o mesmo preço" descricao={`Mesmo preço e mesmo desconto (${percentual(a.simulacao.desconto)}) em todas as modalidades; muda só a taxa de recebimento. Isola o efeito das taxas. Diferença contra a modalidade de referência das metas de rentabilidade.`} />
-      <div className="overflow-x-auto px-5 py-3">
+      <div className="relative overflow-x-auto px-5 py-3">
         <table className="w-full min-w-[720px] text-sm">
           <caption className="sr-only">Comparação de taxas de recebimento com o mesmo preço</caption>
           <thead className="text-left text-xs text-suave">
