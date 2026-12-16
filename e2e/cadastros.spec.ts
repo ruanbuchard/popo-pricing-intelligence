@@ -6,6 +6,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("dashboard mostra pendências e o rateio estimado de 15%", async ({ page }) => {
+  // UX-2: o dashboard abre na visão executiva; premissas e pendências ficam em Custos e precificação.
+  await page.getByRole("link", { name: "Custos e precificação" }).click();
   await page.getByText("Parâmetros e qualidade dos dados").click();
   await expect(page.getByText("Baterias com dados pendentes").first()).toBeVisible();
   await expect(page.getByText(/^TEN-100 ·/)).toBeVisible();

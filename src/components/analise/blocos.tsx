@@ -1,20 +1,16 @@
+import { Kpi } from "@/components/ui/kpi";
 import { CircleAlert, CircleCheck, CircleHelp, CircleMinus, Info, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/card";
 import { Selo, SeloQualidade } from "@/components/ui/selo";
 import { cn } from "@/lib/utils";
 import type { Qualidade } from "@/modules/pricing-engine";
 
 /** Card de indicador principal: valor grande, explicação curta sempre visível e qualidade do número. */
-export function CartaoIndicador({ titulo, valor, ajuda, qualidade, destaque }: { titulo: string; valor: string; ajuda: string; qualidade?: Qualidade; destaque?: ReactNode }) {
+export function CartaoIndicador({ titulo, valor, ajuda, qualidade, destaque, href, acao }: { titulo: string; valor: string; ajuda: string; qualidade?: Qualidade; destaque?: ReactNode; href?: string; acao?: string }) {
   return (
-    <Card className="flex flex-col gap-1 p-4">
-      <p className="text-xs font-medium text-suave">{titulo}</p>
-      <p className="text-2xl font-semibold tabular-nums tracking-tight">{valor}</p>
-      {destaque}
-      <p className="text-xs text-suave">{ajuda}</p>
+    <Kpi titulo={titulo} valor={valor} detalhe={destaque} ajuda={ajuda} href={href} acao={acao}>
       {qualidade ? <QualidadeCurta q={qualidade} /> : null}
-    </Card>
+    </Kpi>
   );
 }
 

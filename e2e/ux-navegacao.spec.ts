@@ -73,7 +73,7 @@ test.describe("gestor", () => {
     await page.goto(`/inteligencia/precificacao?produto=${VOL60}`);
     await expect(page.locator("main")).not.toContainText("Fase 08");
     await expect(page.getByText("Detalhes técnicos (administrador)")).toHaveCount(0);
-    await page.goto("/");
+    await page.goto("/?aba=custos");
     await expect(page.getByLabel("Contexto da análise")).not.toContainText("Motor financeiro");
   });
 

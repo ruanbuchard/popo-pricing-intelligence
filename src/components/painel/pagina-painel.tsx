@@ -12,19 +12,23 @@ import { Selo, SeloQualidade } from "@/components/ui/selo";
 import { cn } from "@/lib/utils";
 import { CATEGORIAS, type DashboardConsolidado, type FiltrosPainel, ORDENS, type OpcoesFiltro, type PremissaTexto } from "@/modules/analise/painel";
 import type { OrdemRanking } from "@/modules/pricing-engine";
-import { type FaixaMargem, GraficoDescontos, GraficoDistribuicao, GraficoMargens, GraficoPrecos } from "./graficos";
+import { type FaixaMargem, GraficoDescontos, GraficoMargens, GraficoPrecos } from "./graficos";
+import { Kpi } from "@/components/ui/kpi";
+import { BarraContexto } from "@/components/ui/barra-contexto";
+import { FILTROS_RANKING, filtrarRanking, qualidadePredominante } from "@/modules/analise/painel-navegacao";
+import { CLASSIFICACOES, type ClassificacaoPreco } from "@/modules/pricing-engine";
 
 function faixaMargem(x: DashboardConsolidado["produtos"][number]): FaixaMargem {
   if (x.classificacao === "atinge_meta") return "meta";
   return x.sinalContribuicao ?? "nula";
 }
 
-function Premissa({ rotulo, d, formato }: { rotulo: string; d: PremissaTexto; formato: (v: string) => string }) {
+function Premissa({ rotulo, d, formato, predominante }: { rotulo: string; d: PremissaTexto; formato: (v: string) => string; predominante: string | null }) {
   return (
     <div className="min-w-36">
       <p className="text-xs text-suave">{rotulo}</p>
       <p className="mt-0.5 font-semibold tabular-nums">{d.valor === null ? "Pendente" : formato(d.valor)}</p>
-      <SeloQualidade status={d.status} />
+      {d.status === predominante ? <span className="sr-only">Qualidade: {ROTULO_QUALIDADE[d.status] ?? d.status}</span> : <SeloQualidade status={d.status} />}
       {d.valor === null && d.motivo ? <p className="mt-1 text-xs text-negativo">{d.motivo}</p> : null}
     </div>
   );
@@ -33,21 +37,26 @@ function Premissa({ rotulo, d, formato }: { rotulo: string; d: PremissaTexto; fo
 /** Faixa compacta com as premissas vigentes na data de referência (não mistura com parâmetros atuais). */
 export function FaixaPremissas({ p }: { p: DashboardConsolidado }) {
   const r = p.premissas;
+  const predominante = qualidadePredominante([r.despesasFixas, r.faturamentoPrevisto, r.rateioDespesasFixas, r.margemOperacionalDesejada].map((d) => d.status));
   return (
     <Card className="px-5 py-4">
       <section aria-label="Premissas financeiras">
-        <p className="text-xs font-medium text-suave">Premissas financeiras vigentes em {dataBR(r.dataReferencia)}</p>
+        <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-suave">
+          Premissas financeiras vigentes em {dataBR(r.dataReferencia)}
+          {predominante ? <>· qualidade <SeloQualidade status={predominante} /> (exceto onde indicado)</> : null}
+        </p>
         <div className="mt-2 flex flex-wrap gap-x-8 gap-y-3">
-          <Premissa rotulo="Despesas fixas atribuídas às baterias (mês)" d={r.despesasFixas} formato={(v) => moeda(v)} />
-          <Premissa rotulo="Faturamento previsto (mês)" d={r.faturamentoPrevisto} formato={(v) => moeda(v)} />
-          <Premissa rotulo="Rateio estimado das despesas fixas" d={r.rateioDespesasFixas} formato={(v) => percentual(v)} />
-          <Premissa rotulo="Margem operacional desejada" d={r.margemOperacionalDesejada} formato={(v) => percentual(v)} />
+          <Premissa rotulo="Despesas fixas atribuídas às baterias (mês)" d={r.despesasFixas} predominante={predominante} formato={(v) => moeda(v)} />
+          <Premissa rotulo="Faturamento previsto (mês)" d={r.faturamentoPrevisto} predominante={predominante} formato={(v) => moeda(v)} />
+          <Premissa rotulo="Rateio estimado das despesas fixas" d={r.rateioDespesasFixas} predominante={predominante} formato={(v) => percentual(v)} />
+          <Premissa rotulo="Margem operacional desejada" d={r.margemOperacionalDesejada} predominante={predominante} formato={(v) => percentual(v)} />
         </div>
       </section>
     </Card>
   );
 }
 
+const ROTULO_QUALIDADE: Record<string, string> = { confirmada: "Confirmada", estimada: "Estimada", ficticia: "Fictícia", pendente: "Pendente" };
 const SELO_TOM = { positivo: "verde", atencao: "ambar", negativo: "vermelho", neutro: "neutro" } as const;
 const ROTULO_DESCONTO: Record<string, string> = { "0": "Sem desconto", "0.07": "Desconto de 7%", "0.10": "Desconto de 10%" };
 
@@ -60,6 +69,7 @@ function hrefCom(p: DashboardConsolidado, mudancas: Record<string, string | unde
     categoria: p.contexto.categoria ?? undefined,
     fornecedor: p.contexto.fornecedor?.id,
     ordem: p.ranking.ordem,
+    aba: "custos",
     ...mudancas,
   };
   for (const [k, v] of Object.entries(atual)) if (v) q.set(k, v);
@@ -68,17 +78,6 @@ function hrefCom(p: DashboardConsolidado, mudancas: Record<string, string | unde
 
 function hrefPrecificacao(p: DashboardConsolidado, produtoId: string, destino: DestinoAnalise = "precificacao") {
   return hrefAnalise(destino, { produtoId, data: p.contexto.dataReferencia, base: p.contexto.baseCusto, condicao: p.contexto.modalidade.codigo });
-}
-
-function Cartao({ titulo, valor, detalhe, ajuda, tom }: { titulo: string; valor: string; detalhe?: ReactNode; ajuda: string; tom?: "atencao" | "negativo" }) {
-  return (
-    <Card className="flex flex-col gap-1 p-4">
-      <p className="text-xs font-medium text-suave">{titulo}</p>
-      <p className={cn("text-2xl font-semibold tabular-nums tracking-tight", tom === "atencao" && "text-atencao", tom === "negativo" && "text-negativo")}>{valor}</p>
-      {detalhe ? <div className="text-xs font-medium text-texto">{detalhe}</div> : null}
-      <p className="text-xs text-suave">{ajuda}</p>
-    </Card>
-  );
 }
 
 function CartaoGrafico({ titulo, descricao, children, tabela }: { titulo: string; descricao: string; children: ReactNode; tabela: ReactNode }) {
@@ -113,8 +112,16 @@ function TabelaSimples({ legenda, cabecalho, linhas }: { legenda: string; cabeca
 }
 
 export function FiltrosDashboard({ f, p, opcoes }: { f: FiltrosPainel; p: DashboardConsolidado; opcoes: OpcoesFiltro }) {
+  const ctx = p.contexto;
+  const itens = [
+    { nome: "Referência", valor: dataBR(ctx.dataReferencia) },
+    { nome: "Modalidade", valor: `${ctx.modalidade.nome}${ctx.modalidade.ehReferencia ? " (referência das metas)" : ""}` },
+    { nome: "Base", valor: ROTULO_BASE[ctx.baseCusto] },
+    { nome: "Categoria", valor: ctx.categoria ? CATEGORIAS[ctx.categoria] : "Todas" },
+    { nome: "Fornecedor", valor: ctx.fornecedor?.nome ?? "Todos" },
+  ];
   return (
-    <Card className="mb-4 p-4">
+    <BarraContexto rotulo="Contexto da análise" itens={itens} aberta={f.erros.length > 0}>
       <form method="get" action="/" aria-label="Filtros do dashboard" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         <div>
           <Rotulo htmlFor="painel-data">Data de referência</Rotulo>
@@ -150,64 +157,76 @@ export function FiltrosDashboard({ f, p, opcoes }: { f: FiltrosPainel; p: Dashbo
           </Selecao>
         </div>
         <input type="hidden" name="ordem" value={f.ordem} />
+        <input type="hidden" name="aba" value="custos" />
         <div className="flex items-end">
           <Botao type="submit" className="w-full">Aplicar filtros</Botao>
         </div>
       </form>
-    </Card>
+    </BarraContexto>
   );
 }
 
 const TOM_ALERTA = { critica: "negativo", alta: "negativo", media: "atencao", informativa: "neutro" } as const;
 
-export function ConteudoPainel({ p, analista, tecnico = false }: { p: DashboardConsolidado; analista?: ReactNode; tecnico?: boolean }) {
+export function ConteudoPainel({ p, analista, tecnico = false, filtro }: { p: DashboardConsolidado; analista?: ReactNode; tecnico?: boolean; filtro?: string }) {
   const i = p.indicadores;
   const calculaveis = p.produtos.filter((x) => x.precoAtual !== null && x.precoAlvo !== null);
   const insuficientes = p.produtos.filter((x) => x.precoAtual === null || x.precoAlvo === null);
   const comMargem = p.produtos.filter((x) => x.margemContribuicaoPercentual !== null);
-  const ctx = p.contexto;
+  const ver = (f: string) => `${hrefCom(p, { filtro: f })}#ranking`;
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <FaixaPremissas p={p} />
-      <p className="text-sm text-suave" aria-label="Contexto da análise">
-        Referência <strong className="text-texto">{dataBR(ctx.dataReferencia)}</strong> · Modalidade <strong className="text-texto">{ctx.modalidade.nome}</strong>
-        {ctx.modalidade.ehReferencia ? " (referência das metas)" : ""} · <strong className="text-texto">{ROTULO_BASE[ctx.baseCusto]}</strong>
-        {ctx.categoria ? <> · Categoria <strong className="text-texto">{CATEGORIAS[ctx.categoria]}</strong></> : null}
-        {ctx.fornecedor ? <> · Fornecedor <strong className="text-texto">{ctx.fornecedor.nome}</strong></> : null}
-      </p>
 
       <section aria-label="Indicadores principais" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <Cartao titulo="Produtos ativos" valor={String(i.produtosAtivos)} ajuda="Baterias ativas que atendem aos filtros." />
-        <Cartao titulo="Produtos com dados financeiros pendentes" valor={String(i.produtosComPendencias)} tom={i.produtosComPendencias ? "atencao" : undefined} ajuda="Falta algum dado de que os indicadores dependem. Nada é tratado como zero." />
-        <Cartao
+        <Kpi titulo="Produtos ativos" valor={String(i.produtosAtivos)} ajuda="Baterias ativas que atendem aos filtros." href={ver("")} acao="Ver todas no ranking" />
+        <Kpi
+          titulo="Produtos com dados financeiros pendentes"
+          valor={String(i.produtosComPendencias)}
+          tom={i.produtosComPendencias ? "atencao" : undefined}
+          ajuda="Falta algum dado de que os indicadores dependem. Nada é tratado como zero."
+          href={i.produtosComPendencias ? ver("pendentes") : undefined}
+          acao="Ver baterias com pendências"
+        />
+        <Kpi
           titulo="Produtos abaixo do equilíbrio operacional estimado"
           valor={String(i.abaixoEquilibrio.quantidade)}
           tom={i.abaixoEquilibrio.quantidade ? "negativo" : undefined}
           detalhe={`de ${i.abaixoEquilibrio.avaliados} avaliados`}
           ajuda="Preço atual com resultado operacional estimado negativo: não cobre o rateio estimado das despesas fixas."
+          href={i.abaixoEquilibrio.quantidade ? ver("abaixo_equilibrio") : undefined}
+          acao="Ver essas baterias"
         />
-        <Cartao
+        <Kpi
           titulo="Produtos abaixo do preço-alvo"
           valor={String(i.abaixoAlvo.quantidade)}
           tom={i.abaixoAlvo.quantidade ? "atencao" : undefined}
           detalhe={`de ${i.abaixoAlvo.avaliados} avaliados`}
-          ajuda="Preço atual menor que o preço-alvo da meta de rentabilidade."
+          ajuda="Preço atual menor que o preço-alvo da meta. Inclui as baterias abaixo do equilíbrio: não é uma categoria exclusiva."
+          href={i.abaixoAlvo.quantidade ? ver("abaixo_alvo") : undefined}
+          acao="Ver essas baterias"
         />
-        <Cartao
+        <Kpi
           titulo="Margem de contribuição média simulada"
           valor={percentual(i.margemContribuicaoMedia.valor)}
           detalhe={<span className="flex flex-wrap items-center gap-1.5">Média simples de {i.margemContribuicaoMedia.considerados} produto(s){i.margemContribuicaoMedia.qualidade ? <SeloQualidade status={i.margemContribuicaoMedia.qualidade.status} /> : null}</span>}
-          ajuda="Média aritmética simples das margens % no preço de tabela. Não é ponderada por vendas."
+          ajuda="Média aritmética simples das margens % no preço de tabela. Não é ponderada por vendas nem é a margem consolidada da empresa."
+          href={ver("margem")}
+          acao="Ver as margens por bateria"
         />
-        <Cartao
+        <Kpi
           titulo="Reajuste médio necessário (abaixo do preço-alvo)"
           valor={percentual(i.reajusteMedio.valor)}
           detalhe={<span className="flex flex-wrap items-center gap-1.5">Média simples de {i.reajusteMedio.considerados} produto(s){i.reajusteMedio.qualidade ? <SeloQualidade status={i.reajusteMedio.qualidade.status} /> : null}</span>}
           ajuda="Média de (preço-alvo − preço atual) ÷ preço atual, só entre os produtos abaixo do alvo com dados suficientes."
+          href={i.abaixoAlvo.quantidade ? ver("abaixo_alvo") : undefined}
+          acao="Ver os reajustes por bateria"
         />
       </section>
-      <Nota>Os cards não são categorias exclusivas: um produto abaixo do equilíbrio operacional também está abaixo do preço-alvo. Produtos sem o indicador calculável ficam fora das médias e são contados à parte.</Nota>
+      <Nota>Os cards não são categorias exclusivas: um produto abaixo do equilíbrio operacional também está abaixo do preço-alvo. Produtos sem o indicador calculável ficam fora das médias e são contados à parte. As situações exclusivas estão na Central de riscos e oportunidades, logo abaixo.</Nota>
+
+      <CentralRiscos p={p} />
       {analista}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -247,18 +266,9 @@ export function ConteudoPainel({ p, analista, tecnico = false }: { p: DashboardC
           ) : <p className="px-2 py-6 text-sm text-suave">Nenhum produto elegível.</p>}
           {p.descontos.excluidos ? <p className="px-2 pt-2 text-xs text-suave">{p.descontos.excluidos} produto(s) fora do conjunto por falta de dados.</p> : null}
         </CartaoGrafico>
-
-        <CartaoGrafico
-          titulo="Distribuição da situação financeira"
-          descricao="Cada bateria aparece em uma única situação (a mais grave), no preço de tabela."
-          tabela={<TabelaSimples legenda="Distribuição da situação financeira" cabecalho={["Situação", "Baterias"]} linhas={p.distribuicao.map((d) => [d.titulo, d.quantidade])} />}
-        >
-          <GraficoDistribuicao dados={p.distribuicao.map((d) => ({ titulo: d.classificacao === "abaixo_meta" ? "Abaixo da meta (acima do equilíbrio)" : d.classificacao === "contribuicao_insuficiente" ? "Abaixo do equilíbrio operacional estimado" : d.titulo, quantidade: d.quantidade }))} />
-        </CartaoGrafico>
       </div>
 
-      <Ranking p={p} />
-      <CentralRiscos p={p} />
+      <Ranking p={p} filtro={filtro} />
 
       {tecnico ? (
       <Card>
@@ -275,15 +285,28 @@ export function ConteudoPainel({ p, analista, tecnico = false }: { p: DashboardC
   );
 }
 
-function Ranking({ p }: { p: DashboardConsolidado }) {
+function Ranking({ p, filtro }: { p: DashboardConsolidado; filtro?: string }) {
+  const linhas = filtrarRanking(p.produtos, filtro);
+  const f = filtro ? FILTROS_RANKING[filtro] : undefined;
+  const situacao = filtro?.startsWith("situacao_") ? CLASSIFICACOES[filtro.slice(9) as ClassificacaoPreco]?.titulo : undefined;
+  const predominante = qualidadePredominante(linhas.map((x) => x.qualidade.status));
   return (
-    <Card>
+    <Card id="ranking" className="scroll-mt-4">
       <CabecalhoCard titulo="Ranking de atenção financeira" descricao="Nenhum preço é alterado aqui. Abra a precificação de cada bateria para analisar." />
+      {f ? (
+        <div role="status" className="flex flex-wrap items-center gap-2 border-b border-borda bg-primaria-clara px-5 py-2 text-sm">
+          <span>
+            Mostrando <strong>{linhas.length}</strong> de {p.produtos.length} baterias{" "}
+            {situacao ? <>na situação <strong>{situacao}</strong></> : <strong>{f.rotulo}</strong>}.
+          </span>
+          <Link href={`${hrefCom(p, { filtro: undefined })}#ranking`} className="font-medium text-primaria underline-offset-2 hover:underline">Mostrar todas</Link>
+        </div>
+      ) : null}
       <nav aria-label="Ordenação do ranking" className="flex flex-wrap gap-2 px-5 pt-3">
         {(Object.keys(ORDENS) as OrdemRanking[]).map((o) => (
           <Link
             key={o}
-            href={hrefCom(p, { ordem: o })}
+            href={`${hrefCom(p, { ordem: o, filtro })}#ranking`}
             aria-current={p.ranking.ordem === o ? "true" : undefined}
             className={cn("rounded-full border px-3 py-1 text-xs font-medium", p.ranking.ordem === o ? "border-primaria bg-primaria-clara text-primaria-escura" : "border-borda text-suave hover:border-primaria/40")}
           >
@@ -291,6 +314,11 @@ function Ranking({ p }: { p: DashboardConsolidado }) {
           </Link>
         ))}
       </nav>
+      {predominante ? (
+        <p className="flex flex-wrap items-center gap-1.5 px-5 pt-3 text-xs text-suave">
+          Qualidade predominante dos dados: <SeloQualidade status={predominante} />. A coluna Qualidade só mostra as linhas diferentes dessa.
+        </p>
+      ) : null}
       <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto px-5 py-3">
         <table className="w-full min-w-[1080px] text-sm">
           <caption className="sr-only">Ranking de atenção financeira</caption>
@@ -302,7 +330,7 @@ function Ranking({ p }: { p: DashboardConsolidado }) {
             </tr>
           </thead>
           <tbody className="tabular-nums">
-            {p.produtos.map((x) => (
+            {linhas.map((x) => (
               <tr key={x.id} className="border-t border-borda/60 align-top">
                 <th scope="row" className="py-2 pr-3 text-left font-medium whitespace-nowrap">
                   <Link href={hrefPrecificacao(p, x.id)} className="text-primaria underline-offset-2 hover:underline">{x.codigo}</Link>
@@ -316,7 +344,9 @@ function Ranking({ p }: { p: DashboardConsolidado }) {
                 <td className="py-2 pr-3 text-right whitespace-nowrap">{percentual(x.margemContribuicaoPercentual)}</td>
                 <td className="py-2 pr-3 text-right whitespace-nowrap">{x.abaixoAlvo ? percentual(x.reajusteNecessario) : x.reajusteNecessario === null ? AUSENTE : "Já atinge"}</td>
                 <td className="py-2 pr-3"><Selo tom={SELO_TOM[TOM_CLASSIFICACAO[x.classificacao]]} quebrar>{x.classificacaoTitulo}</Selo></td>
-                <td className="py-2 pr-3"><SeloQualidade status={x.qualidade.status} /></td>
+                <td className="py-2 pr-3">
+                  {x.qualidade.status === predominante ? <span className="sr-only">{ROTULO_QUALIDADE[x.qualidade.status] ?? x.qualidade.status}</span> : <SeloQualidade status={x.qualidade.status} />}
+                </td>
                 <td className="py-2 whitespace-nowrap">
                   <Link href={hrefPrecificacao(p, x.id, "simulador")} title={`Abrir ${x.codigo} no Simulador financeiro`} className="text-primaria underline-offset-2 hover:underline">
                     Simular
@@ -326,26 +356,72 @@ function Ranking({ p }: { p: DashboardConsolidado }) {
             ))}
           </tbody>
         </table>
-        {p.produtos.length === 0 ? <p className="py-4 text-sm text-suave">Nenhuma bateria ativa com esses filtros.</p> : null}
+        {linhas.length === 0 ? <p className="py-4 text-sm text-suave">{p.produtos.length ? "Nenhuma bateria neste recorte." : "Nenhuma bateria ativa com esses filtros."}</p> : null}
       </div>
     </Card>
   );
 }
 
+/** Situações exclusivas, na ordem da mais grave. "Atinge a meta" sempre aparece, mesmo com 0. */
+const SITUACOES_CENTRAL: Array<{ c: ClassificacaoPreco; titulo: string; tom: "negativo" | "atencao" | "positivo" | "neutro" }> = [
+  { c: "contribuicao_negativa", titulo: "Contribuição negativa", tom: "negativo" },
+  { c: "contribuicao_nula", titulo: "Contribuição nula", tom: "negativo" },
+  { c: "contribuicao_insuficiente", titulo: "Abaixo do equilíbrio operacional estimado", tom: "negativo" },
+  { c: "abaixo_meta", titulo: "Cobre o equilíbrio, mas não atinge a meta", tom: "atencao" },
+  { c: "atinge_meta", titulo: "Atinge a meta", tom: "positivo" },
+  { c: "dados_insuficientes", titulo: "Dados insuficientes para classificar", tom: "neutro" },
+];
+
 function CentralRiscos({ p }: { p: DashboardConsolidado }) {
+  const parametros = p.alertas.filter((a) => a.tipo.startsWith("parametro_"));
+  const situacoes = SITUACOES_CENTRAL.map((s) => ({ ...s, produtos: p.produtos.filter((x) => x.classificacao === s.c) })).filter(
+    (s) => s.produtos.length > 0 || s.c === "atinge_meta",
+  );
+  const i = p.indicadores;
   return (
     <Card>
-      <CabecalhoCard titulo="Central de riscos e oportunidades" descricao="Alertas determinísticos, gerados por regras sobre os resultados do motor. Cada bateria aparece só no alerta da sua situação mais grave." />
-      <div className="space-y-3 px-5 py-4">
-        {p.alertas.length === 0 ? <Aviso tom="positivo" titulo="Nenhum alerta para estes filtros" papel="note" /> : null}
-        {p.alertas.map((a) => {
-          return (
-            <Aviso key={a.tipo + a.titulo} tom={TOM_ALERTA[a.gravidade as keyof typeof TOM_ALERTA]} titulo={`${a.titulo}${a.produtos.length ? ` (${a.produtos.length})` : ""}`} papel="note">
-              {a.descricao}
-              {a.produtos.length ? <> Baterias: <strong>{a.produtos.join(", ")}</strong>.</> : null}
-            </Aviso>
-          );
-        })}
+      <CabecalhoCard
+        titulo="Central de riscos e oportunidades"
+        descricao="Regras determinísticas sobre os resultados do motor, no preço de tabela. Cada bateria aparece em uma única situação, a mais grave."
+      />
+      <div className="space-y-4 px-5 py-4">
+        {parametros.map((a) => (
+          <Aviso key={a.titulo} tom={TOM_ALERTA[a.gravidade as keyof typeof TOM_ALERTA]} titulo={a.titulo} papel="note">{a.descricao}</Aviso>
+        ))}
+        <section aria-labelledby="situacoes-exclusivas">
+          <h3 id="situacoes-exclusivas" className="mb-2 text-sm font-semibold">Situações exclusivas ({p.produtos.length} baterias)</h3>
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {situacoes.map((s) => (
+              <li key={s.c}>
+                <Aviso tom={s.tom} titulo={`${s.titulo} (${s.produtos.length})`} papel="note">
+                  {CLASSIFICACOES[s.c].explicacao}
+                  {s.produtos.length ? (
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span>Baterias:</span>
+                      {s.produtos.map((x) => (
+                        <Link key={x.id} href={hrefPrecificacao(p, x.id)} className="font-semibold underline underline-offset-2">{x.codigo}</Link>
+                      ))}
+                      <Link href={`${hrefCom(p, { filtro: `situacao_${s.c}` })}#ranking`} className="ml-auto font-medium underline underline-offset-2">Ver no ranking</Link>
+                    </span>
+                  ) : null}
+                </Aviso>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="indicadores-sobrepostos">
+          <h3 id="indicadores-sobrepostos" className="mb-2 text-sm font-semibold">Indicadores que se sobrepõem às situações</h3>
+          <ul className="space-y-1 text-sm">
+            <li>
+              <strong>{i.abaixoAlvo.quantidade}</strong> abaixo do preço-alvo: inclui as baterias abaixo do equilíbrio e as que cobrem o equilíbrio sem atingir a meta.{" "}
+              {i.abaixoAlvo.quantidade ? <Link href={`${hrefCom(p, { filtro: "abaixo_alvo" })}#ranking`} className="text-primaria underline underline-offset-2">Ver no ranking</Link> : null}
+            </li>
+            <li>
+              <strong>{i.produtosComPendencias}</strong> com dados financeiros pendentes: podem estar em qualquer situação; nada foi tratado como zero.{" "}
+              {i.produtosComPendencias ? <Link href={`${hrefCom(p, { filtro: "pendentes" })}#ranking`} className="text-primaria underline underline-offset-2">Ver no ranking</Link> : null}
+            </li>
+          </ul>
+        </section>
       </div>
     </Card>
   );
@@ -356,7 +432,7 @@ export function CabecalhoPainel() {
     <CabecalhoPagina
       titulo="Dashboard de inteligência financeira"
       grupo="Visão gerencial"
-      descricao="Riscos financeiros, baterias abaixo das metas e informações a levantar. Todos os números são simulações do motor financeiro com os parâmetros cadastrados: não são faturamento, lucro nem resultado realizado."
+      descricao="Visão executiva de uma projeção mensal e, em Custos e precificação, riscos por bateria e informações a levantar. Todos os números são projeções e simulações do motor financeiro com os parâmetros cadastrados: não são resultado realizado nem lucro."
       acoes={<AvisoFicticio />}
     />
   );
