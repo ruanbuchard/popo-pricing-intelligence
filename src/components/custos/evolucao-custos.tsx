@@ -55,7 +55,7 @@ export async function EvolucaoCustos({ searchParams }: { searchParams: Promise<B
         <p className="mt-4 text-sm text-suave">Nenhum custo registrado para esta bateria.</p>
       ) : (
         <div className="mt-4 grid gap-6 xl:grid-cols-2">
-          <div className="relative overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
             <table className="w-full min-w-[480px] text-sm">
               <caption className="sr-only">Histórico registrado de custos</caption>
               <thead>

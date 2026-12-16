@@ -1,3 +1,4 @@
+import { AcaoConfirmada } from "@/components/ui/acao-confirmada";
 import Link from "next/link";
 import { Archive, ArchiveRestore, CircleAlert, CircleCheck } from "lucide-react";
 import { dataBR } from "@/components/analise/formato";
@@ -93,7 +94,7 @@ export async function CadastroProjecoes({ client, busca }: { client: SupabaseCli
         <Link href="/inteligencia/dre?nova=composicao#cadastro-projecoes" className={classesBotao("secundario")}>Nova projeção por composição</Link>
       </div>
       {formulario}
-      <div className="mt-4 relative overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="mt-4 relative overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <caption className="sr-only">Projeções cadastradas</caption>
           <thead>
@@ -125,12 +126,15 @@ export async function CadastroProjecoes({ client, busca }: { client: SupabaseCli
                         <Link href={`/inteligencia/dre?duplicar=${p.id}#cadastro-projecoes`} className={classesBotao("fantasma")} aria-label={`Duplicar ${p.codigo}`}>Duplicar</Link>
                       </>
                     ) : null}
-                    <form action={arquivarProjecao.bind(null, p.id, !p.ativo)}>
-                      <button type="submit" className={classesBotao("fantasma")} aria-label={`${p.ativo ? "Arquivar" : "Reativar"} ${p.codigo}`}>
-                        {p.ativo ? <Archive className="size-4" aria-hidden /> : <ArchiveRestore className="size-4" aria-hidden />}
-                        {p.ativo ? "Arquivar" : "Reativar"}
-                      </button>
-                    </form>
+                    <AcaoConfirmada
+                      acao={arquivarProjecao.bind(null, p.id, !p.ativo)}
+                      rotulo={p.ativo ? "Arquivar" : "Reativar"}
+                      rotuloAcessivel={`${p.ativo ? "Arquivar" : "Reativar"} ${p.codigo}`}
+                      icone={p.ativo ? <Archive className="size-4" aria-hidden /> : <ArchiveRestore className="size-4" aria-hidden />}
+                      pergunta={`Arquivar ${p.codigo}?`}
+                      rotuloConfirmar="Confirmar arquivamento"
+                      perigosa={p.ativo}
+                    />
                   </div>
                 </td>
               </tr>

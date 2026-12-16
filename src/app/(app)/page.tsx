@@ -1,3 +1,4 @@
+import { mensagemErroSegura } from "@/modules/analise/contexto-navegacao";
 import { CreditCard, Factory } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -67,7 +68,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
   try {
     painel = await carregarDashboard(supabase, filtros);
   } catch (e) {
-    erroPainel = e instanceof Error ? e.message : "Falha ao montar o dashboard.";
+    erroPainel = mensagemErroSegura("dashboard", e);
   }
   const [produtos, fornecedores, condicoes, aquisicao, reposicao, precos, ...outras] = await Promise.all([
     listar(supabase, "produtos"),
@@ -115,6 +116,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
           <FiltrosDashboard f={filtros} p={painel.painel} opcoes={painel.opcoes} />
           <ConteudoPainel
             p={painel.painel}
+            tecnico={usuario.papel === "admin"}
             analista={
               <AnaliseIA
                 tipo="catalogo"
@@ -139,7 +141,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Card>
               <CabecalhoCard titulo="Qualidade dos dados" descricao="Quantidade de registros por status. Resultados com dados estimados ou fictícios nunca são definitivos." />
-              <div className="relative overflow-x-auto">
+              <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-fundo text-left text-xs text-suave">
                     <tr>

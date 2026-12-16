@@ -1,3 +1,4 @@
+import { AcaoConfirmada } from "@/components/ui/acao-confirmada";
 import Link from "next/link";
 import { Archive, ArchiveRestore, CircleAlert, CircleCheck } from "lucide-react";
 import { CabecalhoPagina, AcessoRestrito } from "@/components/app/pagina";
@@ -100,7 +101,7 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
 
           <Card className="mb-6 p-5" id="decomposicao">
             <CabecalhoCard titulo="De onde vem o retorno" descricao="Retorno operacional = margem operacional × giro do capital. O mesmo retorno pode vir de margem maior ou de uso mais eficiente do capital." />
-            <div className="mt-4 relative overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="mt-4 relative overflow-x-auto">
               <table className="w-full min-w-[560px] text-sm">
                 <caption className="sr-only">Decomposição da rentabilidade</caption>
                 <tbody>
@@ -151,7 +152,7 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
         </div>
         {formulario}
         {a && a.posicoes.length ? (
-          <div className="mt-4 relative overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="mt-4 relative overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <caption className="sr-only">Composição do capital operacional usado</caption>
               <thead>
@@ -182,7 +183,7 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
             ))}
           </div>
         ) : null}
-        <div className="mt-4 relative overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="mt-4 relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">Posições de capital cadastradas</caption>
             <thead>
@@ -206,12 +207,15 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
                   <td className="py-2">
                     <div className="flex justify-end gap-1">
                       {r.ativo ? <Link href={`/inteligencia/rentabilidade?editar=${r.id}${a ? `&projecao=${a.projecao.id}` : ""}#capital`} className={classesBotao("fantasma")} aria-label={`Editar capital de ${dataBR(r.competencia).slice(3)} (${MOMENTOS[r.momento]})`}>Editar</Link> : null}
-                      <form action={arquivar.bind(null, "capital", r.id, !r.ativo)}>
-                        <button type="submit" className={classesBotao("fantasma")} aria-label={`${r.ativo ? "Arquivar" : "Reativar"} capital de ${dataBR(r.competencia).slice(3)}`}>
-                          {r.ativo ? <Archive className="size-4" aria-hidden /> : <ArchiveRestore className="size-4" aria-hidden />}
-                          {r.ativo ? "Arquivar" : "Reativar"}
-                        </button>
-                      </form>
+                      <AcaoConfirmada
+                        acao={arquivar.bind(null, "capital", r.id, !r.ativo)}
+                        rotulo={r.ativo ? "Arquivar" : "Reativar"}
+                        rotuloAcessivel={`${r.ativo ? "Arquivar" : "Reativar"} capital de ${dataBR(r.competencia).slice(3)}`}
+                        icone={r.ativo ? <Archive className="size-4" aria-hidden /> : <ArchiveRestore className="size-4" aria-hidden />}
+                        pergunta={`Arquivar o capital de ${dataBR(r.competencia).slice(3)}?`}
+                        rotuloConfirmar="Confirmar arquivamento"
+                        perigosa={r.ativo}
+                      />
                     </div>
                   </td>
                 </tr>

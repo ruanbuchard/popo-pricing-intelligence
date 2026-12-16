@@ -1,3 +1,4 @@
+import { AcaoConfirmada } from "@/components/ui/acao-confirmada";
 import Link from "next/link";
 import { Archive, ArchiveRestore, CircleAlert, CircleCheck } from "lucide-react";
 import { CabecalhoPagina, AcessoRestrito } from "@/components/app/pagina";
@@ -60,7 +61,7 @@ function Indicadores({ p, i }: { p: ProjetoTexto; i: IndicadoresInvestimentoText
 function TabelaFluxos({ p, i }: { p: ProjetoTexto; i: IndicadoresInvestimentoTexto }) {
   if (!i.fluxos.length || i.erros.length) return null;
   return (
-    <div className="relative overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
       <table className="w-full min-w-[480px] text-sm">
         <caption className="sr-only">Fluxo de caixa incremental por período</caption>
         <thead>
@@ -203,7 +204,7 @@ export async function PaginaInvestimentos({ searchParams }: { searchParams: Prom
             {a.simulacao ? (
               <div className="mt-4">
                 {a.simulacao.erros.length ? <Aviso tom="negativo" titulo="Simulação com dados inválidos">{a.simulacao.erros.join(" ")}</Aviso> : null}
-                <div className="mt-3 relative overflow-x-auto">
+                <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="mt-3 relative overflow-x-auto">
                   <table className="w-full min-w-[520px] text-sm">
                     <caption className="sr-only">Cenário inicial e cenário simulado do investimento</caption>
                     <thead>
@@ -268,7 +269,7 @@ export async function PaginaInvestimentos({ searchParams }: { searchParams: Prom
             </form>
             {a.comparacao ? (
               <>
-                <div className="mt-4 relative overflow-x-auto">
+                <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="mt-4 relative overflow-x-auto">
                   <table className="w-full min-w-[720px] text-sm">
                     <caption className="sr-only">Comparação dos projetos selecionados</caption>
                     <thead>
@@ -324,7 +325,7 @@ export async function PaginaInvestimentos({ searchParams }: { searchParams: Prom
           </form>
         </div>
         {formulario}
-        <div className="mt-4 relative overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="mt-4 relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">Investimentos cadastrados</caption>
             <thead>
@@ -353,12 +354,15 @@ export async function PaginaInvestimentos({ searchParams }: { searchParams: Prom
                           <Link href={`/inteligencia/investimentos?editar=${p.id}#projetos`} className={classesBotao("fantasma")} aria-label={`Editar ${p.codigo}`}>Editar</Link>
                         </>
                       ) : null}
-                      <form action={arquivar.bind(null, "investimento", p.id, !p.ativo)}>
-                        <button type="submit" className={classesBotao("fantasma")} aria-label={`${p.ativo ? "Arquivar" : "Reativar"} ${p.codigo}`}>
-                          {p.ativo ? <Archive className="size-4" aria-hidden /> : <ArchiveRestore className="size-4" aria-hidden />}
-                          {p.ativo ? "Arquivar" : "Reativar"}
-                        </button>
-                      </form>
+                      <AcaoConfirmada
+                        acao={arquivar.bind(null, "investimento", p.id, !p.ativo)}
+                        rotulo={p.ativo ? "Arquivar" : "Reativar"}
+                        rotuloAcessivel={`${p.ativo ? "Arquivar" : "Reativar"} ${p.codigo}`}
+                        icone={p.ativo ? <Archive className="size-4" aria-hidden /> : <ArchiveRestore className="size-4" aria-hidden />}
+                        pergunta={`Arquivar ${p.codigo}?`}
+                        rotuloConfirmar="Confirmar arquivamento"
+                        perigosa={p.ativo}
+                      />
                     </div>
                   </td>
                 </tr>

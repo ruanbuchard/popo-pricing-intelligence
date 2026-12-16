@@ -30,13 +30,13 @@ export function Casca({ usuario, children }: { usuario: UsuarioAtual; children: 
           </span>
           <div className="leading-tight">
             <p className="text-sm font-semibold">Popô Pricing</p>
-            <p className="text-[11px] text-white/55">Intelligence</p>
+            <p className="text-[11px] text-white/70">Intelligence</p>
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
           <MenuLateral papel={usuario.papel} />
         </div>
-        <div className="border-t border-white/10 px-5 py-3 text-[11px] text-white/50">Versão {versaoAplicacao()}</div>
+        <div className="border-t border-white/10 px-5 py-3 text-[11px] text-white/65">Versão {versaoAplicacao()}</div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-borda bg-white/95 px-4 backdrop-blur lg:px-6">

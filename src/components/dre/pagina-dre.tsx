@@ -1,3 +1,5 @@
+import { listarProdutos } from "@/modules/analise/precificacao";
+import { hrefAnalise } from "@/modules/analise/contexto-navegacao";
 import Link from "next/link";
 import { CabecalhoPagina, AcessoRestrito } from "@/components/app/pagina";
 import { AvisoFicticio } from "@/components/app/aviso-ficticio";
@@ -47,7 +49,7 @@ function sinal(v: string | null) {
 
 function TabelaDRE({ d }: { d: DRETexto }) {
   return (
-    <div className="relative overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
         <caption className="sr-only">DRE gerencial projetada</caption>
         <thead>
@@ -148,7 +150,7 @@ function Simulador({ a, f, projecaoId }: { a: AnaliseDRE; f: FiltrosDRE; projeca
       {s ? (
         <div className="mt-5">
           {s.erros.length ? <div className="mb-3"><Aviso tom="negativo" titulo="Simulação não calculada">{s.erros.join(" ")}</Aviso></div> : null}
-          <div className="relative overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <caption className="sr-only">Cenário inicial e cenário simulado</caption>
               <thead>
@@ -211,7 +213,7 @@ function Sensibilidade({ a }: { a: AnaliseDRE }) {
           <p className="mt-1 text-sm text-suave">{a.dre.alavancagem.explicacao}</p>
           <Nota>GAO = margem de contribuição ÷ resultado operacional. {a.dre.alavancagem.premissa}</Nota>
         </div>
-        <div className="relative overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">Resultado por cenário de sensibilidade</caption>
             <thead>
@@ -257,7 +259,7 @@ function Sensibilidade({ a }: { a: AnaliseDRE }) {
   );
 }
 
-function Composicao({ a }: { a: AnaliseDRE }) {
+function Composicao({ a, idPorCodigo }: { a: AnaliseDRE; idPorCodigo: Map<string, string> }) {
   if (a.projecao.modo !== "composicao") {
     return (
       <Nota>
@@ -268,7 +270,7 @@ function Composicao({ a }: { a: AnaliseDRE }) {
   }
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      <div className="relative overflow-x-auto lg:col-span-2">
+      <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto lg:col-span-2">
         <table className="w-full min-w-[480px] text-sm">
           <caption className="mb-2 text-left text-sm font-medium">Composição prevista de vendas</caption>
           <thead>
@@ -282,7 +284,20 @@ function Composicao({ a }: { a: AnaliseDRE }) {
           <tbody>
             {a.itens.map((i) => (
               <tr key={i.codigo} className="border-b border-borda/60 last:border-0">
-                <th scope="row" className="py-2 pr-3 text-left font-normal">{i.codigo}<span className="block text-xs text-suave">{i.descricao}</span></th>
+                <th scope="row" className="py-2 pr-3 text-left font-normal">
+                  {idPorCodigo.has(i.codigo) ? (
+                    <Link
+                      href={hrefAnalise("precificacao", { produtoId: idPorCodigo.get(i.codigo), data: a.projecao.competencia })}
+                      className="text-primaria underline-offset-2 hover:underline"
+                      title={`Abrir a precificação de ${i.codigo} na competência`}
+                    >
+                      {i.codigo}
+                    </Link>
+                  ) : (
+                    i.codigo
+                  )}
+                  <span className="block text-xs text-suave">{i.descricao}</span>
+                </th>
                 <td className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">{i.quantidade.replace(/\.0+$/, "")}</td>
                 <td className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">{percentual(i.desconto)}</td>
                 <td className="py-2 text-xs text-suave">
@@ -322,8 +337,10 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
   const busca = await searchParams;
   const f = lerFiltrosDRE(busca);
   const client = await createSupabaseServerClient();
-  const { projecoes, analise: a } = await analisarProjecaoDRE(client, f);
+  const [{ projecoes, analise: a }, produtos] = await Promise.all([analisarProjecaoDRE(client, f), listarProdutos(client)]);
   const ia = estadoIA();
+  const idPorCodigo = new Map(produtos.map((p) => [p.codigo, p.id]));
+  const projecaoNaoEncontrada = Boolean(f.projecao) && a !== null && a.projecao.id !== f.projecao;
 
   return (
     <>
@@ -352,6 +369,13 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
             </div>
             <button type="submit" className={classesBotao("secundario")}>Ver projeção</button>
           </form>
+          {projecaoNaoEncontrada ? (
+            <div className="mb-4">
+              <Aviso tom="atencao" titulo="Projeção do endereço não encontrada">
+                A projeção pedida não existe, foi arquivada ou você não tem acesso a ela. Esta tela mostra a projeção mais recente, {a.projecao.codigo}: escolha outra na lista, se preferir.
+              </Aviso>
+            </div>
+          ) : null}
 
           <div className="mb-6 flex flex-col gap-2">
             <Aviso tom="neutro" titulo={`Projeção para ${dataBR(a.projecao.competencia).slice(3)}: não é resultado realizado`} papel="note">
@@ -374,7 +398,7 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
               descricao="Percentuais sobre o faturamento (receita bruta menos descontos), compatíveis com a precificação, e sobre a receita líquida."
             />
             <div className="mt-4"><TabelaDRE d={a.dre} /></div>
-            <div className="mt-4"><Composicao a={a} /></div>
+            <div className="mt-4"><Composicao a={a} idPorCodigo={idPorCodigo} /></div>
             <div className="mt-3 flex flex-col gap-1">
               <Nota>Ponto de equilíbrio = despesas fixas ÷ margem de contribuição global (%). Vale enquanto a composição de vendas e a estrutura de custos forem as desta projeção. É diferente do preço de equilíbrio de cada bateria.</Nota>
               <Nota>As despesas fixas entram uma única vez, em valor absoluto: o rateio percentual usado na precificação não é deduzido de novo aqui.</Nota>

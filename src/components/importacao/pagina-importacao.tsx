@@ -42,7 +42,7 @@ export async function PaginaImportacao({ searchParams }: { searchParams: Promise
 
       <Card className="mb-6">
         <CabecalhoCard titulo="Modelo de coleta" descricao="Um arquivo .xlsx com instruções, a descrição de cada campo e uma aba por cadastro. Sem macros e sem fórmulas; a segunda linha de cada aba é um exemplo fictício." />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 px-5 py-4">
           <a href="/administracao/importacao/modelo" className={classesBotao("secundario")} download>
             <Download className="size-4" aria-hidden /> Baixar modelo Excel
           </a>
@@ -52,13 +52,16 @@ export async function PaginaImportacao({ searchParams }: { searchParams: Promise
 
       <Card className="mb-6">
         <CabecalhoCard titulo="Validar um arquivo" descricao={`Uma aba por vez. Limites: ${LIMITES.bytes / 1024 / 1024} MB e ${LIMITES.linhas} linhas. O mesmo arquivo não é importado duas vezes para o mesmo modelo.`} />
-        <FormularioArquivo modelos={MODELOS_IMPORTAVEIS.map((m) => ({ id: m.id, titulo: m.titulo, aba: m.aba }))} inicial={atual?.modelo} />
+        <div className="px-5 py-4">
+          <FormularioArquivo modelos={MODELOS_IMPORTAVEIS.map((m) => ({ id: m.id, titulo: m.titulo, aba: m.aba }))} inicial={atual?.modelo} />
+        </div>
       </Card>
 
       {atual ? (
         <section id="previa" aria-label="Prévia da importação" className="mb-6 scroll-mt-20">
           <Card>
             <CabecalhoCard titulo={`${titulo(atual.modelo)}: ${atual.nome_arquivo}`} descricao={`Processado em ${dataHora(atual.processado_em)}. Arquivo SHA-256 ${atual.hash_arquivo.slice(0, 12)}…`} />
+            <div className="px-5 py-4">
             <div className="mb-4 flex flex-wrap gap-2">
               <Selo tom={SITUACAO[atual.status].tom}>{SITUACAO[atual.status].rotulo}</Selo>
               <Selo>{atual.total_linhas} linhas de dados</Selo>
@@ -83,7 +86,7 @@ export async function PaginaImportacao({ searchParams }: { searchParams: Promise
               <div className="mb-4"><Aviso tom="neutro" titulo="Nenhum registro novo: todos já estão cadastrados." papel="status" /></div>
             ) : null}
 
-            <div className="relative overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
                 <caption className="sr-only">Resultado da validação por linha</caption>
                 <thead>
@@ -122,6 +125,7 @@ export async function PaginaImportacao({ searchParams }: { searchParams: Promise
               <Nota>Dados importados mantêm a qualidade informada no arquivo: um dado importado não vira confirmado sozinho.</Nota>
               <Nota>A gravação é uma única transação: se o banco recusar uma linha, nada é gravado.</Nota>
             </div>
+            </div>
           </Card>
         </section>
       ) : null}
@@ -129,9 +133,12 @@ export async function PaginaImportacao({ searchParams }: { searchParams: Promise
       <Card>
         <CabecalhoCard titulo="Importações recentes" descricao="Últimas 20 prévias e importações." />
         {lista.length === 0 ? (
-          <p className="text-sm text-suave">Nenhuma importação ainda.</p>
+          <div className="px-5 py-4">
+            <p className="text-sm font-medium text-texto">Nenhuma importação ainda.</p>
+            <p className="mt-1 text-sm text-suave">Baixe o modelo Excel acima, preencha uma aba e valide o arquivo para ver a prévia antes de gravar.</p>
+          </div>
         ) : (
-          <div className="relative overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto px-5 py-3">
             <table className="w-full min-w-[640px] text-sm">
               <caption className="sr-only">Importações recentes</caption>
               <thead>

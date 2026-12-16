@@ -48,6 +48,7 @@ test.describe("Rentabilidade (Gestor)", () => {
     await expect(tabela.getByRole("row", { name: /Capital operacional \(base\)/ })).toContainText("R$ 320.000,00");
     // Arquiva ao final para não acumular dados de teste.
     await page.getByRole("button", { name: `Arquivar capital de 03/${ano}` }).click();
+    await page.getByRole("button", { name: `Confirmar arquivamento: Arquivar capital de 03/${ano}` }).click();
     await expect(page.getByRole("table", { name: /Posições de capital/ }).getByRole("row", { name: new RegExp(`03/${ano}`) })).toContainText("Arquivad");
   });
 });
@@ -117,6 +118,7 @@ test.describe("ROI e investimentos (Gestor)", () => {
     await expect(ind).toContainText("10 meses");
     await expect(ind).toContainText("20,00%");
     await page.getByRole("button", { name: `Arquivar ${codigo}` }).click();
+    await page.getByRole("button", { name: `Confirmar arquivamento: Arquivar ${codigo}` }).click();
     await expect(page.getByRole("button", { name: `Reativar ${codigo}` })).toBeVisible();
   });
 });

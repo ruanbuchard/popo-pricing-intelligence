@@ -10,6 +10,8 @@ export type Busca = Record<string, string | string[] | undefined>;
 
 export interface FiltrosAnalise {
   produtoId: string | null;
+  /** Texto do parâmetro produto como chegou na URL ("" quando ausente). */
+  produtoInformado: string;
   data: string;
   base: BaseCusto | undefined;
   condicao: string | undefined;
@@ -65,6 +67,7 @@ export function lerFiltros(b: Busca, hoje: string): FiltrosAnalise {
 
   return {
     produtoId: UUID.test(produto) ? produto.toLowerCase() : null,
+    produtoInformado: produto,
     data: dataOk ? data : hoje,
     base: base === "aquisicao" || base === "reposicao" ? base : undefined,
     condicao: /^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(condicao) ? condicao : undefined,

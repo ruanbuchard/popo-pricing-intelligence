@@ -26,7 +26,7 @@ export function MemoriaCalculo({ a }: { a: AnaliseProduto }) {
         <div className="space-y-6 border-t border-borda px-5 py-4">
           <section aria-labelledby="mem-dados">
             <h3 id="mem-dados" className="mb-2 text-sm font-semibold">1. Dados utilizados e origem</h3>
-            <div className="relative overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-suave">
                   <tr>
@@ -59,7 +59,7 @@ export function MemoriaCalculo({ a }: { a: AnaliseProduto }) {
           </section>
           <section aria-labelledby="mem-formulas">
             <h3 id="mem-formulas" className="mb-2 text-sm font-semibold">2. Fórmulas executadas e resultados</h3>
-            <div className="relative overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-suave">
                   <tr>
@@ -96,18 +96,18 @@ export function MemoriaCalculo({ a }: { a: AnaliseProduto }) {
   );
 }
 
-/** Resultado estruturado (JSON) que o futuro analista de IA vai receber. Só para Gestor e Administrador. */
+/** Dados estruturados (JSON) que servem de base ao Analista IA. Só para o Administrador. */
 export function ResultadoEstruturado({ a }: { a: AnaliseProduto }) {
   return (
     <Card>
       <details>
         <summary className="cursor-pointer px-5 py-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primaria">
-          Resultado estruturado (preparação para o analista de IA da Fase 08)
+          Detalhes técnicos (administrador)
         </summary>
         <div className="border-t border-borda px-5 py-4">
           <p className="mb-2 text-xs text-suave">
-            É este objeto, já calculado pelo motor, que a IA vai explicar no futuro. A IA não calcula, não acessa o banco e não altera preços.
-            Nada é enviado a serviços externos nesta fase.
+            Motor financeiro v{a.versaoMotor}. Dados já calculados pelo motor que servem de base ao Analista IA. A IA só interpreta estes números:
+            não calcula, não acessa o banco e não altera preços, e só é chamada quando alguém pede uma análise.
           </p>
           <pre className="max-h-96 overflow-auto rounded-md bg-fundo p-3 text-xs">{JSON.stringify(a, null, 2)}</pre>
         </div>

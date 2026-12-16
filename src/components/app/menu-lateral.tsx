@@ -22,7 +22,7 @@ export function MenuLateral({ papel }: { papel: Papel }) {
     <nav aria-label="Menu principal" className="flex flex-col gap-5 px-3 py-4">
       {NAVEGACAO.map(({ grupo, itens }) => (
         <div key={grupo}>
-          <p className="px-2 pb-1.5 text-[11px] font-semibold tracking-wide text-white/45 uppercase">{grupo}</p>
+          <p className="px-2 pb-1.5 text-[11px] font-semibold tracking-wide text-white/65 uppercase">{grupo}</p>
           <ul className="flex flex-col gap-0.5">
             {itens.map((item) => {
               const Icone = ICONES[item.icone];
@@ -40,9 +40,9 @@ export function MenuLateral({ papel }: { papel: Papel }) {
                     )}
                   >
                     <Icone className="size-4 shrink-0" aria-hidden />
-                    <span className="flex-1 truncate">{item.rotulo}</span>
+                    <span className="flex-1 leading-snug">{item.rotulo}</span>
                     {item.emDesenvolvimento ? (
-                      <span className="rounded bg-white/10 px-1.5 py-px text-[10px] text-white/60" title={`Em desenvolvimento: ${item.emDesenvolvimento}`}>
+                      <span className="rounded bg-white/10 px-1.5 py-px text-[10px] text-white/75" title={`Em desenvolvimento: ${item.emDesenvolvimento}`}>
                         {item.emDesenvolvimento.replace("Fase ", "F")}
                       </span>
                     ) : null}
