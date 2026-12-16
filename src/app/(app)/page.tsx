@@ -20,7 +20,8 @@ import { AnaliseIA } from "@/components/ia/analise-ia";
 import { estadoIA } from "@/modules/ia/config";
 import { Abas } from "@/components/ui/abas";
 import { VisaoExecutiva } from "@/components/painel/visao-executiva";
-import { lerAba, lerFiltroRanking } from "@/modules/analise/painel-navegacao";
+import { type EscolhaProjecao as EscolhaProjecaoTipo, escolherProjecao, lerAba, lerFiltroRanking, projecaoPedida } from "@/modules/analise/painel-navegacao";
+import { listarProjecoes, type ProjecaoResumo } from "@/modules/dados/projecoes";
 import { analisarProjecaoDRE, lerFiltrosDRE } from "@/modules/analise/resultado";
 import { analisarRentabilidade } from "@/modules/analise/rentabilidade";
 
@@ -81,23 +82,25 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
 
   if (aba === "executiva") {
     const fDRE = lerFiltrosDRE(busca);
-    let dados: { projecoes: Awaited<ReturnType<typeof analisarProjecaoDRE>>["projecoes"]; analise: Awaited<ReturnType<typeof analisarProjecaoDRE>>["analise"]; rent: Awaited<ReturnType<typeof analisarRentabilidade>>["analise"] } | null = null;
+    type Dados = { projecoes: ProjecaoResumo[]; escolha: EscolhaProjecaoTipo; analise: Awaited<ReturnType<typeof analisarProjecaoDRE>>["analise"]; rent: Awaited<ReturnType<typeof analisarRentabilidade>>["analise"] };
+    let dados: Dados | null = null;
     let erroExecutivo: string | null = null;
     try {
-      const { projecoes, analise } = await analisarProjecaoDRE(supabase, { ...fDRE, ajustes: {} });
-      // Retorno só da MESMA projeção (id explícito): nunca de outro mês ou cenário.
-      const rent = analise ? (await analisarRentabilidade(supabase, analise.projecao.id)).analise : null;
-      dados = { projecoes, analise, rent };
+      const projecoes = await listarProjecoes(supabase);
+      const escolha = escolherProjecao(projecoes, projecaoPedida(busca), hoje);
+      let analise: Dados["analise"] = null;
+      let rent: Dados["rent"] = null;
+      if (escolha.id) {
+        analise = (await analisarProjecaoDRE(supabase, { ...fDRE, projecao: escolha.id, ajustes: {} })).analise;
+        // Retorno só da MESMA projeção (id explícito): nunca de outro mês ou cenário.
+        rent = (await analisarRentabilidade(supabase, escolha.id)).analise;
+      }
+      dados = { projecoes, escolha, analise, rent };
     } catch (e) {
       erroExecutivo = mensagemErroSegura("dashboard-executivo", e);
     }
     const conteudo = dados ? (
-      <VisaoExecutiva
-        projecoes={dados.projecoes}
-        analise={dados.analise}
-        rentabilidade={dados.rent}
-        projecaoNaoEncontrada={Boolean(fDRE.projecao) && dados.analise !== null && dados.analise.projecao.id !== fDRE.projecao}
-      />
+      <VisaoExecutiva projecoes={dados.projecoes} analise={dados.analise} rentabilidade={dados.rent} situacao={dados.escolha.situacao} hoje={hoje} />
     ) : (
       <Aviso tom="negativo" titulo="Não foi possível montar a visão executiva">{erroExecutivo}</Aviso>
     );

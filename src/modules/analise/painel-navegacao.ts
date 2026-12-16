@@ -72,3 +72,28 @@ export function qualidadePredominante(status: readonly string[]): string | null 
   if (ordenado.length > 1 && ordenado[0]![1] === ordenado[1]![1]) return null;
   return ordenado[0]![0] === "pendente" ? null : ordenado[0]![0];
 }
+
+/**
+ * UX-3 (1.1 e 1.3): qual projeção a visão executiva abre.
+ * - Pedido explícito: só ele. Se não existir, nada é escolhido no lugar ("nao_encontrada").
+ * - Sem pedido: a do mês corrente. Sem projeção nesse mês, nada é escolhido ("sem_mes_corrente");
+ *   nunca uma projeção futura ou de outro mês automaticamente.
+ */
+export type EscolhaProjecao =
+  | { id: string; situacao: "pedida" | "mes_corrente" }
+  | { id: null; situacao: "nao_encontrada" | "sem_mes_corrente" | "sem_projecoes" };
+
+export function escolherProjecao(projecoes: ReadonlyArray<{ id: string; competencia: string }>, pedido: string, hoje: string): EscolhaProjecao {
+  if (projecoes.length === 0) return { id: null, situacao: "sem_projecoes" };
+  if (pedido !== "") {
+    const p = projecoes.find((x) => x.id.toLowerCase() === pedido.toLowerCase());
+    return p ? { id: p.id, situacao: "pedida" } : { id: null, situacao: "nao_encontrada" };
+  }
+  const mes = hoje.slice(0, 7);
+  const doMes = projecoes.find((x) => x.competencia.slice(0, 7) === mes);
+  return doMes ? { id: doMes.id, situacao: "mes_corrente" } : { id: null, situacao: "sem_mes_corrente" };
+}
+
+export function projecaoPedida(b: Busca): string {
+  return um(b, "projecao");
+}

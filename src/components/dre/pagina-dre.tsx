@@ -28,6 +28,7 @@ import { AnaliseIA } from "@/components/ia/analise-ia";
 import { estadoIA } from "@/modules/ia/config";
 import { GraficoSensibilidade } from "./graficos-dre";
 import { CadastroProjecoes } from "./cadastro-projecoes";
+import { EscolhaProjecao } from "@/components/analise/escolha-projecao";
 
 const AJUDA: Record<string, string> = {
   faturamento: "Receita bruta menos descontos previstos. Base dos percentuais gerenciais.",
@@ -340,7 +341,9 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
   const [{ projecoes, analise: a }, produtos] = await Promise.all([analisarProjecaoDRE(client, f), listarProdutos(client)]);
   const ia = estadoIA();
   const idPorCodigo = new Map(produtos.map((p) => [p.codigo, p.id]));
-  const projecaoNaoEncontrada = Boolean(f.projecao) && a !== null && a.projecao.id !== f.projecao;
+  const pedida = (Array.isArray(busca.projecao) ? busca.projecao[0] : busca.projecao)?.trim() ?? "";
+  // UX-3 (1.3): projeção pedida inexistente não é trocada por outra em silêncio.
+  const projecaoNaoEncontrada = pedida !== "" && !projecoes.some((p) => p.id.toLowerCase() === pedida.toLowerCase());
 
   return (
     <>
@@ -350,7 +353,14 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
         descricao="Projeção mensal do resultado operacional do segmento de baterias: margem de contribuição global, ponto de equilíbrio, margem de segurança, simulações e sensibilidade. Visão gerencial, não demonstração contábil."
         acoes={<AvisoFicticio />}
       />
-      {projecoes.length === 0 || !a ? (
+      {projecaoNaoEncontrada && projecoes.length > 0 ? (
+        <div className="flex flex-col gap-4">
+          <Aviso tom="atencao" titulo="Projeção do endereço não encontrada">
+            A projeção pedida não existe, foi arquivada ou você não tem acesso a ela. Nenhuma outra foi aberta no lugar: escolha a competência que deseja analisar.
+          </Aviso>
+          <Card className="p-4"><EscolhaProjecao projecoes={projecoes} action="/inteligencia/dre" rotuloBotao="Ver projeção" /></Card>
+        </div>
+      ) : projecoes.length === 0 || !a ? (
         <Aviso tom="neutro" titulo="Nenhuma projeção cadastrada">
           Cadastre uma projeção de resultado (agregada ou por composição de vendas) para ver a DRE gerencial.
         </Aviso>
@@ -369,13 +379,6 @@ export async function PaginaDRE({ searchParams }: { searchParams: Promise<Busca>
             </div>
             <button type="submit" className={classesBotao("secundario")}>Ver projeção</button>
           </form>
-          {projecaoNaoEncontrada ? (
-            <div className="mb-4">
-              <Aviso tom="atencao" titulo="Projeção do endereço não encontrada">
-                A projeção pedida não existe, foi arquivada ou você não tem acesso a ela. Esta tela mostra a projeção mais recente, {a.projecao.codigo}: escolha outra na lista, se preferir.
-              </Aviso>
-            </div>
-          ) : null}
 
           <div className="mb-6 flex flex-col gap-2">
             <Aviso tom="neutro" titulo={`Projeção para ${dataBR(a.projecao.competencia).slice(3)}: não é resultado realizado`} papel="note">

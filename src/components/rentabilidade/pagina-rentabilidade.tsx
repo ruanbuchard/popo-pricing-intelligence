@@ -15,6 +15,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { type Busca } from "@/modules/analise/parametros-url";
 import { analisarRentabilidade } from "@/modules/analise/rentabilidade";
+import { EscolhaProjecao } from "@/components/analise/escolha-projecao";
 import { listarCapital } from "@/modules/dados/capital-investimentos";
 import { estadoIA } from "@/modules/ia/config";
 import { Decimal } from "@/modules/pricing-engine";
@@ -34,6 +35,8 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
   const client = await createSupabaseServerClient();
   const [{ projecoes, analise: a }, registros] = await Promise.all([analisarRentabilidade(client, pedido && UUID.test(pedido) ? pedido : undefined), listarCapital(client)]);
   const ia = estadoIA();
+  // UX-3 (1.3): projeção pedida inexistente não é trocada por outra em silêncio.
+  const projecaoNaoEncontrada = Boolean(pedido?.trim()) && !projecoes.some((p) => p.id.toLowerCase() === pedido!.trim().toLowerCase());
   const novo = um(busca.novo);
   const editar = um(busca.editar);
   const ok = um(busca.ok);
@@ -64,7 +67,14 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
         descricao="Retorno operacional projetado sobre o capital operacional informado, com a decomposição em margem e giro do capital. Lucratividade mede quanto sobra das vendas; rentabilidade mede quanto o resultado remunera o capital empregado."
         acoes={<AvisoFicticio />}
       />
-      {projecoes.length === 0 || !a ? (
+      {projecaoNaoEncontrada && projecoes.length > 0 ? (
+        <div className="flex flex-col gap-4">
+          <Aviso tom="atencao" titulo="Projeção do endereço não encontrada">
+            A projeção pedida não existe, foi arquivada ou você não tem acesso a ela. Nenhuma outra foi aberta no lugar: escolha a competência que deseja analisar.
+          </Aviso>
+          <Card className="p-4"><EscolhaProjecao projecoes={projecoes} action="/inteligencia/rentabilidade" rotuloBotao="Ver rentabilidade" /></Card>
+        </div>
+      ) : projecoes.length === 0 || !a ? (
         <Aviso tom="neutro" titulo="Nenhuma projeção da DRE cadastrada">Cadastre uma projeção na DRE gerencial para relacionar resultado e capital.</Aviso>
       ) : (
         <>

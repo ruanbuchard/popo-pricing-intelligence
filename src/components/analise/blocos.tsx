@@ -87,3 +87,19 @@ export const TOM_CLASSIFICACAO = {
   contribuicao_negativa: "negativo",
   dados_insuficientes: "neutro",
 } as const;
+
+/** Aviso que mostra só o título (com ícone e texto) e recolhe o detalhe. Popô Design System (UX-3). */
+export function AvisoExpansivel({ tom, titulo, children, aberto = false }: { tom: keyof typeof TOM; titulo: string; children: ReactNode; aberto?: boolean }) {
+  const { classe, Icone } = TOM[tom];
+  return (
+    <details open={aberto} className={cn("group rounded-md border", classe)}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        <Icone className="size-5 shrink-0" aria-hidden />
+        <span className="flex-1">{titulo}</span>
+        <span className="text-xs font-medium underline underline-offset-2 group-open:hidden">Ver detalhes</span>
+        <span className="hidden text-xs font-medium underline underline-offset-2 group-open:inline">Ocultar</span>
+      </summary>
+      <div className="border-t border-current/15 px-4 py-3 text-sm text-texto">{children}</div>
+    </details>
+  );
+}

@@ -1,6 +1,6 @@
 # Popô Design System
 
-Versão 1.0.0-rc.3 (UX-2). Guia dos tokens e componentes da interface do Popô Pricing Intelligence.
+Versão 1.0.0-rc.4 (UX-3). Guia dos tokens e componentes da interface do Popô Pricing Intelligence.
 A regra é reutilizar: antes de escrever classes novas numa tela, procure aqui um componente que já resolve o caso.
 
 ## 1. Identidade
@@ -40,6 +40,9 @@ Não use opacidade (`/70`, `/45`) em textos: foi a principal causa das falhas de
 | `Rotulo`, `Entrada`, `Selecao` | `ui/campo.tsx` | Campos de formulário, sempre com rótulo associado. |
 | `Selo`, `SeloQualidade` | `ui/selo.tsx` | Status curto com texto. `SeloQualidade` mostra Confirmada, Estimada, Fictícia ou Pendente. |
 | `Aviso`, `Nota` | `analise/blocos.tsx` | Mensagens com ícone e tom (`positivo`, `atencao`, `negativo`, `neutro`). |
+| `AvisoExpansivel` | `analise/blocos.tsx` | Resumo sempre visível (ícone, texto e contagem) com o detalhe recolhido. Usado na Central de riscos. |
+| `EscolhaProjecao` | `analise/escolha-projecao.tsx` | Seletor de projeção da visão executiva, DRE e rentabilidade. Sem projeção válida, mostra "Escolha uma projeção" e não escolhe nenhuma no lugar do usuário. |
+| `ReguaPrecos` | `analise/regua-precos.tsx` | Régua do preço atual frente a cobertura, equilíbrio e preço-alvo. Cor só no preço atual, conforme a situação calculada; referências neutras. Lógica pura e testada em `modules/analise/regua-precos.ts`. |
 | `AvisoFicticio` | `app/aviso-ficticio.tsx` | Identificação permanente de dados fictícios no cabeçalho das telas de análise. |
 | Estados | `app/(app)/loading.tsx`, `error.tsx`, `app/not-found.tsx` | Carregamento, erro com nova tentativa e página inexistente. |
 
@@ -51,7 +54,8 @@ Não use opacidade (`/70`, `/45`) em textos: foi a principal causa das falhas de
 4. **Indicadores exclusivos × sobrepostos.** Quando uma bateria pode estar em mais de um indicador, isso é dito na tela. Situações exclusivas ficam na Central de riscos e oportunidades.
 5. **Projeção não é resultado realizado.** Toda tela com projeção diz isso perto dos números.
 6. **Gráficos** sempre com "Ver os dados em tabela" e legenda em texto; nada de gráfico que repete a mesma informação de outro bloco.
-7. **Formatação brasileira**: R$ 1.234,56, 15,60%, datas dd/mm/aaaa.
+7. **Cores da régua de preços.** Vermelho só para situação crítica comprovada pelo motor, âmbar para atenção, verde só para meta atingida. O preço-alvo, sozinho, é sempre neutro ou azul. Sem dados suficientes, nada de cor nem conclusão.
+8. **Formatação brasileira**: R$ 1.234,56, 15,60%, datas dd/mm/aaaa.
 
 ## 5. Acessibilidade
 

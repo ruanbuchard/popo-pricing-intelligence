@@ -3,13 +3,14 @@ import Link from "next/link";
 import { Aviso, CartaoIndicador } from "@/components/analise/blocos";
 import { dataBR, moeda, percentual } from "@/components/analise/formato";
 import { classesBotao } from "@/components/ui/botao";
-import { Rotulo, Selecao } from "@/components/ui/campo";
+import { EscolhaProjecao } from "@/components/analise/escolha-projecao";
+import type { EscolhaProjecao as EscolhaProjecaoTipo } from "@/modules/analise/painel-navegacao";
 import { Card } from "@/components/ui/card";
 import type { ProjecaoResumo } from "@/modules/dados/projecoes";
 import type { AnaliseDRE } from "@/modules/analise/resultado";
 import type { AnaliseRentabilidade } from "@/modules/analise/rentabilidade";
 
-const mes = (competencia: string) => dataBR(competencia).slice(3);
+const mes = (data: string) => dataBR(data.slice(0, 7) + "-01").slice(3);
 
 /**
  * UX-2 (6.1): visão executiva de UMA projeção escolhida. Todos os números vêm da DRE
@@ -19,14 +20,16 @@ export function VisaoExecutiva({
   projecoes,
   analise: a,
   rentabilidade: r,
-  projecaoNaoEncontrada,
+  situacao,
+  hoje,
 }: {
   projecoes: ProjecaoResumo[];
   analise: AnaliseDRE | null;
   rentabilidade: AnaliseRentabilidade | null;
-  projecaoNaoEncontrada: boolean;
+  situacao: EscolhaProjecaoTipo["situacao"];
+  hoje: string;
 }) {
-  if (projecoes.length === 0 || !a) {
+  if (projecoes.length === 0) {
     return (
       <Card className="flex flex-col items-start gap-3 p-6">
         <CalendarRange className="size-6 text-suave" aria-hidden />
@@ -42,37 +45,42 @@ export function VisaoExecutiva({
     );
   }
 
+  const seletor = (
+    <Card className="p-4">
+      <EscolhaProjecao projecoes={projecoes} action="/" selecionada={a?.projecao.id} rotuloBotao="Ver projeção" ocultos={{ aba: "executiva" }} id="painel-projecao" />
+      <p className="mt-2 text-xs text-suave">Uma projeção por vez: os números não misturam meses, segmentos nem cenários diferentes.</p>
+    </Card>
+  );
+
+  if (!a) {
+    return (
+      <div className="flex min-w-0 flex-col gap-4">
+        {situacao === "nao_encontrada" ? (
+          <Aviso tom="atencao" titulo="Projeção do endereço não encontrada">
+            A projeção pedida não existe, foi arquivada ou você não tem acesso a ela. Nenhuma outra foi aberta no lugar: escolha abaixo a competência que deseja analisar.
+          </Aviso>
+        ) : (
+          <Card className="flex flex-col items-start gap-3 p-6">
+            <CalendarRange className="size-6 text-suave" aria-hidden />
+            <h2 className="text-base font-semibold">Sem projeção para {mes(hoje)}</h2>
+            <p className="max-w-2xl text-sm text-suave">
+              A visão executiva abre na competência do mês corrente e não escolhe sozinha uma projeção de outro mês. Escolha abaixo outra competência ou cadastre a projeção de {mes(hoje)} na DRE gerencial.
+            </p>
+            <Link href="/inteligencia/dre#cadastro-projecoes" className={classesBotao("primario")}>Cadastrar projeção</Link>
+          </Card>
+        )}
+        {seletor}
+      </div>
+    );
+  }
+
   const i = a.dre.indicadores;
   const dre = `/inteligencia/dre?projecao=${a.projecao.id}`;
   const retornoDisponivel = r !== null && r.projecao.id === a.projecao.id && r.retornoOperacional !== null;
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <Card className="p-4">
-        <form method="get" action="/" className="flex flex-wrap items-end gap-3" aria-label="Escolha da projeção">
-          <input type="hidden" name="aba" value="executiva" />
-          <div className="min-w-64 flex-1 sm:flex-none">
-            <Rotulo htmlFor="painel-projecao">Projeção de resultado</Rotulo>
-            <Selecao id="painel-projecao" name="projecao" defaultValue={a.projecao.id}>
-              {projecoes.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {mes(p.competencia)} · {p.codigo} · {p.nome}
-                </option>
-              ))}
-            </Selecao>
-          </div>
-          <button type="submit" className={classesBotao("secundario")}>Ver projeção</button>
-          <p className="basis-full text-xs text-suave">
-            Uma projeção por vez: os números não misturam meses, segmentos nem cenários diferentes.
-          </p>
-        </form>
-      </Card>
-
-      {projecaoNaoEncontrada ? (
-        <Aviso tom="atencao" titulo="Projeção do endereço não encontrada">
-          A projeção pedida não existe, foi arquivada ou você não tem acesso a ela. Mostramos a mais recente, {a.projecao.codigo}.
-        </Aviso>
-      ) : null}
+      {seletor}
 
       <Aviso tom="neutro" titulo={`${a.projecao.nome} · projeção para ${mes(a.projecao.competencia)}: não é resultado realizado`} papel="note">
         Números calculados pela DRE gerencial a partir da projeção cadastrada. Lucro líquido não é apresentado.
