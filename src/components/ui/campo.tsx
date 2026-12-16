@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cn } from "@/lib/utils";
 
 const BASE =
-  "block w-full rounded-md border border-borda bg-white px-3 text-sm text-texto placeholder:text-suave/70 focus:border-primaria focus:outline-none focus:ring-2 focus:ring-primaria/20 aria-invalid:border-negativo";
+  "block w-full rounded-md border border-borda bg-white px-3 text-sm text-texto placeholder:text-suave focus:border-primaria focus:outline-none focus:ring-2 focus:ring-primaria/20 aria-invalid:border-negativo";
 
 export function Entrada({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(BASE, "h-9", className)} {...props} />;

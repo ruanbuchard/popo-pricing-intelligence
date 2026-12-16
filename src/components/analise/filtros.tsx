@@ -27,7 +27,8 @@ export function FormularioFiltros({
       <form method="get" action={acao} aria-label="Parâmetros da análise" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-1">
           <Rotulo htmlFor="filtro-produto">Bateria</Rotulo>
-          <Selecao id="filtro-produto" name="produto" defaultValue={produtoId}>
+          <Selecao id="filtro-produto" name="produto" defaultValue={produtoId} required>
+            {produtoId === "" ? <option value="" disabled>Escolha uma bateria</option> : null}
             {produtos.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.codigo} · {p.marca} {p.modelo}

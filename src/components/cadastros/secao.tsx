@@ -1,3 +1,4 @@
+import { AcaoConfirmada } from "@/components/ui/acao-confirmada";
 import { Ban, CalendarX, Pencil, Plus, RotateCcw, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { classesBotao } from "@/components/ui/botao";
@@ -172,7 +173,7 @@ export async function SecaoCadastro({
           {q ? "Nenhum registro encontrado para a pesquisa." : `Nenhum ${e.singular} cadastrado ainda.`}
         </p>
       ) : (
-        <div className="relative overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
           <table className="w-full text-sm" aria-labelledby={`titulo-${chave}`}>
             <thead className="bg-fundo text-left text-xs text-suave">
               <tr>
@@ -238,12 +239,15 @@ export async function SecaoCadastro({
                               <Pencil className="size-3.5" aria-hidden />
                               Editar
                             </Link>
-                            <form action={alternarAtivo.bind(null, chave, caminho, l.id, l.ativo === false)}>
-                              <button type="submit" className={classesBotao(l.ativo === false ? "fantasma" : "perigo", "sm")} aria-label={`${l.ativo === false ? "Reativar" : "Inativar"} ${String(l.codigo)}`}>
-                                {l.ativo === false ? <RotateCcw className="size-3.5" aria-hidden /> : <Ban className="size-3.5" aria-hidden />}
-                                {l.ativo === false ? "Reativar" : "Inativar"}
-                              </button>
-                            </form>
+                            <AcaoConfirmada
+                              acao={alternarAtivo.bind(null, chave, caminho, l.id, l.ativo === false)}
+                              rotulo={l.ativo === false ? "Reativar" : "Inativar"}
+                              rotuloAcessivel={`${l.ativo === false ? "Reativar" : "Inativar"} ${String(l.codigo)}`}
+                              icone={l.ativo === false ? <RotateCcw className="size-3.5" aria-hidden /> : <Ban className="size-3.5" aria-hidden />}
+                              pergunta={`Inativar ${String(l.codigo)}?`}
+                              rotuloConfirmar="Confirmar inativação"
+                              perigosa={l.ativo !== false}
+                            />
                           </>
                         ) : null}
                         {e.modo === "vigencia" && sit !== "encerrada" ? (

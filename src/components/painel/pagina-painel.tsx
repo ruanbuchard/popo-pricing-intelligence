@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { type DestinoAnalise, hrefAnalise } from "@/modules/analise/contexto-navegacao";
 import type { ReactNode } from "react";
 import { AvisoFicticio } from "@/components/app/aviso-ficticio";
 import { CabecalhoPagina } from "@/components/app/pagina";
@@ -65,9 +66,8 @@ function hrefCom(p: DashboardConsolidado, mudancas: Record<string, string | unde
   return `/?${q.toString()}`;
 }
 
-function hrefPrecificacao(p: DashboardConsolidado, produtoId: string) {
-  const q = new URLSearchParams({ produto: produtoId, data: p.contexto.dataReferencia, base: p.contexto.baseCusto, condicao: p.contexto.modalidade.codigo });
-  return `/inteligencia/precificacao?${q.toString()}`;
+function hrefPrecificacao(p: DashboardConsolidado, produtoId: string, destino: DestinoAnalise = "precificacao") {
+  return hrefAnalise(destino, { produtoId, data: p.contexto.dataReferencia, base: p.contexto.baseCusto, condicao: p.contexto.modalidade.codigo });
 }
 
 function Cartao({ titulo, valor, detalhe, ajuda, tom }: { titulo: string; valor: string; detalhe?: ReactNode; ajuda: string; tom?: "atencao" | "negativo" }) {
@@ -88,7 +88,7 @@ function CartaoGrafico({ titulo, descricao, children, tabela }: { titulo: string
       <div className="px-3 py-3">{children}</div>
       <details className="border-t border-borda">
         <summary className="cursor-pointer px-5 py-2 text-xs font-medium text-suave">Ver os dados em tabela</summary>
-        <div className="relative overflow-x-auto px-5 pb-3">{tabela}</div>
+        <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto px-5 pb-3">{tabela}</div>
       </details>
     </Card>
   );
@@ -160,7 +160,7 @@ export function FiltrosDashboard({ f, p, opcoes }: { f: FiltrosPainel; p: Dashbo
 
 const TOM_ALERTA = { critica: "negativo", alta: "negativo", media: "atencao", informativa: "neutro" } as const;
 
-export function ConteudoPainel({ p, analista }: { p: DashboardConsolidado; analista?: ReactNode }) {
+export function ConteudoPainel({ p, analista, tecnico = false }: { p: DashboardConsolidado; analista?: ReactNode; tecnico?: boolean }) {
   const i = p.indicadores;
   const calculaveis = p.produtos.filter((x) => x.precoAtual !== null && x.precoAlvo !== null);
   const insuficientes = p.produtos.filter((x) => x.precoAtual === null || x.precoAlvo === null);
@@ -175,7 +175,6 @@ export function ConteudoPainel({ p, analista }: { p: DashboardConsolidado; anali
         {ctx.modalidade.ehReferencia ? " (referência das metas)" : ""} · <strong className="text-texto">{ROTULO_BASE[ctx.baseCusto]}</strong>
         {ctx.categoria ? <> · Categoria <strong className="text-texto">{CATEGORIAS[ctx.categoria]}</strong></> : null}
         {ctx.fornecedor ? <> · Fornecedor <strong className="text-texto">{ctx.fornecedor.nome}</strong></> : null}
-        {" "}· Motor financeiro v{p.versaoMotor}
       </p>
 
       <section aria-label="Indicadores principais" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -261,15 +260,17 @@ export function ConteudoPainel({ p, analista }: { p: DashboardConsolidado; anali
       <Ranking p={p} />
       <CentralRiscos p={p} />
 
+      {tecnico ? (
       <Card>
         <details>
-          <summary className="cursor-pointer px-5 py-4 text-sm font-semibold">Detalhe técnico: resultado estruturado usado pelo analista de IA</summary>
+          <summary className="cursor-pointer px-5 py-4 text-sm font-semibold">Detalhes técnicos (administrador)</summary>
           <div className="border-t border-borda px-5 py-4">
-            <p className="mb-2 text-xs text-suave">Objeto consolidado, já calculado pelo motor, que a IA vai interpretar no futuro. A IA não recalcula indicadores e nada é enviado a serviços externos nesta fase.</p>
+            <p className="mb-2 text-xs text-suave">Motor financeiro v{p.versaoMotor}. Dados já calculados pelo motor que servem de base ao Analista IA. A IA só interpreta estes números: não recalcula nem altera nada, e só é chamada quando alguém pede uma análise.</p>
             <pre className="max-h-96 overflow-auto rounded-md bg-fundo p-3 text-xs">{JSON.stringify(p, null, 2)}</pre>
           </div>
         </details>
       </Card>
+      ) : null}
     </div>
   );
 }
@@ -290,12 +291,12 @@ function Ranking({ p }: { p: DashboardConsolidado }) {
           </Link>
         ))}
       </nav>
-      <div className="relative overflow-x-auto px-5 py-3">
+      <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto px-5 py-3">
         <table className="w-full min-w-[1080px] text-sm">
           <caption className="sr-only">Ranking de atenção financeira</caption>
           <thead className="text-left text-xs text-suave">
             <tr>
-              {["Código", "Produto", "Custo selecionado", "Preço atual", "Equilíbrio operacional estimado", "Preço-alvo", "Margem de contribuição", "Margem %", "Reajuste necessário", "Situação financeira", "Qualidade"].map((c, n) => (
+              {["Código", "Produto", "Custo selecionado", "Preço atual", "Equilíbrio operacional estimado", "Preço-alvo", "Margem de contribuição", "Margem %", "Reajuste necessário", "Situação financeira", "Qualidade", "Ações"].map((c, n) => (
                 <th key={c} scope="col" className={cn("py-1 pr-3 font-medium", n >= 2 && n <= 8 && "text-right")}>{c}</th>
               ))}
             </tr>
@@ -315,7 +316,12 @@ function Ranking({ p }: { p: DashboardConsolidado }) {
                 <td className="py-2 pr-3 text-right whitespace-nowrap">{percentual(x.margemContribuicaoPercentual)}</td>
                 <td className="py-2 pr-3 text-right whitespace-nowrap">{x.abaixoAlvo ? percentual(x.reajusteNecessario) : x.reajusteNecessario === null ? AUSENTE : "Já atinge"}</td>
                 <td className="py-2 pr-3"><Selo tom={SELO_TOM[TOM_CLASSIFICACAO[x.classificacao]]} quebrar>{x.classificacaoTitulo}</Selo></td>
-                <td className="py-2"><SeloQualidade status={x.qualidade.status} /></td>
+                <td className="py-2 pr-3"><SeloQualidade status={x.qualidade.status} /></td>
+                <td className="py-2 whitespace-nowrap">
+                  <Link href={hrefPrecificacao(p, x.id, "simulador")} title={`Abrir ${x.codigo} no Simulador financeiro`} className="text-primaria underline-offset-2 hover:underline">
+                    Simular
+                  </Link>
+                </td>
               </tr>
             ))}
           </tbody>

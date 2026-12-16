@@ -136,6 +136,7 @@ test.describe("F10-R01: cadastro de projeções (Gestor)", () => {
     await expect(page.getByRole("status").filter({ hasText: "Cenário duplicado." })).toBeVisible();
 
     await page.getByRole("table", { name: "Projeções cadastradas" }).getByRole("button", { name: `Arquivar ${codigo}-B` }).click();
+    await page.getByRole("table", { name: "Projeções cadastradas" }).getByRole("button", { name: `Confirmar arquivamento: Arquivar ${codigo}-B` }).click();
     await expect(page.getByRole("status").filter({ hasText: "Projeção arquivada." })).toBeVisible();
     await expect(page.getByRole("table", { name: "Projeções cadastradas" }).getByRole("row", { name: new RegExp(`${codigo}-B`) })).toContainText("Arquivada");
     await expect(page.getByLabel("Projeção")).not.toContainText(`${codigo}-B`);

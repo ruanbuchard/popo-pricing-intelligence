@@ -100,7 +100,7 @@ export function FormularioProjecao(p: Props) {
               Preencha a quantidade das baterias que entram no cenário. Preço e custo em branco usam os valores vigentes no mês; cada origem aparece no cálculo.
             </p>
             {e.itens ? <p role="alert" className="mt-1 text-xs text-negativo">{e.itens}</p> : null}
-            <div className="mt-2 relative overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="mt-2 relative overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
                 <caption className="sr-only">Quantidades, preços, descontos e custos previstos por bateria</caption>
                 <thead>

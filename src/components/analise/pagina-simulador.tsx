@@ -8,6 +8,8 @@ import { exigirUsuario, podeVerFinanceiro } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { type Busca, lerFiltros } from "@/modules/analise/parametros-url";
+import { hrefAnalise, mensagemErroSegura, resolverProduto } from "@/modules/analise/contexto-navegacao";
+import { Calculator } from "lucide-react";
 import { type AnaliseProduto, type CenarioDesconto, analisarProduto, listarCondicoes, listarProdutos } from "@/modules/analise/precificacao";
 import { hojeSP } from "@/modules/cadastros/formatar";
 import { CLASSIFICACOES } from "@/modules/pricing-engine";
@@ -29,7 +31,7 @@ export async function PaginaSimulador({ searchParams }: { searchParams: Promise<
   const filtros = lerFiltros(busca, hojeSP());
   const client = await createSupabaseServerClient();
   const [produtos, condicoes] = await Promise.all([listarProdutos(client), listarCondicoes(client, filtros.data)]);
-  const produtoId = filtros.produtoId ?? produtos.find((p) => p.ativo)?.id ?? produtos[0]?.id;
+  const { produtoId, aviso: avisoProduto } = resolverProduto(filtros.produtoInformado, filtros.produtoId, produtos);
   let a: AnaliseProduto | null = null;
   let erro: string | null = null;
   if (produtoId) {
@@ -39,7 +41,7 @@ export async function PaginaSimulador({ searchParams }: { searchParams: Promise<
         desconto: filtros.desconto, precoNegociado: filtros.precoNegociado,
       });
     } catch (e) {
-      erro = e instanceof Error ? e.message : "Falha ao simular.";
+      erro = mensagemErroSegura("simulador", e);
     }
   }
 
@@ -61,20 +63,22 @@ export async function PaginaSimulador({ searchParams }: { searchParams: Promise<
         descricao="Simule preços, descontos e modalidades de recebimento e veja o efeito na margem de contribuição, no resultado operacional estimado e no volume necessário. O preço cadastrado nunca é alterado."
         acoes={<AvisoFicticio />}
       />
-      {produtoId ? (
+      {produtos.length > 0 ? (
         <FormularioFiltros
           acao="/inteligencia/simulador"
           produtos={produtos}
           condicoes={condicoes}
           filtros={filtros}
-          produtoId={produtoId}
+          produtoId={produtoId ?? ""}
           base={a?.contexto.baseCusto ?? filtros.base ?? "aquisicao"}
           condicao={a?.contexto.condicao ?? filtros.condicao ?? ""}
           simulador
         />
       ) : (
-        <Aviso tom="neutro" titulo="Nenhuma bateria cadastrada" />
+        <Aviso tom="neutro" titulo="Nenhuma bateria cadastrada">Cadastre baterias em Produtos e custos › Baterias.</Aviso>
       )}
+      {avisoProduto ? <div className="mb-4"><Aviso tom={avisoProduto.tom} titulo={avisoProduto.titulo}>{avisoProduto.texto}</Aviso></div> : null}
+      {produtoId ? (
       <nav aria-label="Atalhos de desconto" className="mb-6 flex flex-wrap items-center gap-2">
         <span className="text-sm text-suave">Atalhos:</span>
         {[["0", "Sem desconto"], ["7", "7%"], ["10", "10%"]].map(([pct, rot]) => (
@@ -83,7 +87,17 @@ export async function PaginaSimulador({ searchParams }: { searchParams: Promise<
           </Link>
         ))}
         <span className="text-xs text-suave">Para outro valor, digite o desconto ou o preço simulado acima.</span>
+        {a ? (
+          <Link
+            href={hrefAnalise("precificacao", { produtoId: a.produto.id, data: a.contexto.dataReferencia, base: a.contexto.baseCusto, condicao: a.contexto.condicao })}
+            className={cn(classesBotao("secundario", "sm"), "sm:ml-auto")}
+          >
+            <Calculator className="size-4" aria-hidden />
+            Ver precificação de {a.produto.codigo}
+          </Link>
+        ) : null}
       </nav>
+      ) : null}
       {filtros.erros.map((e) => (
         <div key={e} className="mb-4"><Aviso tom="atencao" titulo={e} papel="note" /></div>
       ))}
@@ -198,7 +212,7 @@ function Cenarios({ cenarios, condicao }: { cenarios: CenarioDesconto[]; condica
   return (
     <Card>
       <CabecalhoCard titulo="Comparação de cenários" descricao={`Mesma modalidade de recebimento (${condicao}), base de custo e parâmetros; muda só o desconto. Isola o efeito do desconto.`} />
-      <div className="relative overflow-x-auto px-5 py-3">
+      <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto px-5 py-3">
         <table className="w-full min-w-[760px] table-fixed text-sm">
           <caption className="sr-only">Comparação de descontos</caption>
           <colgroup><col className="w-64" />{cenarios.map((c) => <col key={c.rotulo} />)}</colgroup>
@@ -242,7 +256,7 @@ function Pagamentos({ a }: { a: AnaliseProduto }) {
   return (
     <Card>
       <CabecalhoCard titulo="Taxas de recebimento com o mesmo preço" descricao={`Mesmo preço e mesmo desconto (${percentual(a.simulacao.desconto)}) em todas as modalidades; muda só a taxa de recebimento. Isola o efeito das taxas. Diferença contra a modalidade de referência das metas de rentabilidade.`} />
-      <div className="relative overflow-x-auto px-5 py-3">
+      <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto px-5 py-3">
         <table className="w-full min-w-[720px] text-sm">
           <caption className="sr-only">Comparação de taxas de recebimento com o mesmo preço</caption>
           <thead className="text-left text-xs text-suave">

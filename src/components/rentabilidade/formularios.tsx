@@ -175,7 +175,7 @@ export function FormularioInvestimento(p: { modoFluxo: "constante" | "variavel";
       ) : (
         <fieldset className="mt-4">
           <legend className="text-sm font-medium">Fluxos por período (R$, no fim de cada período)</legend>
-          <div className="mt-2 relative overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="mt-2 relative overflow-x-auto">
             <table className="w-full min-w-[420px] text-sm">
               <caption className="sr-only">Benefícios e custos incrementais por período</caption>
               <thead>

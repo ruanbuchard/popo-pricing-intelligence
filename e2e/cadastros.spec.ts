@@ -33,6 +33,7 @@ test("fornecedor: cria, edita e inativa sem apagar", async ({ page }) => {
   await expect(page.getByRole("row", { name: new RegExp(codigo) })).toContainText("contato@teste.exemplo");
 
   await page.getByRole("button", { name: `Inativar ${codigo}` }).click();
+  await page.getByRole("button", { name: `Confirmar inativação: Inativar ${codigo}` }).click();
   await expect(page.getByRole("row", { name: new RegExp(codigo) })).toContainText("Inativo");
   await page.reload();
   await expect(page.getByRole("row", { name: new RegExp(codigo) })).toContainText("Inativo");

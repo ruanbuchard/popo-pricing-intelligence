@@ -47,7 +47,7 @@ export default async function Auditoria() {
         {error ? <p className="px-5 py-6 text-sm text-negativo">Não foi possível ler a auditoria.</p> : null}
         {!error && linhas.length === 0 ? <p className="px-5 py-10 text-center text-sm text-suave">Nenhum evento registrado.</p> : null}
         {linhas.length > 0 ? (
-          <div className="relative overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-fundo text-left text-xs text-suave">
                 <tr>

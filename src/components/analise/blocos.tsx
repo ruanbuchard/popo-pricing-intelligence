@@ -63,7 +63,7 @@ export function Linha({ rotulo, valor, ajuda, forte }: { rotulo: string; valor: 
     <div className="flex items-baseline justify-between gap-4 border-b border-borda/60 py-2 last:border-0">
       <dt className="text-sm text-suave">
         {rotulo}
-        {ajuda ? <span className="block text-xs text-suave/80">{ajuda}</span> : null}
+        {ajuda ? <span className="block text-xs text-suave">{ajuda}</span> : null}
       </dt>
       <dd className={cn("text-right text-sm tabular-nums", forte && "font-semibold text-texto")}>{valor}</dd>
     </div>

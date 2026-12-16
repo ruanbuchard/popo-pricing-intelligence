@@ -5,6 +5,10 @@ import { Selo, SeloQualidade } from "@/components/ui/selo";
 import { exigirUsuario, podeVerFinanceiro } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { type Busca, lerFiltros } from "@/modules/analise/parametros-url";
+import { hrefAnalise, mensagemErroSegura, resolverProduto } from "@/modules/analise/contexto-navegacao";
+import Link from "next/link";
+import { SlidersHorizontal } from "lucide-react";
+import { classesBotao } from "@/components/ui/botao";
 import { type AnaliseProduto, analisarProduto, listarCondicoes, listarProdutos } from "@/modules/analise/precificacao";
 import { hojeSP } from "@/modules/cadastros/formatar";
 import { Aviso, CartaoIndicador, Linha, Nota, QualidadeCurta, TOM_CLASSIFICACAO } from "./blocos";
@@ -23,7 +27,7 @@ export async function PaginaPrecificacao({ searchParams }: { searchParams: Promi
   const filtros = lerFiltros(await searchParams, hojeSP());
   const client = await createSupabaseServerClient();
   const [produtos, condicoes] = await Promise.all([listarProdutos(client), listarCondicoes(client, filtros.data)]);
-  const produtoId = filtros.produtoId ?? produtos.find((p) => p.ativo)?.id ?? produtos[0]?.id;
+  const { produtoId, aviso: avisoProduto } = resolverProduto(filtros.produtoInformado, filtros.produtoId, produtos);
 
   let analise: AnaliseProduto | null = null;
   let erro: string | null = null;
@@ -31,7 +35,7 @@ export async function PaginaPrecificacao({ searchParams }: { searchParams: Promi
     try {
       analise = await analisarProduto(client, { produtoId, data: filtros.data, base: filtros.base, condicao: filtros.condicao });
     } catch (e) {
-      erro = e instanceof Error ? e.message : "Falha ao calcular.";
+      erro = mensagemErroSegura("precificacao", e);
     }
   }
 
@@ -56,11 +60,24 @@ export async function PaginaPrecificacao({ searchParams }: { searchParams: Promi
           condicao={analise?.contexto.condicao ?? filtros.condicao ?? ""}
         />
       )}
+      {avisoProduto ? <div className="mb-4"><Aviso tom={avisoProduto.tom} titulo={avisoProduto.titulo}>{avisoProduto.texto}</Aviso></div> : null}
       {filtros.erros.map((e) => (
         <div key={e} className="mb-4"><Aviso tom="atencao" titulo={e} papel="note" /></div>
       ))}
       {erro ? <Aviso tom="negativo" titulo="Não foi possível analisar esta bateria">{erro}</Aviso> : null}
-      {analise ? <Conteudo a={analise} /> : null}
+      {analise ? (
+        <nav aria-label="Próximos passos" className="mb-6 flex flex-wrap items-center gap-2">
+          <Link
+            href={hrefAnalise("simulador", { produtoId: analise.produto.id, data: analise.contexto.dataReferencia, base: analise.contexto.baseCusto, condicao: analise.contexto.condicao })}
+            className={classesBotao("secundario", "sm")}
+          >
+            <SlidersHorizontal className="size-4" aria-hidden />
+            Simular desconto de {analise.produto.codigo}
+          </Link>
+          <span className="text-xs text-suave">Abre o Simulador com a mesma bateria, data, base de custo e modalidade.</span>
+        </nav>
+      ) : null}
+      {analise ? <Conteudo a={analise} tecnico={usuario.papel === "admin"} /> : null}
       {analise ? <SecaoIA a={analise} /> : null}
     </>
   );
@@ -81,7 +98,7 @@ function SecaoIA({ a }: { a: AnaliseProduto }) {
   );
 }
 
-function Conteudo({ a }: { a: AnaliseProduto }) {
+function Conteudo({ a, tecnico }: { a: AnaliseProduto; tecnico: boolean }) {
   const p = a.preco;
   const cls = TOM_CLASSIFICACAO[p.classificacao];
   return (
@@ -146,7 +163,7 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
 
         <Card>
           <CabecalhoCard titulo="Preço atual × preço-alvo" descricao="Os mesmos indicadores calculados sobre cada preço." />
-          <div className="relative overflow-x-auto px-5 py-3">
+          <div tabIndex={0} role="region" aria-label="Tabela com rolagem horizontal" className="relative overflow-x-auto px-5 py-3">
             <table className="w-full text-sm">
               <caption className="sr-only">Comparação entre preço de tabela e preço-alvo</caption>
               <thead className="text-left text-xs text-suave">
@@ -241,7 +258,7 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
       </Card>
 
       <MemoriaCalculo a={a} />
-      <ResultadoEstruturado a={a} />
+      {tecnico ? <ResultadoEstruturado a={a} /> : null}
     </div>
   );
 }

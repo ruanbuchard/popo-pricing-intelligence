@@ -1,3 +1,4 @@
+import { estadoIA } from "@/modules/ia/config";
 import type { Metadata } from "next";
 import { CabecalhoPagina } from "@/components/app/pagina";
 import { CabecalhoCard, Card } from "@/components/ui/card";
@@ -21,6 +22,7 @@ function Linha({ rotulo, children }: { rotulo: string; children: React.ReactNode
 export default async function Configuracoes() {
   const usuario = await exigirUsuario();
   const env = checkServerEnv();
+  const ia = estadoIA();
   return (
     <>
       <CabecalhoPagina titulo="Configurações" grupo="Administração" descricao="Seu perfil e as informações da aplicação. A gestão completa de usuários pela interface fica para uma fase futura." />
@@ -41,7 +43,8 @@ export default async function Configuracoes() {
             <Linha rotulo="Ambiente">{env.ok ? env.env.APP_ENV : "configuração inválida"}</Linha>
             <Linha rotulo="Projeto Supabase">{env.ok ? (projetoSupabase(env.env.NEXT_PUBLIC_SUPABASE_URL) ?? "local") : "—"}</Linha>
             <Linha rotulo="Analista IA">
-              <Selo tom="ambar">Desativado · Fase 08</Selo>
+              {ia.ativa ? <Selo tom="verde">Ativo, só sob pedido</Selo> : <Selo tom="ambar">Desativado</Selo>}
+              {ia.ativa ? null : <span className="ml-2 text-xs text-suave">{ia.motivo}</span>}
             </Linha>
             <Linha rotulo="Dados">
               <Selo tom="ambar">Fictícios</Selo>

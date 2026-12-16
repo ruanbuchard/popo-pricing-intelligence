@@ -4,6 +4,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [1.0.0-rc.2] - 2026-12-16 (UX-1, somente homologação)
+
+Primeira onda da auditoria Enterprise UX (`AUDITORIA_ENTERPRISE_UX.md`). Só interface: nenhuma fórmula, migration, política RLS, fluxo de CI/CD ou integração com a OpenAI foi alterada.
+
+### Alterado
+
+- **Contraste (M-01):** rótulos dos grupos do menu (4,29:1 → 7,50:1), texto dos selos verdes (#15803d → #166534; 4,48:1 → 6,38:1), texto de atenção (#b45309 → #92400e) e fim dos textos auxiliares translúcidos (3,52:1 → 5,34:1).
+- **Menu (M-03):** rótulos não são mais cortados ("Despesas fixas e faturamento" aparece inteiro).
+- **Atalhos com contexto (M-04):** "Simular desconto" na Precificação e "Ver precificação" no Simulador, "Simular" em cada linha do ranking do dashboard e códigos da composição da DRE abrindo a Precificação, sempre com bateria, data, base de custo e modalidade.
+- **Bateria nunca trocada em silêncio:** endereço com bateria inválida ou inexistente pede uma escolha; bateria inativa é analisada com aviso; projeção da DRE inexistente é avisada.
+- **Estados (M-12):** esqueleto de carregamento nas telas internas, tela de erro com "Tentar de novo" sem detalhes técnicos, página "não encontrada" em português, estado vazio da Importação com a próxima ação e cards da Importação com espaçamento interno.
+- **Confirmação:** inativar cadastros e arquivar projeções, capital e investimentos pedem confirmação na própria linha (sem caixa de diálogo do navegador).
+- **Erros:** mensagens de falha de cálculo não mostram mais texto técnico do banco; o detalhe vai só para o log do servidor.
+- **Linguagem (M-23):** "Motor financeiro v…" e os dados estruturados para a IA ficam em "Detalhes técnicos (administrador)". Configurações mostra o estado real do Analista IA (antes: "Desativado · Fase 08").
+- **Teclado:** áreas de tabela com rolagem lateral passam a receber foco.
+
 ## [1.0.0-rc.1] - 2026-12-16 (versão candidata, somente homologação)
 
 Fases 12.2 a 12.5: preparação tecnológica concluída com dados **fictícios**. Não há validação humana nem empresarial registrada; a v1.0.0 depende das condições de `docs/RELEASE_GATE_V1.md`.
