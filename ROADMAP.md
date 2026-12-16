@@ -57,10 +57,10 @@ Produção continua na v0.5.0. A Fase 12 (implantação com dados reais) depende
 | Incremento | Situação |
 | --- | --- |
 | 12.1 Preparação para implantação (ajustes F11-R01 a R06, inventário, modelo Excel, central de importação, planos) | Implementado e testado; publicado em homologação (v0.12.0) com dados fictícios |
-| 12.2 Levantamento empresarial | Não iniciado; depende do PO |
-| 12.3 Validação financeira e contábil | Não iniciado; depende da contabilidade |
-| 12.4 Importação controlada de dados validados | Não iniciado; exige autorização |
-| 12.5 Implantação assistida em produção | Não iniciado; exige autorização específica |
+| 12.2 Base empresarial demonstrativa (plano anual fictício de 12 meses) | Ensaio técnico concluído (v1.0.0-rc.1). Levantamento real: pendente, depende do PO |
+| 12.3 Conferência independente da metodologia e integração entre módulos | Ensaio técnico concluído (29 + 11 verificações). Validação contábil: pendente, depende da contabilidade |
+| 12.4 Ensaio de importação (9 abas) e prévia conferida no banco | Ensaio técnico concluído com dados fictícios. Importação de dados reais: exige autorização |
+| 12.5 Ensaio de implantação (backup, migrations, restauração, compatibilidade) e Release Gate | Ensaio local concluído; Release Gate preparado e **não executado**. Publicação em produção: exige autorização específica |
 
 Produção continua na v0.5.0. A v1.0.0 não é declarada nesta fase. Plano completo em [docs/PLANO_IMPLANTACAO.md](docs/PLANO_IMPLANTACAO.md).
 

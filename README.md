@@ -147,9 +147,10 @@ As capturas são do ambiente local com IA simulada. O roteiro completo de 18 flu
 | 10 — DRE gerencial e lucratividade | Concluída em homologação (v0.10.0) |
 | 11 — Rentabilidade, ROI e investimentos | Concluída em homologação (v0.11.0) |
 | 12.1 — Preparação para implantação (importação, inventário, planos) | Concluída em homologação (v0.12.0), só com dados fictícios |
-| 12.2 a 12.5 — Levantamento, validação contábil, importação real e implantação | Planejadas; dependem de autorização específica |
+| 12.2 a 12.5 — Ensaio técnico (base demonstrativa, conferência financeira, ensaio de importação e de implantação) | Concluído em homologação como **v1.0.0-rc.1**, só com dados fictícios |
+| Levantamento real, validação contábil, importação real e implantação em produção | Pendentes; dependem do PO, da contabilidade e de autorização específica |
 
-A v1.0.0 só será declarada depois da implantação com dados reais. Detalhes em [ROADMAP.md](ROADMAP.md).
+A v1.0.0 só será declarada depois das condições de [docs/RELEASE_GATE_V1.md](docs/RELEASE_GATE_V1.md). Detalhes em [ROADMAP.md](ROADMAP.md).
 
 ## Como rodar localmente
 

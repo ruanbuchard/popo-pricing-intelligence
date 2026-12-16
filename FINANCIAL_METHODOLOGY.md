@@ -393,6 +393,29 @@ Os 22 casos de referência estão em `motor.test.ts`, um bloco `it` por código 
 - **Importação.** Usa as mesmas regras dos cadastros: Decimal.js do arquivo ao banco, ausência = pendente (nunca zero), qualidade preservada (importar não confirma), vigências nunca sobrescritas. O custo efetivo importado segue a mesma soma dos componentes da Fase 10.
 - **Projeção x realizado.** A DRE do sistema é projetada. Dados realizados de períodos encerrados (consolidados, sem vendas individuais) são uma evolução futura que depende de autorização.
 
+## Fase 12.3: conferência consolidada e resultados dinâmicos × históricos
+
+**Conferência independente.** `scripts/conferencia_financeira.py` refaz em Python (biblioteca `decimal`, sem o código do sistema) as contas dos cenários fictícios: DRE por composição (cada linha arredondada ao centavo, como no sistema), MC%, ponto de equilíbrio (DF ÷ MC%), margem de segurança, GAO (MC ÷ RO, só com RO > 0), rentabilidade (RO ÷ capital do mês), giro, ROI, payback, VPL e TIR. Os 29 valores batem com o sistema (`conferencia.integracao.test.ts`).
+
+**Sem dupla contagem (conferido):** a DRE usa só o custo de aquisição (o de reposição só entra no preço-alvo quando a meta escolhe essa base); despesas variáveis em R$ entram uma vez por unidade; taxas de recebimento ficam na linha de despesas financeiras de recebimento e não nas despesas variáveis; despesas fixas financeiras ficam fora do resultado operacional.
+
+**O que é dinâmico e o que é histórico**
+
+| Resultado | Comportamento |
+|---|---|
+| Precificação, simulador, dashboard | Dinâmicos: usam os parâmetros vigentes na data escolhida. |
+| Projeção da DRE sem preço/custo informados | Dinâmica: acompanha preço e custo vigentes na competência. |
+| Projeção com preço e/ou custo informados no item | Esses valores ficam **congelados**; tributos, despesas e taxas continuam os vigentes na competência. |
+| Projeções de outros meses | Não mudam com parâmetros cuja vigência começa depois delas. |
+| Custos, preços e parâmetros com vigência | Histórico imutável: mudança = novo registro com nova vigência (o anterior não é reescrito). |
+| Rentabilidade | Usa o capital informado **no mesmo mês** da projeção; capital substituído fica arquivado. |
+| Investimentos | Recalculados sempre a partir dos fluxos gravados; alterar os fluxos muda VPL, TIR e payback. |
+| Análises da IA | Texto gerado na hora; não é gravado como retrato financeiro. |
+
+Não existe hoje "fechamento" de mês: nenhum resultado é retrato realizado. Isso fica para quando houver dados reais.
+
+**Regras que dependem de validação empresarial ou contábil:** regime e alíquotas de tributos; critério de rateio de despesas fixas ao segmento de baterias; tratamento de bonificação e créditos recuperáveis no custo efetivo (H-10); taxas efetivas de cada modalidade de recebimento; margem desejada; capital operacional (critério de avaliação); TMA dos investimentos.
+
 ## Conceitos (Fase 11)
 
 | Conceito | O que mede | Não confundir com |
