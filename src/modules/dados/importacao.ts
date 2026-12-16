@@ -16,7 +16,7 @@ const codigoProduto = (r: Linha) => String((Array.isArray(r.produtos) ? r.produt
 
 /** O que já existe no banco (sob RLS) para reconhecer existentes, sobreposições e referências. */
 export async function carregarContextoImportacao(client: SupabaseClient, modelo: ModeloImportavel): Promise<Contexto> {
-  const [fornecedores, produtos] = await Promise.all([ler(client.from("fornecedores").select("codigo")), ler(client.from("produtos").select("codigo"))]);
+  const [fornecedores, produtos] = await Promise.all([ler(client.from("fornecedores").select("codigo, ativo")), ler(client.from("produtos").select("codigo, ativo"))]);
   let existentes: Existente[] = [];
   switch (modelo) {
     case "fornecedores":
@@ -43,7 +43,13 @@ export async function carregarContextoImportacao(client: SupabaseClient, modelo:
       existentes = (await ler(client.from(modelo).select("nome, vigencia_inicio, vigencia_fim, valor_unitario"))).map((r) => ({ chave: String(r.nome), inicio: r.vigencia_inicio, fim: r.vigencia_fim, valor: texto(r.valor_unitario) }));
       break;
   }
-  return { fornecedores: new Set(fornecedores.map((r) => String(r.codigo))), produtos: new Set(produtos.map((r) => String(r.codigo))), existentes };
+  const inativos = (rs: Linha[]) => new Set(rs.filter((r) => r.ativo === false).map((r) => String(r.codigo)));
+  return {
+    fornecedores: new Set(fornecedores.map((r) => String(r.codigo))),
+    produtos: new Set(produtos.map((r) => String(r.codigo))),
+    existentes,
+    inativos: { fornecedores: inativos(fornecedores), produtos: inativos(produtos) },
+  };
 }
 
 export interface Importacao {

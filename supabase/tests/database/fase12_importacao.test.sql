@@ -1,7 +1,7 @@
 -- Fase 12.1: central de importação (RLS, transação, idempotência, rastreabilidade).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(25);
 
 select ok((select rowsecurity from pg_tables where schemaname = 'public' and tablename = 'importacoes'), 'RLS ligado em importacoes');
 
@@ -52,11 +52,51 @@ select throws_ok($$ select public.confirmar_importacao('00000000-0000-0000-0000-
 
 select throws_ok($$ update public.importacoes set linhas = '[{"linha":9}]' where id = '00000000-0000-0000-0000-0000000012f4' $$, 'P0001', null, 'A prévia não pode ser trocada depois de criada');
 
+-- F12-R01: abas diferentes do MESMO arquivo (mesmo hash) são modelos diferentes e podem ser importadas.
+insert into public.importacoes (id, modelo, nome_arquivo, hash_arquivo, tamanho_bytes, total_linhas, novos, existentes, erros, linhas)
+values ('00000000-0000-0000-0000-0000000012f5', 'produtos', 'a.xlsx', repeat('a', 64), 100, 1, 1, 0, 0,
+  '[{"linha":2,"acao":"novo","chave":"TST-IMP-BAT","dados":{"codigo":"TST-IMP-BAT","marca":"Marca","modelo":"60Ah","categoria":"automotiva","capacidade_ah":"60","fornecedor_codigo":"TST-IMP-A"},"mensagens":[]}]');
+select is((public.confirmar_importacao('00000000-0000-0000-0000-0000000012f5') ->> 'gravados')::int, 1, 'Outra aba do mesmo arquivo (Baterias) é importada');
+insert into public.importacoes (id, modelo, nome_arquivo, hash_arquivo, tamanho_bytes, total_linhas, novos, existentes, erros, linhas)
+values ('00000000-0000-0000-0000-0000000012f6', 'custos_reposicao', 'a.xlsx', repeat('a', 64), 100, 1, 1, 0, 0,
+  '[{"linha":2,"acao":"novo","chave":"TST-IMP-BAT","dados":{"produto_codigo":"TST-IMP-BAT","vigencia_inicio":"2027-01-01","custo_unitario":"370","status_dado":"ficticia","origem":"Teste","data_referencia":"2027-01-01","responsavel":"Teste"},"mensagens":[]}]');
+select is((public.confirmar_importacao('00000000-0000-0000-0000-0000000012f6') ->> 'gravados')::int, 1, 'Terceira aba do mesmo arquivo (Custos) é importada');
+select is((select count(*)::int from public.importacoes where hash_arquivo = repeat('a', 64) and status = 'confirmada'), 3, 'O hash é controlado por modelo: 3 abas confirmadas do mesmo arquivo');
+
+-- Prévia desatualizada: registro criado por outra pessoa entre a validação e a confirmação.
+insert into public.importacoes (id, modelo, nome_arquivo, hash_arquivo, tamanho_bytes, total_linhas, novos, existentes, erros, linhas)
+values ('00000000-0000-0000-0000-0000000012f7', 'fornecedores', 'e.xlsx', repeat('e', 64), 100, 1, 1, 0, 0,
+  '[{"linha":2,"acao":"novo","chave":"TST-IMP-E","dados":{"codigo":"TST-IMP-E","nome":"Do arquivo"},"mensagens":[]}]');
+insert into public.fornecedores (codigo, nome) values ('TST-IMP-E', 'Criado na tela');
+select is(public.confirmar_importacao('00000000-0000-0000-0000-0000000012f7') - 'existentesNaPrevia', '{"gravados":0,"jaExistiam":1}'::jsonb, 'Registro criado depois da prévia não é duplicado nem sobrescrito');
+select is((select nome from public.fornecedores where codigo = 'TST-IMP-E'), 'Criado na tela', 'O cadastro feito na tela é preservado');
+
+-- Bateria inativada entre a prévia e a confirmação: nada é gravado.
+insert into public.importacoes (id, modelo, nome_arquivo, hash_arquivo, tamanho_bytes, total_linhas, novos, existentes, erros, linhas)
+values ('00000000-0000-0000-0000-0000000012f8', 'custos_reposicao', 'f.xlsx', repeat('f', 64), 100, 1, 1, 0, 0,
+  '[{"linha":2,"acao":"novo","chave":"TST-IMP-BAT","dados":{"produto_codigo":"TST-IMP-BAT","vigencia_inicio":"2027-02-01","custo_unitario":"380","status_dado":"ficticia","origem":"Teste","data_referencia":"2027-02-01","responsavel":"Teste"},"mensagens":[]}]');
+update public.produtos set ativo = false where codigo = 'TST-IMP-BAT';
+select throws_ok($$ select public.confirmar_importacao('00000000-0000-0000-0000-0000000012f8') $$, 'P0001', null, 'Bateria inativada depois da prévia bloqueia a gravação');
+select is((select count(*)::int from public.custos_reposicao where vigencia_inicio = '2027-02-01' and importacao_id is not null), 0, 'Nada foi gravado para a bateria inativa');
+
+-- Prévia montada direto pela API (sem o servidor) continua sujeita às regras do banco.
+insert into public.importacoes (id, modelo, nome_arquivo, hash_arquivo, tamanho_bytes, total_linhas, novos, existentes, erros, linhas)
+values ('00000000-0000-0000-0000-0000000012f9', 'fornecedores', 'g.xlsx', repeat('9', 64), 100, 1, 1, 0, 0,
+  '[{"linha":2,"acao":"novo","chave":"X","dados":{"codigo":"TST-IMP-G","nome":"x"},"mensagens":[]}]');
+select throws_ok($$ select public.confirmar_importacao('00000000-0000-0000-0000-0000000012f9') $$, '23514', null, 'Prévia forjada com dado inválido (nome curto) é recusada pelo banco');
+
+-- Só a gravação controlada marca uma importação como confirmada.
+select throws_ok($$ update public.importacoes set status = 'confirmada', confirmado_em = now() where id = '00000000-0000-0000-0000-0000000012f9' $$, 'P0001', null, 'Status confirmada não pode ser posto direto pela API');
+select throws_ok($$ insert into public.importacoes (modelo, nome_arquivo, hash_arquivo, tamanho_bytes, total_linhas, novos, existentes, erros, linhas, status, confirmado_em)
+  values ('fornecedores', 'h.xlsx', repeat('8', 64), 1, 0, 0, 0, 0, '[]', 'confirmada', now()) $$, '42501', null, 'Importação não nasce confirmada');
+
 -- Vendedor não lê nem cria importações.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000012a2","role":"authenticated"}', true);
 select is((select count(*)::int from public.importacoes), 0, 'Vendedor não vê importações');
 select throws_ok($$ insert into public.importacoes (modelo, nome_arquivo, hash_arquivo, tamanho_bytes, total_linhas, novos, existentes, erros, linhas)
   values ('fornecedores', 'v.xlsx', repeat('d', 64), 1, 0, 0, 0, 0, '[]') $$, '42501', null, 'Vendedor não cria importações');
+
+select throws_ok($$ select public.confirmar_importacao('00000000-0000-0000-0000-0000000012f9') $$, 'P0002', null, 'Vendedor não confirma a prévia de outro perfil (RLS)');
 
 reset role;
 select * from finish();

@@ -125,6 +125,20 @@ Registradas no realinhamento de 14/12/2026. Nenhuma delas existe no sistema hoje
 | Margem de contribuição global ponderada pela composição prevista de vendas | Implementada na Fase 10 (previsão, não vendas realizadas) |
 | Validação do impacto econômico das baterias usadas | Futura |
 
+### Atualizações em lote pela importação (F12-R03, backlog, NÃO implementadas)
+
+Hoje a importação só cria registros novos. As atualizações abaixo dependem de autorização específica e devem seguir os mesmos controles da Fase 12.1.
+
+| Evolução | Requisitos obrigatórios |
+| --- | --- |
+| Atualização de custos em lote | Nova vigência para cada custo, sem apagar a anterior |
+| Atualização de preços em lote | Nova vigência; preço antigo preservado no histórico |
+| Encerramento controlado de vigências | Encerrar a vigência anterior só com confirmação explícita, sem sobreposição |
+| Preservação do histórico | Nenhum registro sobrescrito ou excluído; correções com justificativa |
+| Prévia das alterações | Mostrar valor atual, valor novo, variação e vigências afetadas antes de gravar |
+| Confirmação explícita | Mesma confirmação da importação, com contagem de alterações |
+| Auditoria | Cada alteração registrada com valor anterior, valor novo e identificador da importação |
+
 Fora do escopo (não serão feitos no MVP): contas a pagar, controle de boletos, conciliação bancária, gestão de recebíveis, integração com máquinas de cartão e gestão de múltiplas operadoras.
 
 ## Implementadas, mas fora do foco atual

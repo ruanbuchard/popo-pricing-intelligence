@@ -28,6 +28,22 @@ A Popô Baterias também tem outras atividades automotivas. O sistema começa s�
 | Despesas compartilhadas | Aluguel, energia, salários, sistemas, veículos usados por mais de uma atividade | **Critério de alocação aprovado pelo proprietário** (área, horas, receita, quantidade...). Sem critério, a despesa fica pendente e não entra |
 | Informações pendentes | Tudo que não tiver documento ou critério | Registradas como "pendente", nunca como zero |
 
+### Memória dos critérios de alocação (F12-R04)
+
+Para cada despesa compartilhada entre os segmentos, a implantação precisa guardar a **memória do critério de alocação**, para que qualquer número da DRE possa ser explicado depois:
+
+| Registrar | Exemplo do que anotar (sem valores presumidos) |
+| --- | --- |
+| Despesa e valor total da empresa | Aluguel do imóvel, valor do contrato |
+| Segmentos que a compartilham | Baterias e demais serviços automotivos |
+| Critério escolhido e motivo | Área ocupada, horas, receita ou quantidade |
+| Base do critério e fonte | Medição, relatório ou planta usada |
+| Percentual atribuído às baterias | Só depois de aprovado; **nunca presumido** |
+| Quem aprovou e quando | Proprietário e contabilidade, com data |
+| Vigência e revisão | A partir de quando vale e quando revisar |
+
+Nesta etapa, essa memória fica no campo Observações e na origem de cada despesa fixa, e no `CHECKLIST_VALIDACAO_CONTABIL.md` (item D3). Não há módulo de rateio: um módulo próprio só será avaliado se o volume de despesas compartilhadas justificar, e com autorização específica.
+
 ## Ambiente para dados reais (decisão pendente)
 
 Dados reais não entram em homologação, que tem dados fictícios e IA ligada. Opções para a 12.4, a decidir com o proprietário: (a) importar direto na produção depois do Release Gate, com a IA desligada; ou (b) criar um ambiente de validação separado, com banco próprio, só para conferir os números antes da produção. Recomendação técnica: (b) para a primeira carga, porque permite conferir com as fontes sem expor a produção, e depois (a).

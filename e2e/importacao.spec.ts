@@ -63,6 +63,38 @@ test.describe("Importação (Gestor)", () => {
     await expect(page.getByRole("form", { name: "Validar arquivo de importação" }).getByRole("alert")).toContainText("já foi importado");
   });
 
+  test("F12-R01: Fornecedores, Baterias e Custos do MESMO arquivo; repetir Fornecedores é bloqueado", async ({ page }) => {
+    const s = sufixo();
+    const aba = (modelo: string, linhas: Record<string, string>[]) => {
+      const m = MODELOS.find((x) => x.id === modelo)!;
+      return { nome: m.aba, linhas: [[COLUNA_EXEMPLO, ...m.colunas.map((c) => c.rotulo)], ...linhas.map((l) => ["", ...m.colunas.map((c) => l[c.chave] ?? "")])] };
+    };
+    const forn = `F12F${s}`;
+    const bat = `F12B${s}`;
+    const origem = { status_dado: "ficticia", origem: "Teste E2E", data_referencia: "15/12/2026", responsavel: "Teste" };
+    const unico = Buffer.from(gerarPlanilha([
+      aba("fornecedores", [{ codigo: forn, nome: "Fornecedor multiaba" }]),
+      aba("produtos", [{ codigo: bat, marca: "Marca F12", modelo: "60Ah", categoria: "automotiva", capacidade_ah: "60", fornecedor_codigo: forn }]),
+      aba("custos_aquisicao", [{ produto_codigo: bat, fornecedor_codigo: forn, vigencia_inicio: "01/01/2032", custo_unitario: "355,00", ...origem }]),
+    ]));
+    const previa = page.getByRole("region", { name: "Prévia da importação" });
+    const gravar = async () => {
+      const f = page.getByRole("form", { name: "Confirmar importação" });
+      await f.getByRole("checkbox").check();
+      await f.getByRole("button", { name: "Gravar 1 registro" }).click();
+      await expect(previa).toContainText("Importação gravada");
+    };
+    for (const modelo of ["fornecedores", "produtos", "custos_aquisicao"]) {
+      await enviar(page, modelo, `unico-${s}.xlsx`, unico);
+      await expect(previa).toContainText("1 novos");
+      await gravar();
+    }
+    await enviar(page, "fornecedores", `unico-${s}.xlsx`, unico);
+    await expect(page.getByRole("form", { name: "Validar arquivo de importação" }).getByRole("alert")).toContainText("já foi importado");
+    await page.goto("/cadastros/fornecedores");
+    await expect(page.getByText(forn)).toHaveCount(1);
+  });
+
   test("erros por linha e duplicidade impedem a gravação", async ({ page }) => {
     const s = sufixo();
     await enviar(page, "despesas_variaveis", `erros-${s}.xlsx`, arquivo("despesas_variaveis", [

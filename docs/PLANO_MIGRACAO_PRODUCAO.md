@@ -5,7 +5,7 @@
 - Produção hoje: **v0.5.0** (commit `c7b0c7b`), sem IA e sem dados fictícios.
 - Última migration aplicada em produção: `20261214200000_projecao_comercial_vendedor.sql`.
 
-## 1. Migrations pendentes (revisão F11-R05)
+## 1. Migrations pendentes (revisão F11-R05, atualizada na v0.12.1: 5 arquivos)
 
 | Migration | O que faz | Tabelas | Permissões e RLS | Comandos sensíveis | Confirmação digitada |
 |---|---|---|---|---|---|
@@ -13,6 +13,7 @@
 | `20261217100000_fase11_projecoes_transacionais.sql` | Funções `salvar_projecao` e `duplicar_projecao` (gravam cabeçalho e itens numa transação) | — | `security invoker` (respeitam RLS); execute só para `authenticated` | `update` do cabeçalho e `delete` dos itens **da própria projeção** dentro das funções | **Sim** (o verificador marca) |
 | `20261217120000_fase11_capital_e_investimentos.sql` | Capital operacional e investimentos com fluxos | Cria `capital_operacional`, `investimentos`, `investimento_fluxos` | RLS em todas; 10 políticas; função `salvar_investimento` (invoker) | `update` do investimento e `delete` dos fluxos **do próprio investimento** dentro da função | **Sim** |
 | `20261218100000_fase12_central_importacao.sql` | Central de importação | Cria `importacoes`; adiciona `importacao_id` (opcional) em 9 cadastros | RLS; prévia imutável por trigger; função `confirmar_importacao` (invoker) | `update` do status da própria importação | **Sim** |
+| `20261218120000_fase12_confirmacao_referencias_ativas.sql` | Substitui `confirmar_importacao` (exige bateria e fornecedor ativos) e cria gatilho que só deixa a função confirmar | Nenhuma tabela ou coluna alterada | Mesmas permissões; gatilho novo em `importacoes` | `update` do status da própria importação, dentro da função | **Sim** |
 
 ### Conclusões da revisão
 
@@ -26,7 +27,7 @@
 
 1. **Backup lógico** do banco de produção (schema + dados) com `supabase db dump` (dois arquivos: `--schema-only` e `--data-only`), guardado fora do repositório, com acesso só do proprietário. Conferir também o backup diário do plano Supabase.
 2. **Teste de restauração:** restaurar o dump num projeto descartável (nunca em homologação com credenciais de produção) e conferir contagem de linhas das tabelas principais.
-3. **Ensaio:** aplicar as 4 migrations sobre a cópia restaurada e rodar os testes pgTAP e os smoke tests contra ela.
+3. **Ensaio:** aplicar as 5 migrations sobre a cópia restaurada e rodar os testes pgTAP e os smoke tests contra ela.
 4. **Configurações de produção** (Railway e GitHub, ambiente `production`): `AI_ENABLED=false`; sem `OPENAI_API_KEY`; `APP_ENV=production`; credenciais exclusivas de produção. Nenhum dado fictício é carregado em produção (o workflow de produção não executa o script de demonstração).
 5. **Janela:** horário de baixo uso, com o proprietário disponível.
 
@@ -34,7 +35,7 @@
 
 1. PR `develop → main` com CI verde (4 verificações obrigatórias).
 2. Merge e disparo manual do deploy de produção, digitando em `confirmar_destrutivas` exatamente:
-   `20261217100000_fase11_projecoes_transacionais.sql,20261217120000_fase11_capital_e_investimentos.sql,20261218100000_fase12_central_importacao.sql`
+   `20261217100000_fase11_projecoes_transacionais.sql,20261217120000_fase11_capital_e_investimentos.sql,20261218100000_fase12_central_importacao.sql,20261218120000_fase12_confirmacao_referencias_ativas.sql`
 3. Aprovação manual do ambiente `production` (Required reviewers).
 
 ## 4. Depois do deploy (smoke tests)

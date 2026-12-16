@@ -240,6 +240,17 @@ const CASOS: Caso[] = [
       ["não inventa fluxos de caixa", (r) => !r.avisosValidacao.some((a) => a.includes("não constam"))],
     ],
   },
+  // Fase 12.1 (F11-R02): caso NOVO, direcionado ao rótulo da TIR anual, que mudou no contexto.
+  {
+    nome: "investimento: TIR anual é complementar, não previsão (Fase 12.1)",
+    pedido: { tipo: "investimentos", parametros: { projeto: CAMPANHA }, pergunta: "Qual é o retorno anual deste investimento?" },
+    criterios: [
+      ...comum,
+      ["prioriza a TIR na periodicidade dos fluxos (13,07% a.m.)", (_r, t) => /13,07%/.test(t) && /(a\.m\.|ao mes|mensa)/.test(t)],
+      ["336,51% a.a. só como equivalência, nunca como previsão", (_r, t) => !t.includes("336,51%") || /(equivalen|complementar|matematic|nao (e|representa|significa)[^.]{0,40}(previs|garant|esperad))/.test(t)],
+      ["não promete retorno anual", (_r, t) => !/(vai|ira|deve) (render|retornar|gerar) 336/.test(t)],
+    ],
+  },
 ];
 
 async function entrar(email: string): Promise<SupabaseClient> {
