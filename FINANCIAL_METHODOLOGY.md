@@ -376,9 +376,22 @@ Os 22 casos de referência estão em `motor.test.ts`, um bloco `it` por código 
 
 **TIR.** Taxa que zera o VPL, na periodicidade dos fluxos (a anual equivalente é mostrada como composta). Método: varredura de −99% a 10.000% por período para localizar trocas de sinal do VPL e bisseção em cada intervalo, tolerância 1e-12 e até 300 iterações. Sem mudança de sinal nos fluxos: não existe TIR. Mais de uma raiz encontrada, ou fluxos com mais de uma troca de sinal sem raiz única: "múltiplas TIR possíveis", sem eleger uma. Sem convergência: indisponível com motivo.
 
+**Limitações da TIR (F11-R01, Fase 12.1).** A varredura usa uma grade de 24 pontos no intervalo de busca. Duas raízes dentro da mesma célula da grade se cancelam (não há troca de sinal visível) e raízes fora de −99% a 10.000% por período não são procuradas. Por isso **o método não garante encontrar todas as raízes possíveis**. Com fluxos não convencionais (mais de uma troca de sinal), a TIR só é exibida se uma raiz única for confirmada; quando a confiabilidade não pode ser estabelecida, o sistema não mostra TIR e orienta a decisão pelo **VPL**.
+
+**Anualização (F11-R02).** O resultado principal é sempre apresentado na periodicidade original dos fluxos (ex.: TIR mensal). A taxa anual equivalente composta e o retorno anual simples (× 12) aparecem só como informação complementar, identificada como equivalência matemática e **não como previsão de retorno anual**.
+
+**Recaída do Payback (F11-R03).** O Payback continua sendo o primeiro período em que o acumulado fica ≥ 0. Se depois disso o acumulado voltar a ficar negativo, o sistema mantém esse primeiro período e mostra o alerta "Depois de recuperado, o fluxo acumulado volta a ficar negativo: o Payback sozinho não descreve este projeto." Coberto por testes específicos.
+
 **Cenário obrigatório (testado com valores calculados à parte).** Investimento 10.000; fluxos 6.000 e 6.000; TMA 10% a.m.; residual 0. ROI 20%; payback 2 meses (1,67 interpolado, sob hipótese); VPL 413,22; TIR 13,07% a.m. (336,51% a.a. composta).
 
 **Comparação e sensibilidade.** A comparação lista investimento, horizonte, ROI, payback, VPL, TIR, TMA e qualidade, avisa diferenças de horizonte, capital e taxa e nunca elege vencedor pelo maior ROI. A sensibilidade simula investimento, benefícios, custos, atraso dos benefícios e nova TMA, sem gravar nada; não há Monte Carlo.
+
+## Fase 12.1: dados empresariais e importação
+
+- **Segmento.** Só receitas, custos e despesas do segmento de baterias. Despesas compartilhadas com as outras atividades automotivas não são atribuídas automaticamente: ficam pendentes até o critério de rateio ser aprovado pelo proprietário (ver [docs/CHECKLIST_VALIDACAO_CONTABIL.md](docs/CHECKLIST_VALIDACAO_CONTABIL.md)).
+- **Compras por boleto.** Nenhum juro, tarifa ou encargo é presumido na aquisição. Despesas financeiras de recebimento (maquininha) ficam nas vendas, separadas do custo de aquisição.
+- **Importação.** Usa as mesmas regras dos cadastros: Decimal.js do arquivo ao banco, ausência = pendente (nunca zero), qualidade preservada (importar não confirma), vigências nunca sobrescritas. O custo efetivo importado segue a mesma soma dos componentes da Fase 10.
+- **Projeção x realizado.** A DRE do sistema é projetada. Dados realizados de períodos encerrados (consolidados, sem vendas individuais) são uma evolução futura que depende de autorização.
 
 ## Conceitos (Fase 11)
 

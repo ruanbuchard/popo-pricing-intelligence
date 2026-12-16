@@ -2,7 +2,7 @@
 
 import {
   BadgePercent, BatteryCharging, Bot, Calculator, ClipboardList, CreditCard, Factory, FileSpreadsheet, Gauge, PiggyBank, TrendingUp, History,
-  Landmark, type LucideIcon, Receipt, Recycle, Settings, SlidersHorizontal, Wallet,
+  Landmark, type LucideIcon, Receipt, Recycle, Settings, SlidersHorizontal, Upload, Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -13,7 +13,7 @@ import { type IconeNav, NAVEGACAO } from "./navegacao";
 const ICONES: Record<IconeNav, LucideIcon> = {
   dashboard: Gauge, precificacao: Calculator, simulador: SlidersHorizontal, dre: FileSpreadsheet, rentabilidade: TrendingUp, investimentos: PiggyBank, ia: Bot, baterias: BatteryCharging,
   fornecedores: Factory, custos: History, tributos: Landmark, variaveis: BadgePercent, fixas: Wallet,
-  pagamento: CreditCard, usadas: Recycle, politica: Receipt, auditoria: ClipboardList, configuracoes: Settings,
+  pagamento: CreditCard, usadas: Recycle, politica: Receipt, auditoria: ClipboardList, importacao: Upload, configuracoes: Settings,
 };
 
 export function MenuLateral({ papel }: { papel: Papel }) {

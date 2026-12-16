@@ -2,7 +2,8 @@ import type { Papel } from "@/lib/auth";
 
 export type IconeNav =
   | "dashboard" | "precificacao" | "simulador" | "dre" | "rentabilidade" | "investimentos" | "ia" | "baterias" | "fornecedores" | "custos"
-  | "tributos" | "variaveis" | "fixas" | "pagamento" | "usadas" | "politica" | "auditoria" | "configuracoes";
+  | "tributos" | "variaveis" | "fixas" | "pagamento" | "usadas" | "politica" | "auditoria"
+  | "importacao" | "configuracoes";
 
 export interface ItemNav {
   rotulo: string;
@@ -49,6 +50,7 @@ export const NAVEGACAO: { grupo: string; itens: ItemNav[] }[] = [
   {
     grupo: "Administração",
     itens: [
+      { rotulo: "Importação", href: "/administracao/importacao", icone: "importacao", papeis: FIN },
       { rotulo: "Auditoria", href: "/administracao/auditoria", icone: "auditoria", papeis: FIN },
       { rotulo: "Configurações", href: "/administracao/configuracoes", icone: "configuracoes" },
     ],

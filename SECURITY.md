@@ -93,6 +93,35 @@ Regras:
 - Produção só liga a IA com `AI_PRODUCAO_AUTORIZADA=true` (não configurado). Cada ambiente usa a própria chave.
 - Desligar `AI_ENABLED` desativa a IA sem afetar o resto do sistema. Detalhes em [docs/OPENAI.md](docs/OPENAI.md).
 
+## Importação de arquivos (Fase 12.1)
+
+- Só Administrador e Gestor, checado no servidor antes de ler o arquivo; RLS na tabela `importacoes`.
+- Só `.xlsx`, até 2 MB, com limite de tamanho descompactado (proteção contra arquivo-bomba) e de 1.000 linhas.
+- Lidas apenas as partes necessárias do arquivo. Macros (`vbaProject.bin`), DOCTYPE/ENTITY e fórmulas são recusados; nada do arquivo é executado.
+- Upload gera só uma prévia, imutável por trigger. A gravação exige confirmação explícita e acontece numa função transacional (`security invoker`), sujeita às mesmas políticas, checks e auditoria dos cadastros.
+- Idempotência por hash SHA-256 do arquivo (índice único) e por chave natural de cada registro. A importação nunca sobrescreve registros nem vigências.
+- O arquivo original não é guardado. Detalhes em [docs/GUIA_IMPORTACAO.md](docs/GUIA_IMPORTACAO.md).
+
+## IA e dados empresariais reais (Fase 12)
+
+Revisão obrigatória **antes** de qualquer uso da IA com dados reais. Até lá: IA só com dados fictícios, desligada em produção, e nenhum dado real enviado à OpenAI sem autorização explícita do proprietário.
+
+| Tema | Situação atual | Antes de usar dados reais |
+|---|---|---|
+| Informações enviadas | Indicadores calculados, códigos e qualidade dos dados (contexto oficial do motor) | Revisar o contexto de cada tela e retirar o que não for necessário |
+| Minimização | Sem clientes, pessoas, documentos ou transações individuais | Manter; nunca enviar documentos completos |
+| Confidencialidade | Dados fictícios | Avaliar se custos e margens reais podem sair da empresa; considerar mascarar fornecedores |
+| Dados pessoais | Nenhum no contexto | Confirmar que nomes de usuários e responsáveis não entram no contexto |
+| Retenção | `store: false` (não é retenção zero) | Ler a política vigente da OpenAI e avaliar retenção zero, se disponível para a conta |
+| Configuração da API | Projeto e chave exclusivos de homologação, permissão só "Request" | Projeto e chave novos e exclusivos de produção, com orçamento próprio |
+| Credenciais | Uma chave por ambiente, só no servidor | Rotacionar antes da produção; data de expiração conhecida |
+| Acesso | Admin e Gestor; limites por hora e dia | Revisar quem pode usar com dados reais |
+| Logs | A chave não é registrada em logs | Conferir nos logs da Railway que perguntas e respostas com dados reais não ficam gravadas |
+| Custos e limites | Orçamento definido no projeto da OpenAI | Definir orçamento mensal de produção e alerta |
+| Supervisão humana | A IA explica; o gestor decide; evidências conferidas pelo sistema | Manter; registrar na interface que a análise não é decisão |
+
+O motor financeiro funciona sem a OpenAI (`AI_ENABLED=false`): a indisponibilidade da IA não afeta cálculos nem cadastros.
+
 ## LGPD
 
 - O MVP usa **somente dados fictícios**. Nenhum dado pessoal de cliente é armazenado.

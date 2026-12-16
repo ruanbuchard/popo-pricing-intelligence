@@ -321,3 +321,19 @@ Uma analogia ajuda em quase tudo: pense no sistema como uma **loja**. Há o balc
 **TMA (taxa mínima de atratividade).** O retorno mínimo que o gestor exige, o custo de oportunidade. O sistema nunca inventa essa taxa.
 
 **GAO (grau de alavancagem operacional).** Margem de contribuição ÷ resultado operacional. Com 2,5, se o volume subir 10%, o resultado sobe cerca de 25% (e cai na mesma proporção). Só faz sentido com resultado positivo.
+
+## 9. Conceitos da Fase 12.1
+
+**Prévia antes de gravar.** Enviar a planilha não muda nada nos cadastros. O sistema lê, confere e mostra o que entraria. Só depois da sua confirmação os dados são gravados, todos juntos ou nenhum (isso se chama transação).
+
+**Idempotência.** Fazer a mesma coisa duas vezes dá o mesmo resultado que fazer uma. Se o mesmo arquivo for enviado de novo, o sistema reconhece a "impressão digital" dele (hash) e recusa. Registros que já existem não são duplicados.
+
+**Dado importado não é dado confirmado.** A planilha diz a qualidade de cada número (confirmada, estimada, fictícia, pendente). Importar não promove um número estimado a confirmado.
+
+**Rastreabilidade.** Cada registro importado guarda de qual importação veio, a origem do documento, a data e o responsável. Assim dá para responder "de onde veio este custo?".
+
+**Segmento de baterias.** A empresa tem outras atividades. Despesas compartilhadas (aluguel, energia) só entram no cálculo com um critério de rateio aprovado por você e pela contabilidade.
+
+**Migration aditiva.** Uma mudança no banco que só acrescenta (tabelas, colunas opcionais), sem apagar nem reescrever o que existe. As 4 migrations pendentes para a produção são aditivas; mesmo assim, três delas exigem sua confirmação digitada no deploy. Ver [PLANO_MIGRACAO_PRODUCAO.md](PLANO_MIGRACAO_PRODUCAO.md).
+
+**Por que a TIR às vezes não aparece.** Quando os fluxos mudam de sinal mais de uma vez, pode haver mais de uma TIR, e nenhum método garante achar todas. Nesses casos o sistema não mostra TIR e o VPL é o indicador para decidir.

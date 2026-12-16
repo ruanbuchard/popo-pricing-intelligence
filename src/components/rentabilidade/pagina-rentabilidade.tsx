@@ -112,7 +112,7 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
                     ["Capital operacional (base)", moeda(a.capitalBase.valor)],
                     ["Giro do capital (faturamento ÷ capital)", giro(a.giroCapital)],
                     ["Retorno operacional (margem × giro)", percentual(a.retornoOperacional)],
-                    ["Retorno anual simples (× 12, ver premissa)", percentual(a.retornoAnualSimples)],
+                    ["Complementar: retorno anual simples (× 12, ver premissa; não é previsão)", percentual(a.retornoAnualSimples)],
                   ].map(([r, v]) => (
                     <tr key={r} className="border-b border-borda/60 last:border-0">
                       <th scope="row" className="py-2 pr-3 text-left font-normal">{r}</th>

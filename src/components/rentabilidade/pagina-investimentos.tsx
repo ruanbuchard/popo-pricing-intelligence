@@ -51,7 +51,7 @@ function Indicadores({ p, i }: { p: ProjetoTexto; i: IndicadoresInvestimentoText
       <CartaoIndicador
         titulo={`TIR ${p.periodicidade}`}
         valor={textoTIR(i, p.periodicidade)}
-        ajuda={i.tirAnualEquivalente !== null ? `Equivale a ${percentual(i.tirAnualEquivalente)} ao ano (composto). ${i.tirMensagem}` : i.tirMensagem}
+        ajuda={i.tirAnualEquivalente !== null ? `${i.tirMensagem} Complementar: equivale a ${percentual(i.tirAnualEquivalente)} ao ano (composta), equivalência matemática e não previsão de retorno anual.` : i.tirMensagem}
       />
     </section>
   );

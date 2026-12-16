@@ -158,6 +158,12 @@ function bissecao(fluxos: readonly Decimal[], a0: Decimal, b0: Decimal): { raiz:
 
 /**
  * TIR por bisseção (método robusto: sempre converge quando há troca de sinal no intervalo).
+ *
+ * Limitações (F11-R01): a busca só cobre −99% a 10.000% por período; a grade tem 24 pontos, e
+ * duas raízes dentro do mesmo intervalo da grade se anulam e não são vistas; raízes fora do
+ * intervalo não são vistas. Por isso o método NÃO garante encontrar todas as raízes. Quando os
+ * fluxos mudam de sinal mais de uma vez (não convencionais), nenhuma TIR é apresentada como
+ * resultado e a interpretação deve se apoiar no VPL.
  * Com uma única mudança de sinal nos fluxos (projeto convencional), a TIR acima de −100% é única
  * (regra de sinais de Descartes). Com mais de uma, podem existir várias: elas são listadas como
  * candidatas e nenhuma é apresentada como resultado inequívoco.
@@ -200,14 +206,14 @@ export function taxaInternaRetorno(fluxos: readonly Decimal[], periodicidade: Pe
       iteracoes,
     );
   }
-  if (candidatas.length !== 1) return vazio("nao_convergiu", "Não foi encontrada uma taxa que zere o VPL no intervalo pesquisado (−99% a 10.000% por período).", candidatas, iteracoes);
+  if (candidatas.length !== 1) return vazio("nao_convergiu", "Não foi encontrada uma única taxa que zere o VPL no intervalo pesquisado (−99% a 10.000% por período). Use o VPL.", candidatas, iteracoes);
   const valor = candidatas[0]!;
   return {
     valor,
     situacao: "unica",
     candidatas,
     anualEquivalente: periodicidade === "mensal" ? converterTaxa(valor, "mensal", "anual") : null,
-    mensagem: `TIR ${periodicidade} calculada por bisseção (tolerância ${TOLERANCIA_TIR.toString()}).`,
+    mensagem: `TIR ${periodicidade} calculada por bisseção (tolerância ${TOLERANCIA_TIR.toString()}), na periodicidade dos fluxos.`,
     iteracoes,
   };
 }

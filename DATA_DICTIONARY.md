@@ -135,3 +135,17 @@ Migrations aditivas: nenhuma coluna ou tabela removida, nenhuma migration anteri
 Função `salvar_investimento(p_projeto jsonb, p_fluxos jsonb)`: grava o projeto e os fluxos numa transação (`security invoker`, só `authenticated`).
 
 Nenhuma dessas tabelas registra investimento financeiro, ativo patrimonial ou resultado realizado. Testes: `supabase/tests/database/fase11_projecoes_transacionais.test.sql` e `fase11_capital_investimentos.test.sql`.
+
+## Fase 12.1: central de importação
+
+`20261218100000_fase12_central_importacao.sql`, aditiva. Necessidade: guardar a prévia validada de cada arquivo, impedir importações repetidas e rastrear a origem dos registros importados.
+
+| Tabela | Colunas principais | Regras |
+| --- | --- | --- |
+| `importacoes` | `modelo`, `nome_arquivo`, `hash_arquivo` (SHA-256), `tamanho_bytes`, `status` (`validada`, `confirmada`, `cancelada`), `total_linhas`, `novos`, `existentes`, `erros`, `linhas` (jsonb da prévia), `resultado` (jsonb), `processado_em`, `confirmado_em`, colunas de controle | RLS: só admin e gestor; insert só como `validada`; update só enquanto `validada`, e só de `status`, `resultado` e `confirmado_em` (trigger); `confirmado_em` obrigatório se confirmada; índice único (`modelo`, `hash_arquivo`) entre as confirmadas; auditoria |
+
+Coluna `importacao_id uuid` (opcional, referência a `importacoes`) adicionada a: `fornecedores`, `produtos`, `custos_aquisicao`, `custos_reposicao`, `precos_tabela`, `despesas_fixas`, `despesas_variaveis`, `despesas_variaveis_unitarias`, `tributos_venda`. Vazia em registros cadastrados pela tela.
+
+| Função | O que faz | Segurança |
+| --- | --- | --- |
+| `confirmar_importacao(p_id uuid) returns jsonb` | Confere a prévia (validada, sem erros, arquivo ainda não confirmado), grava só as linhas novas, pula registros criados depois da prévia e marca a importação como confirmada, tudo numa transação | `security invoker` (vale a RLS de quem chama); só `authenticated` |
