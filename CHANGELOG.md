@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [0.12.1] - 2026-12-16 (somente homologação)
+
+### Verificações finais da Fase 12.1 (versão corretiva)
+
+- **F12-R01 idempotência por modelo:** confirmado que o hash do arquivo é controlado por modelo. Abas diferentes do mesmo arquivo (Fornecedores, Baterias, Custos) podem ser importadas; repetir uma aba já importada é recusado. Novo teste de interface e testes pgTAP do cenário.
+- **Prévia desatualizada:** bateria ou fornecedor inativo agora é erro na prévia, e a confirmação recusa referência que foi inativada depois da prévia (nada é gravado). Vigência sobreposta criada depois da prévia gera mensagem clara e nada é gravado.
+- **Segurança:** só a gravação controlada (`confirmar_importacao`) pode marcar uma importação como confirmada; antes, a API permitia mudar o status direto. Migration `20261218120000_fase12_confirmacao_referencias_ativas.sql` (substitui a função e acrescenta um gatilho, sem alterar tabelas ou dados).
+- **F12-R02 percentuais:** 5,5 (número), 5,50% (célula em %), "5,5" e "5,5%" (texto) viram a mesma fração 0,055. Número comum entre 0 e 1 (ex.: 0,055) é recusado como ambíguo, com mensagem explícita, em vez de virar 0,055%. Instrução 4a no modelo Excel (versão 2026-12-16-r2).
+- **F12-R03 e F12-R04:** backlog de atualizações em lote no ROADMAP e memória dos critérios de alocação no plano de implantação. Nada implementado.
+- **IA:** um caso novo de avaliação real (TIR anual como complementar), além dos 21 da Fase 11, que foram preservados.
+
 ## [0.12.0] - 2026-12-16 (somente homologação)
 
 ### Fase 12.1: preparação para implantação empresarial

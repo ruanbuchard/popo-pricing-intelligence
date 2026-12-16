@@ -100,6 +100,8 @@ Regras:
 - Lidas apenas as partes necessárias do arquivo. Macros (`vbaProject.bin`), DOCTYPE/ENTITY e fórmulas são recusados; nada do arquivo é executado.
 - Upload gera só uma prévia, imutável por trigger. A gravação exige confirmação explícita e acontece numa função transacional (`security invoker`), sujeita às mesmas políticas, checks e auditoria dos cadastros.
 - Idempotência por hash SHA-256 do arquivo (índice único) e por chave natural de cada registro. A importação nunca sobrescreve registros nem vigências.
+- Só a função de gravação controlada marca uma importação como confirmada (gatilho no banco); a API não muda o status direto. Prévias montadas fora do servidor continuam sujeitas a RLS, constraints e gatilhos dos cadastros, então não gravam nada que o perfil não poderia gravar pela tela.
+- Referências a bateria ou fornecedor inativo são recusadas na prévia e na confirmação.
 - O arquivo original não é guardado. Detalhes em [docs/GUIA_IMPORTACAO.md](docs/GUIA_IMPORTACAO.md).
 
 ## IA e dados empresariais reais (Fase 12)

@@ -334,6 +334,6 @@ Uma analogia ajuda em quase tudo: pense no sistema como uma **loja**. Há o balc
 
 **Segmento de baterias.** A empresa tem outras atividades. Despesas compartilhadas (aluguel, energia) só entram no cálculo com um critério de rateio aprovado por você e pela contabilidade.
 
-**Migration aditiva.** Uma mudança no banco que só acrescenta (tabelas, colunas opcionais), sem apagar nem reescrever o que existe. As 4 migrations pendentes para a produção são aditivas; mesmo assim, três delas exigem sua confirmação digitada no deploy. Ver [PLANO_MIGRACAO_PRODUCAO.md](PLANO_MIGRACAO_PRODUCAO.md).
+**Migration aditiva.** Uma mudança no banco que só acrescenta (tabelas, colunas opcionais), sem apagar nem reescrever o que existe. As 5 migrations pendentes para a produção são aditivas; mesmo assim, quatro delas exigem sua confirmação digitada no deploy. Ver [PLANO_MIGRACAO_PRODUCAO.md](PLANO_MIGRACAO_PRODUCAO.md).
 
 **Por que a TIR às vezes não aparece.** Quando os fluxos mudam de sinal mais de uma vez, pode haver mais de uma TIR, e nenhum método garante achar todas. Nesses casos o sistema não mostra TIR e o VPL é o indicador para decidir.

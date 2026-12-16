@@ -33,6 +33,8 @@ export interface Contexto {
   fornecedores: ReadonlySet<string>;
   produtos: ReadonlySet<string>;
   existentes: readonly Existente[];
+  /** Códigos cadastrados, mas inativos: não podem receber registros importados. */
+  inativos?: { fornecedores: ReadonlySet<string>; produtos: ReadonlySet<string> };
 }
 
 export type Previa =
@@ -128,7 +130,16 @@ export function lerCelula(c: Coluna, cel: Celula | null | undefined): Lido {
           return { ok: false, erro: `${c.rotulo}: número inválido.` };
         }
         // Célula com formato de porcentagem guarda a fração (0,055 = 5,5%).
-        if (c.tipo === "percentual" && !cel.percentual) d = d.div(100);
+        // F12-R02: número comum entre 0 e 1 é ambíguo (fração ou pontos
+        // percentuais?) e é recusado em vez de virar 0,055% em silêncio.
+        if (c.tipo === "percentual" && !cel.percentual) {
+          if (d.gt(0) && d.lt(1))
+            return {
+              ok: false,
+              erro: `${c.rotulo}: o número ${d.toFixed().replace(".", ",")} é ambíguo (fração ou %?). Digite em pontos percentuais como texto (ex.: 5,5 ou 0,99), escreva com % (5,5%) ou formate a célula como Porcentagem.`,
+            };
+          d = d.div(100);
+        }
       } else {
         const l = lerNumeroBR(bruto);
         if (!l.ok || l.valor === null) return { ok: false, erro: `${c.rotulo}: número inválido; use vírgula para decimais (ex.: 1.234,56).` };
@@ -140,7 +151,7 @@ export function lerCelula(c: Coluna, cel: Celula | null | undefined): Lido {
       if (d.isZero() && !c.aceitaZero) return { ok: false, erro: `${c.rotulo}: precisa ser maior que zero.` };
       if (c.tipo === "inteiro" && !d.isInteger()) return { ok: false, erro: `${c.rotulo}: use um número inteiro.` };
       if (c.tipo === "percentual") {
-        if (d.gte(1)) return { ok: false, erro: `${c.rotulo}: precisa ser menor que 100%.` };
+        if (d.gte(1)) return { ok: false, erro: `${c.rotulo}: precisa ser menor que 100% (recebido ${d.times(100).toFixed().replace(".", ",")}%). Confira se a célula não está formatada como Porcentagem com o número já em %.` };
         if (casasDecimais(d) > 6) return { ok: false, erro: `${c.rotulo}: no máximo 4 casas decimais no percentual.` };
       } else if (casasDecimais(d) > (c.casas ?? 4)) return { ok: false, erro: `${c.rotulo}: no máximo ${c.casas ?? 4} casas decimais.` };
       if (d.abs().gte("1e10")) return { ok: false, erro: `${c.rotulo}: valor grande demais.` };
@@ -228,7 +239,9 @@ export function validarImportacao(modelo: Modelo & { id: ModeloImportavel }, lin
     }
     if (dados.vigencia_inicio && dados.vigencia_fim && dados.vigencia_fim < dados.vigencia_inicio) mensagens.push("Fim da vigência antes do início.");
     if (dados.produto_codigo && !ctx.produtos.has(dados.produto_codigo)) mensagens.push(`Bateria ${dados.produto_codigo} não está cadastrada.`);
+    else if (dados.produto_codigo && ctx.inativos?.produtos.has(dados.produto_codigo)) mensagens.push(`Bateria ${dados.produto_codigo} está inativa: reative o cadastro antes de importar.`);
     if (dados.fornecedor_codigo && !ctx.fornecedores.has(dados.fornecedor_codigo)) mensagens.push(`Fornecedor ${dados.fornecedor_codigo} não está cadastrado.`);
+    else if (dados.fornecedor_codigo && ctx.inativos?.fornecedores.has(dados.fornecedor_codigo)) mensagens.push(`Fornecedor ${dados.fornecedor_codigo} está inativo: reative o cadastro antes de importar.`);
 
     const chave = chaveDe(modelo.id, dados);
     let acao: Acao = mensagens.length ? "erro" : "novo";

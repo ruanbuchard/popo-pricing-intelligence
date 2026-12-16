@@ -36,6 +36,9 @@ Roteiro para o Product Owner validar as funcionalidades em **homologação** ([w
 | C4 | Importação | Enviar o mesmo arquivo de novo: deve ser recusado. | | |
 | C5 | Importação | Arquivo com erro (código repetido, valor vazio marcado como confirmada): prévia mostra erro e não deixa gravar. | | |
 | C6 | Importação | Entrar como Vendedor: a tela não fica acessível. | | |
+| C7 | Importação | No mesmo arquivo, importar Fornecedores, depois Baterias, depois Custos de aquisição (uma aba por vez). As três entram; repetir Fornecedores é recusado. | | |
+| C8 | Importação | Numa aba com percentual, digitar 5,5 e 5,5% em linhas diferentes: a prévia aceita as duas e, depois de gravar, a tela do cadastro mostra 5,5%. Digitar 0,055 numa célula comum: a prévia recusa e explica. | | |
+| C9 | Importação | Inativar uma bateria e tentar importar um custo para ela: a prévia mostra erro. | | |
 
 ## Parte D: Critérios para avançar à implantação
 

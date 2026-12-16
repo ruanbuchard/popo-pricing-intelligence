@@ -102,6 +102,40 @@ describe("validação dos registros", () => {
     expect(lerCelula(c, t("6,25%"))).toEqual({ ok: true, valor: "0.0625" });
   });
 
+  it("F12-R02: as quatro formas de 5,5% viram a mesma fração, e o ambíguo é recusado", () => {
+    const c = modeloPorId("despesas_variaveis")!.colunas.find((x) => x.tipo === "percentual")!;
+    const esperado = { ok: true, valor: "0.055" };
+    expect(lerCelula(c, n("5.5"))).toEqual(esperado); // número decimal 5,5
+    expect(lerCelula(c, n("0.055", true))).toEqual(esperado); // célula formatada 5,50%
+    expect(lerCelula(c, t("5,5"))).toEqual(esperado); // texto 5,5
+    expect(lerCelula(c, t("5,5%"))).toEqual(esperado); // texto 5,5%
+    expect(lerCelula(c, t("5,5 %"))).toEqual(esperado);
+    expect(lerCelula(c, t("0,99"))).toEqual({ ok: true, valor: "0.0099" }); // 0,99% legítimo, digitado como texto
+    // Nunca 5,50% vira 0,055% em silêncio: número comum entre 0 e 1 é ambíguo.
+    const amb = lerCelula(c, n("0.055"));
+    expect(amb).toMatchObject({ ok: false });
+    expect(amb.ok ? "" : amb.erro).toMatch(/ambíguo/);
+    // Célula formatada como % com o número já em pontos (550%) é recusada com explicação.
+    const fmt = lerCelula(c, n("5.5", true));
+    expect(fmt.ok ? "" : fmt.erro).toMatch(/550%/);
+    // Formatos incompatíveis.
+    expect(lerCelula(c, t("5.5"))).toMatchObject({ ok: false });
+    expect(lerCelula(c, t("5,5 por cento"))).toMatchObject({ ok: false });
+    expect(lerCelula(c, t("%"))).toMatchObject({ ok: false });
+  });
+
+  it("referência a bateria ou fornecedor inativo é erro na prévia", () => {
+    const m = modeloPorId("custos_reposicao")!;
+    const cab = m.colunas.map((c) => c.rotulo);
+    const linha = (prod: string, forn: string) => m.colunas.map((c) => t(c.chave === "produto_codigo" ? prod : c.chave === "fornecedor_codigo" ? forn : c.exemplo));
+    const ctx = { fornecedores: new Set(["F-ATIVO", "F-INATIVO"]), produtos: new Set(["P-ATIVA", "P-INATIVA"]), existentes: [], inativos: { fornecedores: new Set(["F-INATIVO"]), produtos: new Set(["P-INATIVA"]) } };
+    const p = validarImportacao(m, [cab.map(t), linha("P-ATIVA", "F-ATIVO"), linha("P-INATIVA", "F-ATIVO"), linha("P-ATIVA", "F-INATIVO")], ctx);
+    if (!p.ok) throw new Error(p.erro);
+    expect(p.linhas.map((l) => l.acao)).toEqual(["novo", "erro", "erro"]);
+    expect(p.linhas[1].mensagens.join(" ")).toMatch(/inativa/);
+    expect(p.linhas[2].mensagens.join(" ")).toMatch(/inativo/);
+  });
+
   it("precisão decimal: valores passam por Decimal.js sem arredondar", () => {
     const c = modeloPorId("precos_tabela")!.colunas.find((x) => x.chave === "preco")!;
     expect(lerCelula(c, n("0.1"))).toEqual({ ok: true, valor: "0.1" });

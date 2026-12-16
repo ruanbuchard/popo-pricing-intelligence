@@ -74,7 +74,7 @@ export async function confirmarImportacao(_: EstadoImportacao, form: FormData): 
   const client = await createSupabaseServerClient();
   const { error } = await client.rpc("confirmar_importacao", { p_id: id });
   if (error) {
-    const msg = error.code === "P0001" || error.code === "P0002" ? error.message.replace(/[^\p{L}\p{N}\s.,:;()%-]/gu, "").slice(0, 240) : error.code === "42501" ? "Seu perfil não tem permissão para gravar estes cadastros." : error.code === "23505" ? "Este arquivo já foi importado, ou um registro foi criado por outra pessoa. Nada foi gravado." : "O banco recusou a gravação e nada foi gravado. Valide o arquivo de novo.";
+    const msg = error.code === "P0001" || error.code === "P0002" ? error.message.replace(/[^\p{L}\p{N}\s.,:;()%-]/gu, "").slice(0, 240) : error.code === "42501" ? "Seu perfil não tem permissão para gravar estes cadastros." : error.code === "23505" ? "Este arquivo já foi importado, ou um registro foi criado por outra pessoa. Nada foi gravado." : error.code === "23P01" ? "Uma vigência cadastrada depois da prévia se sobrepõe a uma linha do arquivo. Nada foi gravado. Valide o arquivo de novo." : "O banco recusou a gravação e nada foi gravado. Valide o arquivo de novo.";
     return { erro: msg };
   }
   revalidatePath(ROTA);

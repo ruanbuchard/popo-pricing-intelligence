@@ -148,4 +148,6 @@ Coluna `importacao_id uuid` (opcional, referência a `importacoes`) adicionada a
 
 | Função | O que faz | Segurança |
 | --- | --- | --- |
-| `confirmar_importacao(p_id uuid) returns jsonb` | Confere a prévia (validada, sem erros, arquivo ainda não confirmado), grava só as linhas novas, pula registros criados depois da prévia e marca a importação como confirmada, tudo numa transação | `security invoker` (vale a RLS de quem chama); só `authenticated` |
+| `confirmar_importacao(p_id uuid) returns jsonb` (substituída em `20261218120000_fase12_confirmacao_referencias_ativas.sql`: exige bateria e fornecedor ativos) | Confere a prévia (validada, sem erros, arquivo ainda não confirmado), grava só as linhas novas, pula registros criados depois da prévia e marca a importação como confirmada, tudo numa transação | `security invoker` (vale a RLS de quem chama); só `authenticated` |
+
+`20261218120000_fase12_confirmacao_referencias_ativas.sql` (verificações finais da 12.1): gatilho `importacoes_confirmacao_controlada` com a função `private.exigir_confirmacao_pela_funcao()`, que só deixa o status virar `confirmada` dentro de `confirmar_importacao`.

@@ -31,11 +31,26 @@ A Central de Importação fica em **Administração > Importação** e é acess�
 
 ## Duplicidades e idempotência
 
+- **Várias abas do mesmo arquivo:** o controle por hash é **por modelo**. O mesmo arquivo pode ter as abas Fornecedores, Baterias e Custos importadas uma de cada vez. Importe nesta ordem (Fornecedores, Baterias, depois Custos e Preços), porque cada aba só reconhece cadastros que já foram gravados.
+
 - **Mesmo arquivo de novo:** o hash SHA-256 do arquivo é calculado. Um arquivo já confirmado para o mesmo modelo é recusado no upload e no banco (índice único).
 - **Registro que já existe:** é marcado como "já existente" e **não** é gravado nem alterado.
 - **Linhas repetidas no mesmo arquivo:** as duas linhas ficam com erro.
 - **Registro criado entre a prévia e a confirmação:** a função confere de novo e pula, contando em "já existiam".
+- **Bateria ou fornecedor inativo:** é erro na prévia. Se for inativado depois da prévia, a confirmação é recusada e nada é gravado.
+- **Vigência cadastrada por outra pessoa depois da prévia e sobreposta:** o banco recusa, nada é gravado e a tela pede para validar de novo.
 - **Vigência sobreposta ou valor diferente para a mesma vigência:** erro. A importação **não encerra nem sobrescreve vigências**. Correções de histórico continuam sendo feitas na tela do cadastro, com justificativa.
+
+## Percentuais
+
+| No Excel | Lido como |
+|---|---|
+| Número 5,5 em célula comum (ou texto do modelo) | 5,5% |
+| Célula formatada como Porcentagem mostrando 5,50% | 5,5% |
+| Texto "5,5" ou "5,5%" | 5,5% |
+| Número comum entre 0 e 1 (ex.: 0,055) | **Recusado**: ambíguo (fração ou %?). A mensagem pede para digitar em pontos percentuais. |
+| Célula em Porcentagem com 550% (o número já estava em %) | **Recusado**, com o valor recebido na mensagem |
+| "5.5" (ponto decimal) ou texto não numérico | **Recusado** |
 
 ## Qualidade e rastreabilidade
 

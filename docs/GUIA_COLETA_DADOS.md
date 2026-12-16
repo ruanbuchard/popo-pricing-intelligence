@@ -17,7 +17,7 @@ A lista completa, com finalidade, fonte, prioridade e impacto da ausência de ca
 |---|---|---|
 | Código | Letras maiúsculas, números, `-` ou `_`, de 2 a 20 caracteres | `MOURA-60` |
 | Valor em reais | Número com vírgula decimal, sem `R$` | `412,50` |
-| Percentual | Número em %, sem o símbolo, ou célula formatada como % | `3,5` (= 3,5%) |
+| Percentual | Em pontos percentuais, com ou sem `%` (`3,5` ou `3,5%`), ou célula formatada como Porcentagem. Número comum entre 0 e 1 (ex.: `0,035`) é recusado por ser ambíguo | `3,5` (= 3,5%) |
 | Data | `DD/MM/AAAA` | `01/01/2027` |
 | Sim/Não | `Sim` ou `Não` | `Sim` |
 | Qualidade do dado | `confirmada`, `estimada`, `ficticia` ou `pendente` | `confirmada` |
