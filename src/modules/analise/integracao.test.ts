@@ -100,7 +100,8 @@ describe.skipIf(!ativo)("Fase 06: integração da análise com o Supabase local"
     const vol = v.produtos.find((p) => p.codigo === "VOL-60")!;
     expect(r2(vol.precoTabela)).toBe("500.00");
     expect(v.limiteVendedor).toBe("0.050000");
-    const json = JSON.stringify(v);
+    // Identificadores (UUID aleatório) ficam fora: "350" ou "365" dentro de um id não é dado financeiro.
+    const json = JSON.stringify(v, (k, val: unknown) => (k === "id" ? undefined : val));
     expect(json).not.toMatch(/custo|beneficio|margem|taxa|350|365/i);
     const dentro = simularComercial(v, vol, "0.05", true);
     expect(dentro.situacao).toBe("dentro_politica");

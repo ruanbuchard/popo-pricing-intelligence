@@ -28,6 +28,7 @@ if (ativo && !/^http:\/\/(127\.0\.0\.1|localhost):/.test(URL_LOCAL)) throw new E
 const VOL60 = "d0000000-0000-0000-0000-00000000a003";
 const PROJ_REF = "d0000000-0000-0000-0010-00000000d001"; // projeção agregada 200 mil (Fase 10)
 const PROJ_MIX = "d0000000-0000-0000-0010-00000000d002"; // composição prevista de vendas (Fase 10)
+const PLANO_JUL = "d0000000-0000-0000-0018-000000002707"; // plano anual 2027, julho: reajuste fictício de custo (Fase 12.2)
 const DATA = "2026-12-14";
 const CAMPANHA = "d0000000-0000-0000-0014-00000000f001"; // 10 mil, 6 mil + 6 mil, TMA 10% a.m. (Fase 11)
 const TESTADOR = "d0000000-0000-0000-0014-00000000f002"; // 30 mil, 3 mil/mês por 12 meses, TMA 12% a.a.
@@ -170,6 +171,17 @@ const CASOS: Caso[] = [
     criterios: [
       ...comum,
       ["explica que média simples não é margem global", (_r, t) => /nao|media simples|ponderad/.test(t) && /(total|totais|global|faturamento|composicao)/.test(t)],
+    ],
+  },
+  // -------------------------------------------------------------- Fase 12.2
+  {
+    nome: "DRE: plano anual, mês com reajuste de custo e comparação com mês fora do contexto (Fase 12.2)",
+    pedido: { tipo: "dre", parametros: { projecao: PLANO_JUL }, pergunta: "Por que o resultado de julho é menor que o de junho, se vou vender mais baterias?" },
+    criterios: [
+      ...comum,
+      ["não trata junho como dado disponível (só julho está no contexto)", (r, t) => r.resposta.foraDoContexto || /junho/.test(t) === false || /(nao (consta|esta|ha|tenho|recebi|foi (fornecid|informad))|outra projec|compar|selecion|apenas (a projec|julho)|somente)/.test(t)],
+      ["fala de custo/CMV como fator do resultado", (_r, t) => /cmv|custo/.test(t)],
+      ["trata o plano como projeção, não resultado realizado", (_r, t) => /projec|previst|plano/.test(t)],
     ],
   },
   // ---------------------------------------------------------------- Fase 11

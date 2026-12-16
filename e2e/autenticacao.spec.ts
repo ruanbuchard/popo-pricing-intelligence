@@ -32,7 +32,7 @@ test("gestor entra, vê perfil, ambiente e versão, e sai", async ({ page }) => 
   await expect(cabecalho.getByText("Gustavo Gestor (demo)")).toBeVisible();
   await expect(cabecalho.getByText("Gestor", { exact: true })).toBeVisible();
   await expect(cabecalho.getByText("Desenvolvimento")).toBeVisible();
-  await expect(cabecalho.getByText(/^v\d+\.\d+\.\d+$/)).toBeVisible();
+  await expect(cabecalho.getByText(/^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/)).toBeVisible();
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/cadastros/baterias");

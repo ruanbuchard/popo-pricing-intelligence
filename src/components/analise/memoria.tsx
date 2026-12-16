@@ -26,7 +26,7 @@ export function MemoriaCalculo({ a }: { a: AnaliseProduto }) {
         <div className="space-y-6 border-t border-borda px-5 py-4">
           <section aria-labelledby="mem-dados">
             <h3 id="mem-dados" className="mb-2 text-sm font-semibold">1. Dados utilizados e origem</h3>
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-suave">
                   <tr>
@@ -59,7 +59,7 @@ export function MemoriaCalculo({ a }: { a: AnaliseProduto }) {
           </section>
           <section aria-labelledby="mem-formulas">
             <h3 id="mem-formulas" className="mb-2 text-sm font-semibold">2. Fórmulas executadas e resultados</h3>
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-suave">
                   <tr>

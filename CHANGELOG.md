@@ -4,6 +4,25 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [1.0.0-rc.1] - 2026-12-16 (versão candidata, somente homologação)
+
+Fases 12.2 a 12.5: preparação tecnológica concluída com dados **fictícios**. Não há validação humana nem empresarial registrada; a v1.0.0 depende das condições de `docs/RELEASE_GATE_V1.md`.
+
+### Adicionado
+
+- **Base empresarial demonstrativa (12.2):** cenário independente "Plano anual 2027" com 12 projeções mensais por composição (sazonalidade fictícia), reajuste fictício de 4% nos custos Voltara a partir de 07/2027 e capital operacional mês a mês. Os cenários anteriores ficaram intactos.
+- **Conferência financeira independente (12.3):** `scripts/conferencia_financeira.py` (Python, biblioteca `decimal`) recalcula DRE, ponto de equilíbrio, margem de segurança, GAO, rentabilidade, giro, ROI, payback, VPL e TIR; teste de integração compara 29 valores com o sistema.
+- **Integração entre módulos:** teste que altera custo de aquisição, custo de reposição, despesa variável, despesa fixa, taxa financeira, meta de rentabilidade, quantidade projetada, capital e fluxos de investimento, conferindo o efeito em cada indicador dependente e que projeções congeladas e de outros meses não mudam.
+- **Ensaio de importação (12.4):** arquivo fictício com as 9 abas importáveis, importado aba por aba e conciliado com o banco valor a valor, com auditoria e uso pelo motor financeiro.
+- **Prévia conferida no banco (segurança residual):** migration `20261219100000` com gatilho que recusa prévia forjada pela API (contagens incoerentes, ação desconhecida, número com expoente ou casas demais, percentual fora da fração, data fora do formato). 9 testes pgTAP.
+- **Ensaio de implantação (12.5):** `scripts/ensaio-implantacao.sh` (backup, bloqueio de migrations sensíveis, aplicação, conferências, restauração isolada); smoke test de interface `scripts/testes/smoke-interface.mjs`; `docs/RELEASE_GATE_V1.md`.
+- Analista IA: 1 caso novo de avaliação real (plano anual com reajuste de custo e comparação com mês fora do contexto). Os 22 casos anteriores foram mantidos.
+
+### Corrigido
+
+- Celular: 14 telas com tabela faziam a página inteira rolar para o lado (o navegador reduzia o zoom). As áreas de rolagem das tabelas agora contêm todo o conteúdo.
+- Teste de integração do perfil Vendedor podia falhar por acaso quando um identificador aleatório continha "350" ou "365".
+
 ## [0.12.1] - 2026-12-16 (somente homologação)
 
 ### Verificações finais da Fase 12.1 (versão corretiva)

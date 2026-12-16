@@ -47,7 +47,8 @@ select is((select count(*)::int from public.fornecedores where codigo = 'TST-IMP
 
 -- Prévia com erro não pode ser confirmada.
 insert into public.importacoes (id, modelo, nome_arquivo, hash_arquivo, tamanho_bytes, total_linhas, novos, existentes, erros, linhas)
-values ('00000000-0000-0000-0000-0000000012f4', 'fornecedores', 'c.xlsx', repeat('c', 64), 100, 1, 0, 0, 1, '[]');
+values ('00000000-0000-0000-0000-0000000012f4', 'fornecedores', 'c.xlsx', repeat('c', 64), 100, 1, 0, 0, 1,
+  '[{"linha":2,"acao":"erro","chave":"X","dados":{},"mensagens":["Nome: obrigatório."]}]');
 select throws_ok($$ select public.confirmar_importacao('00000000-0000-0000-0000-0000000012f4') $$, 'P0001', null, 'Prévia com erros não é gravada');
 
 select throws_ok($$ update public.importacoes set linhas = '[{"linha":9}]' where id = '00000000-0000-0000-0000-0000000012f4' $$, 'P0001', null, 'A prévia não pode ser trocada depois de criada');

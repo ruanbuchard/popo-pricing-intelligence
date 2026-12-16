@@ -100,7 +100,7 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
 
           <Card className="mb-6 p-5" id="decomposicao">
             <CabecalhoCard titulo="De onde vem o retorno" descricao="Retorno operacional = margem operacional × giro do capital. O mesmo retorno pode vir de margem maior ou de uso mais eficiente do capital." />
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4 relative overflow-x-auto">
               <table className="w-full min-w-[560px] text-sm">
                 <caption className="sr-only">Decomposição da rentabilidade</caption>
                 <tbody>
@@ -151,7 +151,7 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
         </div>
         {formulario}
         {a && a.posicoes.length ? (
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 relative overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <caption className="sr-only">Composição do capital operacional usado</caption>
               <thead>
@@ -182,7 +182,7 @@ export async function PaginaRentabilidade({ searchParams }: { searchParams: Prom
             ))}
           </div>
         ) : null}
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">Posições de capital cadastradas</caption>
             <thead>

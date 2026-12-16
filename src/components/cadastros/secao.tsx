@@ -172,7 +172,7 @@ export async function SecaoCadastro({
           {q ? "Nenhum registro encontrado para a pesquisa." : `Nenhum ${e.singular} cadastrado ainda.`}
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm" aria-labelledby={`titulo-${chave}`}>
             <thead className="bg-fundo text-left text-xs text-suave">
               <tr>

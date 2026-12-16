@@ -83,7 +83,7 @@ export async function PaginaImportacao({ searchParams }: { searchParams: Promise
               <div className="mb-4"><Aviso tom="neutro" titulo="Nenhum registro novo: todos já estão cadastrados." papel="status" /></div>
             ) : null}
 
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
                 <caption className="sr-only">Resultado da validação por linha</caption>
                 <thead>
@@ -131,7 +131,7 @@ export async function PaginaImportacao({ searchParams }: { searchParams: Promise
         {lista.length === 0 ? (
           <p className="text-sm text-suave">Nenhuma importação ainda.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <caption className="sr-only">Importações recentes</caption>
               <thead>

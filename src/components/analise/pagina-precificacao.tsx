@@ -146,7 +146,7 @@ function Conteudo({ a }: { a: AnaliseProduto }) {
 
         <Card>
           <CabecalhoCard titulo="Preço atual × preço-alvo" descricao="Os mesmos indicadores calculados sobre cada preço." />
-          <div className="overflow-x-auto px-5 py-3">
+          <div className="relative overflow-x-auto px-5 py-3">
             <table className="w-full text-sm">
               <caption className="sr-only">Comparação entre preço de tabela e preço-alvo</caption>
               <thead className="text-left text-xs text-suave">

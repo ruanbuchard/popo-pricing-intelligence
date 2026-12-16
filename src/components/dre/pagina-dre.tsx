@@ -47,7 +47,7 @@ function sinal(v: string | null) {
 
 function TabelaDRE({ d }: { d: DRETexto }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
         <caption className="sr-only">DRE gerencial projetada</caption>
         <thead>
@@ -148,7 +148,7 @@ function Simulador({ a, f, projecaoId }: { a: AnaliseDRE; f: FiltrosDRE; projeca
       {s ? (
         <div className="mt-5">
           {s.erros.length ? <div className="mb-3"><Aviso tom="negativo" titulo="Simulação não calculada">{s.erros.join(" ")}</Aviso></div> : null}
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <caption className="sr-only">Cenário inicial e cenário simulado</caption>
               <thead>
@@ -211,7 +211,7 @@ function Sensibilidade({ a }: { a: AnaliseDRE }) {
           <p className="mt-1 text-sm text-suave">{a.dre.alavancagem.explicacao}</p>
           <Nota>GAO = margem de contribuição ÷ resultado operacional. {a.dre.alavancagem.premissa}</Nota>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">Resultado por cenário de sensibilidade</caption>
             <thead>
@@ -268,7 +268,7 @@ function Composicao({ a }: { a: AnaliseDRE }) {
   }
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      <div className="overflow-x-auto lg:col-span-2">
+      <div className="relative overflow-x-auto lg:col-span-2">
         <table className="w-full min-w-[480px] text-sm">
           <caption className="mb-2 text-left text-sm font-medium">Composição prevista de vendas</caption>
           <thead>
