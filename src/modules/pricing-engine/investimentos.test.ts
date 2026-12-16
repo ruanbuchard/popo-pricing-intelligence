@@ -153,3 +153,26 @@ describe("Sensibilidade e comparação", () => {
     expect(avisos.join(" ")).toContain("não é automaticamente o melhor");
   });
 });
+
+describe("F11-R03: payback com fluxos negativos depois da recuperação", () => {
+  it("mantém o primeiro momento de recuperação e alerta quando o acumulado volta a ficar negativo", () => {
+    // −10.000; +6.000; +6.000 (acumulado +2.000, recupera no 2); −5.000 (acumulado −3.000).
+    const r = analisarInvestimento(proj({ periodos: [{ beneficio: "6000", custo: "0" }, { beneficio: "6000", custo: "0" }, { beneficio: "0", custo: "5000" }] }));
+    expect(r.paybackSimples.periodo).toBe(2);
+    expect(r.avisos.some((a) => a.includes("volta a ficar negativo"))).toBe(true);
+  });
+
+  it("sem recaída, não há alerta", () => {
+    const r = analisarInvestimento(proj({}));
+    expect(r.avisos.some((a) => a.includes("volta a ficar negativo"))).toBe(false);
+  });
+
+  it("recaída que se recupera de novo continua com o primeiro payback e o alerta", () => {
+    const r = analisarInvestimento(proj({ periodos: [{ beneficio: "6000", custo: "0" }, { beneficio: "6000", custo: "0" }, { beneficio: "0", custo: "5000" }, { beneficio: "9000", custo: "0" }] }));
+    expect(r.paybackSimples.periodo).toBe(2);
+    expect(r.avisos.some((a) => a.includes("volta a ficar negativo"))).toBe(true);
+    // Fluxos não convencionais (duas trocas de sinal): nenhuma TIR única é apresentada.
+    expect(r.tir.valor).toBeNull();
+    expect(r.tir.mensagem).toContain("VPL");
+  });
+});

@@ -451,7 +451,7 @@ function evidenciasInvestimento(prefixo: string, nome: string, i: IndicadoresInv
     ev(`${prefixo}.vpl`, `${nome}: VPL à TMA informada`, i.vpl, "moeda", "estimativa"),
     ev(`${prefixo}.taxa`, `${nome}: TMA por período usada no VPL`, i.taxaPeriodo, "percentual", "premissa"),
     ev(`${prefixo}.tir`, `${nome}: TIR ${periodicidade}`, i.tir, "percentual", "estimativa"),
-    ev(`${prefixo}.tirAnual`, `${nome}: TIR anual equivalente (composta)`, i.tirAnualEquivalente, "percentual", "estimativa"),
+    ev(`${prefixo}.tirAnual`, `${nome}: TIR anual equivalente (composta; complementar, equivalência matemática e não previsão de retorno anual)`, i.tirAnualEquivalente, "percentual", "estimativa"),
   ];
   if (i.paybackDescontadoPeriodo !== null) lista.push(ev(`${prefixo}.paybackDescontado`, `${nome}: Payback descontado (${per})`, i.paybackDescontadoPeriodo, "quantidade", "estimativa"));
   return lista;
