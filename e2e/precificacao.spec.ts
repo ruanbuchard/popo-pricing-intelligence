@@ -24,7 +24,9 @@ test.describe("Gestor", () => {
     await expect(cards).toContainText("R$ 72,50");
     await expect(page.getByText("Situação do preço atual: Contribuição insuficiente para cobrir o rateio estimado")).toBeVisible();
     await expect(page.locator("dt", { hasText: "Reajuste necessário para atingir o preço-alvo" }).locator("xpath=following-sibling::dd[1]")).toContainText("17,65%");
-    await expect(page.locator("dt", { hasText: "Limite de cobertura dos custos variáveis" }).first()).toBeVisible();
+    // UX-3: nomenclatura padronizada ("Limite de cobertura dos custos variáveis" passou a "Preço de cobertura").
+    await expect(cards.getByText("Preço de cobertura", { exact: true })).toBeVisible();
+    await expect(cards).toContainText("R$ 414,21");
     await expect(page.getByText("Preço mínimo praticável")).toHaveCount(0);
 
     await page.getByRole("form", { name: "Parâmetros da análise" }).getByLabel("Base de custo").selectOption("reposicao");
@@ -33,6 +35,8 @@ test.describe("Gestor", () => {
 
     await page.getByRole("form", { name: "Parâmetros da análise" }).getByLabel("Modalidade de recebimento").selectOption("PIX");
     await page.getByRole("button", { name: "Analisar", exact: true }).click();
+    // UX-3: parâmetros ficam em seção expansível.
+    await page.getByText("Premissas e parâmetros usados").click();
     await expect(page.getByText("Taxa de recebimento (PIX) (G)")).toBeVisible();
 
     await page.getByText("Entenda o cálculo (memória de cálculo)").click();
@@ -43,7 +47,8 @@ test.describe("Gestor", () => {
   test("precificação por modalidade de recebimento: mesmo custo, preços por taxa", async ({ page }) => {
     await page.goto(`/inteligencia/precificacao?produto=${VOL60}&data=${DATA}&base=aquisicao`);
     await expect(page.getByRole("heading", { name: "Precificação por modalidade de recebimento" })).toBeVisible();
-    await expect(page.getByText("Três referências para a tomada de decisão financeira", { exact: false })).toBeVisible();
+    // UX-3: as três referências passaram para a régua de preços.
+    await expect(page.getByRole("heading", { name: "Onde está o preço atual" })).toBeVisible();
     const tabela = page.getByRole("table", { name: "Precificação por modalidade de recebimento" });
     // Valores de referência da especificação de 14/12/2026 (limite, equilíbrio operacional, preço-alvo).
     const esperado: Array<[RegExp, string, string, string]> = [

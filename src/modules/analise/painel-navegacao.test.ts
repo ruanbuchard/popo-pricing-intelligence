@@ -47,3 +47,19 @@ describe("qualidade predominante", () => {
   it("pendente nunca é escondido", () => expect(qualidadePredominante(["pendente", "pendente", "ficticia"])).toBeNull());
   it("lista vazia", () => expect(qualidadePredominante([])).toBeNull());
 });
+
+import { escolherProjecao } from "./painel-navegacao";
+
+describe("projeção da visão executiva", () => {
+  const lista = [
+    { id: "a", competencia: "2027-12-01" },
+    { id: "b", competencia: "2026-12-01" },
+    { id: "c", competencia: "2026-11-01" },
+  ];
+  it("abre a do mês corrente", () => expect(escolherProjecao(lista, "", "2026-12-16")).toEqual({ id: "b", situacao: "mes_corrente" }));
+  it("sem projeção no mês, não escolhe uma futura nem passada", () =>
+    expect(escolherProjecao(lista, "", "2026-10-05")).toEqual({ id: null, situacao: "sem_mes_corrente" }));
+  it("respeita o pedido explícito, mesmo de outro mês", () => expect(escolherProjecao(lista, "a", "2026-12-16")).toEqual({ id: "a", situacao: "pedida" }));
+  it("pedido inexistente não é trocado por outra", () => expect(escolherProjecao(lista, "zzz", "2026-12-16")).toEqual({ id: null, situacao: "nao_encontrada" }));
+  it("lista vazia", () => expect(escolherProjecao([], "", "2026-12-16")).toEqual({ id: null, situacao: "sem_projecoes" }));
+});

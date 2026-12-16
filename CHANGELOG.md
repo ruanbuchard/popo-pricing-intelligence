@@ -4,6 +4,24 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [1.0.0-rc.4] - 2026-12-16 (UX-3, somente homologação)
+
+### Adicionado
+- Precificação orientada à decisão: oito respostas no topo (quanto custa adquirir e vender, preço atual, resultado operacional estimado por unidade, preço de cobertura, equilíbrio operacional estimado, preço-alvo e reajuste para atingir a meta).
+- Régua visual de preços, que trata valores iguais, ausentes, inválidos, negativos, extremos e fora de ordem.
+- Composição do preço atual (para onde vai cada real), conferida com o resultado do motor.
+- `docs/NOMENCLATURA_FINANCEIRA.md`: definição, fórmula, base, premissas, limitações e exemplo de cada conceito, com as divergências de nome registradas.
+
+### Alterado
+- Visão executiva abre na projeção do mês corrente. Sem projeção nesse mês, mostra um estado vazio com seletor e não escolhe outra sozinha.
+- Projeção pedida inexistente não é trocada por outra no dashboard, na DRE e na rentabilidade.
+- Central de riscos: resumos visíveis, listas de baterias recolhidas.
+- "Limite de cobertura dos custos variáveis" passou a "Preço de cobertura" nas telas.
+- Parâmetros e comparação atual × alvo foram para seções expansíveis; a tabela de comparação diz que usa o preço-alvo comercial.
+
+### Inalterado
+- Motor financeiro (v1.7.0), fórmulas, banco de dados, RLS, contexto da IA e produção (v0.5.0).
+
 ## [1.0.0-rc.3] - 2026-12-16 (UX-2, somente homologação)
 
 ### Adicionado

@@ -26,7 +26,7 @@ export function TabelaModalidades({ a, titulo = "Precificação por modalidade d
               <th scope="col" className="py-1 pr-3 font-medium">Modalidade de recebimento</th>
               <th scope="col" className="py-1 pr-3 text-right font-medium">Parcelas</th>
               <th scope="col" className="py-1 pr-3 text-right font-medium">Taxa efetiva</th>
-              <th scope="col" className="py-1 pr-3 text-right font-medium">Limite de cobertura dos custos variáveis</th>
+              <th scope="col" className="py-1 pr-3 text-right font-medium">Preço de cobertura</th>
               <th scope="col" className="py-1 pr-3 text-right font-medium">Equilíbrio operacional estimado</th>
               <th scope="col" className="py-1 pr-3 text-right font-medium">Preço-alvo</th>
               <th scope="col" className="py-1 pr-3 text-right font-medium">Diferença do preço-alvo para a referência</th>
@@ -57,7 +57,7 @@ export function TabelaModalidades({ a, titulo = "Precificação por modalidade d
         <div className="mt-3 space-y-1">
           <Nota>A diferença do preço-alvo não indica rentabilidade melhor ou pior: só mostra quanto o preço precisa variar para manter a mesma meta naquela modalidade.</Nota>
           <Nota>A taxa de recebimento é despesa financeira sobre a venda. Ela não altera o custo de aquisição da mercadoria, que é o mesmo em todas as linhas.</Nota>
-          <Nota>Limites arredondados para cima ao centavo. O limite de cobertura dos custos variáveis não é preço sustentável: nele nada sobra para as despesas fixas.</Nota>
+          <Nota>Preços arredondados para cima ao centavo. O preço de cobertura só cobre custo e despesas variáveis: não é preço sustentável, porque nada sobra para as despesas fixas. O equilíbrio operacional estimado é o menor preço com resultado operacional zero na modalidade.</Nota>
           <Nota>Taxas fictícias. A taxa efetiva já inclui a antecipação, quando houver (H-01). O PIX não é presumido gratuito na operação real: o 0% é só da demonstração.</Nota>
         </div>
       </div>

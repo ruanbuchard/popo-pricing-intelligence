@@ -3,7 +3,7 @@ import { type DestinoAnalise, hrefAnalise } from "@/modules/analise/contexto-nav
 import type { ReactNode } from "react";
 import { AvisoFicticio } from "@/components/app/aviso-ficticio";
 import { CabecalhoPagina } from "@/components/app/pagina";
-import { Aviso, Nota, TOM_CLASSIFICACAO } from "@/components/analise/blocos";
+import { Aviso, AvisoExpansivel, Nota, TOM_CLASSIFICACAO } from "@/components/analise/blocos";
 import { AUSENTE, ROTULO_BASE, dataBR, moeda, percentual } from "@/components/analise/formato";
 import { Botao } from "@/components/ui/botao";
 import { Rotulo, Selecao, Entrada } from "@/components/ui/campo";
@@ -390,21 +390,21 @@ function CentralRiscos({ p }: { p: DashboardConsolidado }) {
         ))}
         <section aria-labelledby="situacoes-exclusivas">
           <h3 id="situacoes-exclusivas" className="mb-2 text-sm font-semibold">Situações exclusivas ({p.produtos.length} baterias)</h3>
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <ul className="grid gap-2 lg:grid-cols-2">
             {situacoes.map((s) => (
               <li key={s.c}>
-                <Aviso tom={s.tom} titulo={`${s.titulo} (${s.produtos.length})`} papel="note">
-                  {CLASSIFICACOES[s.c].explicacao}
+                <AvisoExpansivel tom={s.tom} titulo={`${s.titulo} (${s.produtos.length})`}>
+                  <p>{CLASSIFICACOES[s.c].explicacao}</p>
                   {s.produtos.length ? (
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span>Baterias:</span>
                       {s.produtos.map((x) => (
-                        <Link key={x.id} href={hrefPrecificacao(p, x.id)} className="font-semibold underline underline-offset-2">{x.codigo}</Link>
+                        <Link key={x.id} href={hrefPrecificacao(p, x.id)} className="font-semibold text-primaria underline underline-offset-2">{x.codigo}</Link>
                       ))}
-                      <Link href={`${hrefCom(p, { filtro: `situacao_${s.c}` })}#ranking`} className="ml-auto font-medium underline underline-offset-2">Ver no ranking</Link>
-                    </span>
+                      <Link href={`${hrefCom(p, { filtro: `situacao_${s.c}` })}#ranking`} className="ml-auto font-medium text-primaria underline underline-offset-2">Ver no ranking</Link>
+                    </p>
                   ) : null}
-                </Aviso>
+                </AvisoExpansivel>
               </li>
             ))}
           </ul>
