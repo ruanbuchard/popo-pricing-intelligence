@@ -82,10 +82,17 @@ test.describe("Dashboard UX-3 (ajustes)", () => {
 
   test("visão executiva não abre projeção de outro mês sozinha", async ({ page }) => {
     await page.goto("/?aba=executiva");
-    // Os dados fictícios não têm projeção para o mês corrente.
-    await expect(page.getByRole("heading", { name: /^Sem projeção para/ })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Indicadores da projeção" })).toHaveCount(0);
-    await expect(page.getByLabel("Projeção de resultado")).toHaveValue("");
+    // Os dados fictícios só têm projeções de 2027: fora desse ano, nada é aberto sozinho;
+    // em 2027, abre exatamente a projeção do mês corrente.
+    const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const mes = `${String(agora.getMonth() + 1).padStart(2, "0")}/${agora.getFullYear()}`;
+    if (agora.getFullYear() !== 2027) {
+      await expect(page.getByRole("heading", { name: `Sem projeção para ${mes}` })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Indicadores da projeção" })).toHaveCount(0);
+      await expect(page.getByLabel("Projeção de resultado")).toHaveValue("");
+    } else {
+      await expect(page.getByText(new RegExp(`projeção para ${mes}: não é resultado realizado`))).toBeVisible();
+    }
   });
 
   test("DRE com projeção inexistente: aviso e escolha consciente, sem troca", async ({ page }) => {
