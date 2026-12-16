@@ -18,6 +18,11 @@ import { CabecalhoPainel, ConteudoPainel, FiltrosDashboard } from "@/components/
 import { carregarDashboard, lerFiltrosPainel } from "@/modules/analise/painel";
 import { AnaliseIA } from "@/components/ia/analise-ia";
 import { estadoIA } from "@/modules/ia/config";
+import { Abas } from "@/components/ui/abas";
+import { VisaoExecutiva } from "@/components/painel/visao-executiva";
+import { lerAba, lerFiltroRanking } from "@/modules/analise/painel-navegacao";
+import { analisarProjecaoDRE, lerFiltrosDRE } from "@/modules/analise/resultado";
+import { analisarRentabilidade } from "@/modules/analise/rentabilidade";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -62,7 +67,51 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
   const supabase = await createSupabaseServerClient();
   const ia = estadoIA();
   const hoje = hojeSP();
-  const filtros = lerFiltrosPainel(await searchParams, hoje);
+  const busca = await searchParams;
+  const aba = lerAba(busca);
+  const abas = (
+    <Abas
+      rotulo="Visões do dashboard"
+      itens={[
+        { href: "/?aba=executiva", texto: "Visão executiva", ativa: aba === "executiva" },
+        { href: "/?aba=custos", texto: "Custos e precificação", ativa: aba === "custos" },
+      ]}
+    />
+  );
+
+  if (aba === "executiva") {
+    const fDRE = lerFiltrosDRE(busca);
+    let dados: { projecoes: Awaited<ReturnType<typeof analisarProjecaoDRE>>["projecoes"]; analise: Awaited<ReturnType<typeof analisarProjecaoDRE>>["analise"]; rent: Awaited<ReturnType<typeof analisarRentabilidade>>["analise"] } | null = null;
+    let erroExecutivo: string | null = null;
+    try {
+      const { projecoes, analise } = await analisarProjecaoDRE(supabase, { ...fDRE, ajustes: {} });
+      // Retorno só da MESMA projeção (id explícito): nunca de outro mês ou cenário.
+      const rent = analise ? (await analisarRentabilidade(supabase, analise.projecao.id)).analise : null;
+      dados = { projecoes, analise, rent };
+    } catch (e) {
+      erroExecutivo = mensagemErroSegura("dashboard-executivo", e);
+    }
+    const conteudo = dados ? (
+      <VisaoExecutiva
+        projecoes={dados.projecoes}
+        analise={dados.analise}
+        rentabilidade={dados.rent}
+        projecaoNaoEncontrada={Boolean(fDRE.projecao) && dados.analise !== null && dados.analise.projecao.id !== fDRE.projecao}
+      />
+    ) : (
+      <Aviso tom="negativo" titulo="Não foi possível montar a visão executiva">{erroExecutivo}</Aviso>
+    );
+    return (
+      <>
+        <CabecalhoPainel />
+        {abas}
+        {conteudo}
+      </>
+    );
+  }
+
+  const filtros = lerFiltrosPainel(busca, hoje);
+  const filtroRanking = lerFiltroRanking(busca);
   let painel: Awaited<ReturnType<typeof carregarDashboard>> | null = null;
   let erroPainel: string | null = null;
   try {
@@ -108,6 +157,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
   return (
     <>
       <CabecalhoPainel />
+      {abas}
       {filtros.erros.map((e) => (
         <div key={e} className="mb-4"><Aviso tom="atencao" titulo={e} papel="note" /></div>
       ))}
@@ -117,6 +167,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
           <ConteudoPainel
             p={painel.painel}
             tecnico={usuario.papel === "admin"}
+            filtro={filtroRanking}
             analista={
               <AnaliseIA
                 tipo="catalogo"

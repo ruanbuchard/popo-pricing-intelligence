@@ -19,7 +19,8 @@ test.describe("Dashboard (Gestor)", () => {
     await expect(cards.getByText("Reajuste médio necessário (abaixo do preço-alvo)").locator("..")).toContainText("15,80%");
     await expect(cards).toContainText("Média simples de 9 produto(s)");
     await expect(page.getByText("Os cards não são categorias exclusivas", { exact: false })).toBeVisible();
-    for (const t of ["Preço atual × preço-alvo", "Margem de contribuição por produto", "Impacto dos descontos", "Distribuição da situação financeira"]) {
+    // UX-2 (M-08): o gráfico de distribuição saiu; as mesmas situações exclusivas estão na Central de riscos.
+    for (const t of ["Preço atual × preço-alvo", "Margem de contribuição por produto", "Impacto dos descontos"]) {
       await expect(page.getByRole("heading", { name: t })).toBeVisible();
     }
     await expect(page.getByText(/Dados insuficientes \(fora do gráfico\): .*TEN-100/)).toBeVisible();
@@ -62,6 +63,8 @@ test.describe("Dashboard (Gestor)", () => {
 
   test("filtros: PIX e motocicleta mudam cards e ranking", async ({ page }) => {
     await page.goto(`/?data=${DATA}`);
+    // UX-2 (M-05): o formulário fica em "Alterar filtros", na barra de contexto.
+    await page.getByText("Alterar filtros").click();
     await page.getByRole("form", { name: "Filtros do dashboard" }).getByLabel("Modalidade de recebimento").selectOption("PIX");
     await page.getByRole("form", { name: "Filtros do dashboard" }).getByLabel("Categoria").selectOption("motocicleta");
     await page.getByRole("button", { name: "Aplicar filtros" }).click();

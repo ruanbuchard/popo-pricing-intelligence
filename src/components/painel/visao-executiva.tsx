@@ -1,0 +1,147 @@
+import { CalendarRange } from "lucide-react";
+import Link from "next/link";
+import { Aviso, CartaoIndicador } from "@/components/analise/blocos";
+import { dataBR, moeda, percentual } from "@/components/analise/formato";
+import { classesBotao } from "@/components/ui/botao";
+import { Rotulo, Selecao } from "@/components/ui/campo";
+import { Card } from "@/components/ui/card";
+import type { ProjecaoResumo } from "@/modules/dados/projecoes";
+import type { AnaliseDRE } from "@/modules/analise/resultado";
+import type { AnaliseRentabilidade } from "@/modules/analise/rentabilidade";
+
+const mes = (competencia: string) => dataBR(competencia).slice(3);
+
+/**
+ * UX-2 (6.1): visão executiva de UMA projeção escolhida. Todos os números vêm da DRE
+ * gerencial (motor determinístico); o retorno só aparece com capital do mesmo mês e segmento.
+ */
+export function VisaoExecutiva({
+  projecoes,
+  analise: a,
+  rentabilidade: r,
+  projecaoNaoEncontrada,
+}: {
+  projecoes: ProjecaoResumo[];
+  analise: AnaliseDRE | null;
+  rentabilidade: AnaliseRentabilidade | null;
+  projecaoNaoEncontrada: boolean;
+}) {
+  if (projecoes.length === 0 || !a) {
+    return (
+      <Card className="flex flex-col items-start gap-3 p-6">
+        <CalendarRange className="size-6 text-suave" aria-hidden />
+        <h2 className="text-base font-semibold">Nenhuma projeção de resultado cadastrada</h2>
+        <p className="max-w-2xl text-sm text-suave">
+          A visão executiva mostra faturamento, margens, ponto de equilíbrio e margem de segurança de uma projeção mensal. Cadastre uma projeção na DRE gerencial para ver estes indicadores. Enquanto isso, a aba Custos e precificação continua disponível.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/inteligencia/dre#cadastro-projecoes" className={classesBotao("primario")}>Cadastrar projeção</Link>
+          <Link href="/?aba=custos" className={classesBotao("secundario")}>Ver custos e precificação</Link>
+        </div>
+      </Card>
+    );
+  }
+
+  const i = a.dre.indicadores;
+  const dre = `/inteligencia/dre?projecao=${a.projecao.id}`;
+  const retornoDisponivel = r !== null && r.projecao.id === a.projecao.id && r.retornoOperacional !== null;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <Card className="p-4">
+        <form method="get" action="/" className="flex flex-wrap items-end gap-3" aria-label="Escolha da projeção">
+          <input type="hidden" name="aba" value="executiva" />
+          <div className="min-w-64 flex-1 sm:flex-none">
+            <Rotulo htmlFor="painel-projecao">Projeção de resultado</Rotulo>
+            <Selecao id="painel-projecao" name="projecao" defaultValue={a.projecao.id}>
+              {projecoes.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {mes(p.competencia)} · {p.codigo} · {p.nome}
+                </option>
+              ))}
+            </Selecao>
+          </div>
+          <button type="submit" className={classesBotao("secundario")}>Ver projeção</button>
+          <p className="basis-full text-xs text-suave">
+            Uma projeção por vez: os números não misturam meses, segmentos nem cenários diferentes.
+          </p>
+        </form>
+      </Card>
+
+      {projecaoNaoEncontrada ? (
+        <Aviso tom="atencao" titulo="Projeção do endereço não encontrada">
+          A projeção pedida não existe, foi arquivada ou você não tem acesso a ela. Mostramos a mais recente, {a.projecao.codigo}.
+        </Aviso>
+      ) : null}
+
+      <Aviso tom="neutro" titulo={`${a.projecao.nome} · projeção para ${mes(a.projecao.competencia)}: não é resultado realizado`} papel="note">
+        Números calculados pela DRE gerencial a partir da projeção cadastrada. Lucro líquido não é apresentado.
+      </Aviso>
+      {a.dre.erros.length ? <Aviso tom="negativo" titulo="Projeção com dados inválidos">{a.dre.erros.join(" ")}</Aviso> : null}
+
+      <section aria-label="Indicadores da projeção" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <CartaoIndicador titulo="Faturamento projetado" valor={moeda(i.faturamento.valor)} ajuda="Receita bruta menos descontos previstos." qualidade={i.faturamento.qualidade} href={`${dre}#dre`} acao="Ver na DRE" />
+        <CartaoIndicador
+          titulo="Margem de contribuição"
+          valor={moeda(i.margemContribuicao.valor)}
+          destaque={`${percentual(i.margemContribuicaoPercentual.valor)} do faturamento`}
+          ajuda="Faturamento menos tributos, CMV, despesas variáveis e taxas de recebimento."
+          qualidade={i.margemContribuicao.qualidade}
+          href={`${dre}#dre`}
+          acao="Ver na DRE"
+        />
+        <CartaoIndicador
+          titulo="Resultado operacional projetado"
+          valor={moeda(i.resultadoOperacional.valor)}
+          ajuda="Margem de contribuição menos despesas fixas do segmento. Não é lucro líquido."
+          qualidade={i.resultadoOperacional.qualidade}
+          href={`${dre}#dre`}
+          acao="Ver na DRE"
+        />
+        <CartaoIndicador
+          titulo="Margem operacional"
+          valor={percentual(i.margemOperacional.valor)}
+          ajuda="Resultado operacional ÷ faturamento projetado."
+          qualidade={i.margemOperacional.qualidade}
+          href={`${dre}#dre`}
+          acao="Ver na DRE"
+        />
+        <CartaoIndicador
+          titulo="Ponto de equilíbrio mensal"
+          valor={moeda(i.pontoEquilibrio.valor)}
+          ajuda={i.pontoEquilibrio.motivo ?? "Faturamento em que o resultado operacional é zero, mantida a composição de vendas."}
+          qualidade={i.pontoEquilibrio.qualidade}
+          href={`${dre}#sensibilidade`}
+          acao="Ver sensibilidade"
+        />
+        <CartaoIndicador
+          titulo="Margem de segurança"
+          valor={percentual(i.margemSegurancaPercentual.valor)}
+          destaque={`Folga sobre o equilíbrio: ${moeda(i.margemSeguranca.valor)}`}
+          ajuda={i.margemSeguranca.motivo ?? "Quanto o faturamento pode cair antes do prejuízo operacional. Não é garantia."}
+          qualidade={i.margemSegurancaPercentual.qualidade}
+          href={`${dre}#sensibilidade`}
+          acao="Ver sensibilidade"
+        />
+      </section>
+
+      {retornoDisponivel ? (
+        <section aria-label="Retorno sobre o capital informado" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <CartaoIndicador
+            titulo="Retorno operacional sobre o capital (mês)"
+            valor={percentual(r.retornoOperacional)}
+            destaque={`Capital considerado: ${moeda(r.capitalBase.valor)}`}
+            ajuda={`${r.capitalBase.descricao} Mesmo mês e segmento da projeção.`}
+            href={`/inteligencia/rentabilidade?projecao=${a.projecao.id}`}
+            acao="Ver rentabilidade"
+          />
+        </section>
+      ) : (
+        <p className="text-sm text-suave">
+          Retorno sobre o capital não exibido: não há capital operacional informado para {mes(a.projecao.competencia)} no segmento de baterias.{" "}
+          <Link href={`/inteligencia/rentabilidade?projecao=${a.projecao.id}#capital`} className="text-primaria underline underline-offset-2">Informar capital</Link>
+        </p>
+      )}
+    </div>
+  );
+}

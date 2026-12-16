@@ -4,6 +4,23 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [1.0.0-rc.3] - 2026-12-16 (UX-2, somente homologação)
+
+### Adicionado
+- Dashboard em duas abas: **Visão executiva** (indicadores oficiais da DRE de uma projeção escolhida; retorno sobre o capital só com capital do mesmo mês e segmento; estado vazio orientativo) e **Custos e precificação**.
+- KPIs como atalhos: cada indicador leva ao ranking filtrado exatamente nas baterias contadas (`filtro=`), com "Mostrar todas".
+- Central de riscos e oportunidades separando situações exclusivas (com links por bateria) de indicadores que se sobrepõem.
+- Barra de contexto com o recorte da análise e "Alterar filtros".
+- Popô Design System: componentes `Kpi`, `Abas` e `BarraContexto`; documentação em `docs/DESIGN_SYSTEM.md`.
+
+### Alterado
+- Selos de qualidade repetidos consolidados em "qualidade predominante"; linhas diferentes e Pendente continuam com selo, e leitores de tela recebem a qualidade de cada item.
+- Gráfico de distribuição removido: as mesmas situações estão na Central de riscos.
+- Links antigos do dashboard com filtros de custos continuam abrindo a aba de custos.
+
+### Inalterado
+- Motor financeiro, metodologia, banco de dados, RLS, integração com a IA e produção (v0.5.0).
+
 ## [1.0.0-rc.2] - 2026-12-16 (UX-1, somente homologação)
 
 Primeira onda da auditoria Enterprise UX (`AUDITORIA_ENTERPRISE_UX.md`). Só interface: nenhuma fórmula, migration, política RLS, fluxo de CI/CD ou integração com a OpenAI foi alterada.
