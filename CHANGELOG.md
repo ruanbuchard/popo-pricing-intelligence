@@ -4,6 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [0.12.0] - 2026-12-16 (somente homologação)
+
+### Fase 12.1: preparação para implantação empresarial
+
+- **Ajustes da Fase 11:** limitações da TIR documentadas e "use o VPL" quando a TIR não é confiável (F11-R01); taxas anuais apresentadas só como complementares, "não é previsão" (F11-R02); testes específicos da recaída do Payback (F11-R03); contagem real dos testes de interface (F11-R04); revisão das migrations pendentes desde a v0.5.0 (F11-R05); roteiro de validação do PO (F11-R06).
+- **Modelo Excel único** (Administração > Importação > Baixar modelo): abas Instruções e Campos, 9 abas importáveis e 5 só de coleta, exemplos fictícios identificados, sem macros.
+- **Central de importação** (`/administracao/importacao`): validação da estrutura e de cada linha no servidor, prévia sem gravação, novos x existentes x erros, duplicidades no arquivo, confirmação explícita, gravação transacional, auditoria e histórico.
+- **Segurança:** só Administrador e Gestor; só `.xlsx` até 2 MB e 1.000 linhas; macros, DOCTYPE e fórmulas recusados; proteção contra arquivo-bomba; idempotência por hash do arquivo e por chave natural; vigências nunca sobrescritas.
+- **Banco:** migration aditiva `20261218100000_fase12_central_importacao.sql` (tabela `importacoes`, coluna opcional `importacao_id` em 9 cadastros, função `confirmar_importacao`) com RLS e 14 testes pgTAP.
+- **Dependências:** `fflate` 0.8.4 e `fast-xml-parser` 5.12.1 (exceljs descartado por vulnerabilidades).
+- **Documentação:** plano de implantação, inventário de dados, guias de coleta e de importação, checklists contábil e de homologação, plano de migração da produção, segurança da IA com dados reais.
+- Produção continua na v0.5.0. Fases 12.2 a 12.5 não iniciadas. Nenhum dado real usado.
+
 ## [0.11.0] - 2026-12-16 (somente homologação)
 
 ### Fase 11: rentabilidade, ROI e investimentos

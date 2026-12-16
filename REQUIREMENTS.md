@@ -124,3 +124,19 @@ Registrados agora e implementados na Fase 05. A fase só é aceita com todos ele
 - Categorias diferentes podem ter regras vigentes ao mesmo tempo.
 - Testes pgTAP para sobreposição, concorrência e categorias distintas.
 
+## Fase 12.1: requisitos de importação
+
+| # | Requisito | Situação |
+| --- | --- | --- |
+| RI-01 | Modelo Excel padronizado, com instruções, campos obrigatórios e exemplos fictícios | Implementado e testado |
+| RI-02 | Upload não grava cadastros; só gera prévia | Implementado e testado |
+| RI-03 | Validação de estrutura e de cada linha no servidor (tipos, valores, datas, vigências, relacionamentos) | Implementado e testado |
+| RI-04 | Ausência nunca vira zero; qualidade do dado preservada | Implementado e testado |
+| RI-05 | Duplicidades no arquivo e registros existentes identificados | Implementado e testado |
+| RI-06 | Confirmação explícita, gravação transacional e auditoria | Implementado e testado |
+| RI-07 | Importação repetida não duplica registros | Implementado e testado |
+| RI-08 | Vigências e histórico nunca sobrescritos | Implementado e testado |
+| RI-09 | Acesso só de Administrador e Gestor (servidor e RLS) | Implementado e testado |
+| RI-10 | Limites de tamanho e linhas; macros e fórmulas recusadas | Implementado e testado |
+| RI-11 | Importação de projeções, composição, capital, investimentos e taxas | Planejado (abas só de coleta) |
+| RI-12 | Importação de dados reais | Depende da Fase 12.4 e de autorização |

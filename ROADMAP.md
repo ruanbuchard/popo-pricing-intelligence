@@ -52,6 +52,18 @@ Produção continua na v0.5.0. A Fase 11 (ROI, payback, rentabilidade sobre o ca
 
 Produção continua na v0.5.0. A Fase 12 (implantação com dados reais) depende de nova aprovação.
 
+## Fase 12: preparação, validação e implantação empresarial
+
+| Incremento | Situação |
+| --- | --- |
+| 12.1 Preparação para implantação (ajustes F11-R01 a R06, inventário, modelo Excel, central de importação, planos) | Implementado e testado; publicado em homologação (v0.12.0) com dados fictícios |
+| 12.2 Levantamento empresarial | Não iniciado; depende do PO |
+| 12.3 Validação financeira e contábil | Não iniciado; depende da contabilidade |
+| 12.4 Importação controlada de dados validados | Não iniciado; exige autorização |
+| 12.5 Implantação assistida em produção | Não iniciado; exige autorização específica |
+
+Produção continua na v0.5.0. A v1.0.0 não é declarada nesta fase. Plano completo em [docs/PLANO_IMPLANTACAO.md](docs/PLANO_IMPLANTACAO.md).
+
 ## Product Backlog (realinhamento de 15/12/2026)
 
 | Prioridade | Item | Fase prevista | Situação |

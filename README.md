@@ -39,7 +39,7 @@ Dar ao gestor, para cada bateria, o preço que cobre os custos, o preço que ati
 | ROI e investimentos (v0.11.0) | Projetos com fluxo de caixa incremental: ROI, payback simples e descontado, VPL, TIR, comparação de projetos e sensibilidade |
 | Analista IA | Diagnóstico do catálogo, de um produto, de uma simulação, da DRE projetada, da rentabilidade ou de investimentos, com perguntas rápidas ou personalizadas |
 | Cadastros | Baterias, fornecedores, histórico de custos (consolidado ou com custo efetivo detalhado), tributos, despesas variáveis (percentuais, em reais por unidade e financeiras), despesas fixas e faturamento, metas de rentabilidade, todos com vigência e qualidade do dado |
-| Administração | Perfis (Administrador, Gestor, Vendedor restrito) e trilha de auditoria |
+| Administração | Perfis (Administrador, Gestor, Vendedor restrito), trilha de auditoria e central de importação controlada por planilha Excel (v0.12.0: prévia, validação, duplicidades, confirmação explícita) |
 
 Cada dado tem uma qualidade (confirmada, estimada, pendente, fictícia). Dado ausente nunca vira zero: o produto aparece como pendente e nenhum preço é apresentado como definitivo.
 
@@ -103,7 +103,7 @@ Mais em [SECURITY.md](SECURITY.md).
 | Integração | Vitest + Supabase local | Carregamento de dados reais do banco local e montagem do contexto da IA |
 | Banco | pgTAP | RLS, perfis, vigências, proteção do último administrador |
 | Interface | Playwright | Fluxos de login, cadastros, precificação, simulador, dashboard e analista (IA simulada) |
-| Avaliação de IA | Vitest + OpenAI | 8 casos reais em homologação, disparados manualmente |
+| Avaliação de IA | Vitest + OpenAI | 21 casos reais em homologação, disparados manualmente |
 
 Quantidade de testes é um indicador, não a medida da qualidade: os números de cada versão estão nos relatórios de fase.
 
@@ -146,7 +146,8 @@ As capturas são do ambiente local com IA simulada. O roteiro completo de 18 flu
 | 09 — Homologação final do MVP | Concluída: MVP demonstrável v0.9.0 em homologação (pré-release) |
 | 10 — DRE gerencial e lucratividade | Concluída em homologação (v0.10.0) |
 | 11 — Rentabilidade, ROI e investimentos | Concluída em homologação (v0.11.0) |
-| 12 — Implantação empresarial com dados reais | Planejada |
+| 12.1 — Preparação para implantação (importação, inventário, planos) | Concluída em homologação (v0.12.0), só com dados fictícios |
+| 12.2 a 12.5 — Levantamento, validação contábil, importação real e implantação | Planejadas; dependem de autorização específica |
 
 A v1.0.0 só será declarada depois da implantação com dados reais. Detalhes em [ROADMAP.md](ROADMAP.md).
 
