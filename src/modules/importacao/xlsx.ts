@@ -6,6 +6,13 @@
  * arquivo; DOCTYPE/ENTITY recusam o XML (proteção contra expansão de entidades);
  * células com fórmula são marcadas e recusadas na validação, nunca calculadas.
  * Números vêm como texto decimal exatamente como gravados no arquivo.
+ *
+ * Referências de caractere: editores diferentes serializam o mesmo texto de
+ * jeitos diferentes. O Excel e o nosso gerador gravam `Código` em UTF-8; o
+ * openpyxl grava `C&#243;digo`. As duas formas são XML válido com o mesmo
+ * texto, então o leitor decodifica as cinco entidades do XML e as referências
+ * numéricas decimais e hexadecimais (em textos e atributos), numa única
+ * passagem, sem tocar no conteúdo de CDATA.
  */
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { XMLParser } from "fast-xml-parser";
@@ -24,14 +31,42 @@ export type LeituraPlanilha =
   | { ok: true; abas: string[]; linhas: Array<Array<Celula | null>> }
   | { ok: false; erro: string };
 
+const CDATA = "__cdata";
+const ENTIDADES_XML: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/** Caractere permitido pelo XML 1.0 (sem NUL, controles e metades de surrogate). */
+function caractereXmlValido(cp: number): boolean {
+  return cp === 0x9 || cp === 0xa || cp === 0xd || (cp >= 0x20 && cp <= 0xd7ff) || (cp >= 0xe000 && cp <= 0xfffd) || (cp >= 0x10000 && cp <= 0x10ffff);
+}
+
+/**
+ * Decodifica `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`, `&#NNN;` e `&#xHHH;`
+ * numa só passagem (`&amp;#243;` vira o texto `&#243;`, não `ó`). Referência
+ * desconhecida ou para caractere proibido fica como está, para que a validação
+ * do cabeçalho a recuse de forma visível em vez de aceitar um texto adulterado.
+ */
+export function decodificarEntidades(texto: string): string {
+  if (!texto.includes("&")) return texto;
+  return texto.replace(/&(?:#(\d{1,7})|#x([0-9a-fA-F]{1,6})|(amp|lt|gt|quot|apos));/g, (bruto, dec?: string, hex?: string, nome?: string) => {
+    if (nome) return ENTIDADES_XML[nome]!;
+    const cp = dec !== undefined ? Number.parseInt(dec, 10) : Number.parseInt(hex!, 16);
+    return caractereXmlValido(cp) ? String.fromCodePoint(cp) : bruto;
+  });
+}
+
 const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: "",
   parseTagValue: false,
   parseAttributeValue: false,
   trimValues: false,
-  processEntities: true,
+  // A decodificação fica a cargo de decodificarEntidades (abaixo): a da
+  // biblioteca, nesta configuração, ignora referências numéricas (&#243;).
+  processEntities: false,
   htmlEntities: false,
+  cdataPropName: CDATA,
+  tagValueProcessor: (_nome: string, valor: string) => decodificarEntidades(valor),
+  attributeValueProcessor: (_nome: string, valor: string) => decodificarEntidades(valor),
   isArray: (nome) => ["sheet", "si", "r", "row", "c", "numFmt", "xf", "Relationship"].includes(nome),
 });
 
@@ -48,7 +83,11 @@ type No = any;
 function textoDe(no: No): string {
   if (no === undefined || no === null) return "";
   if (typeof no === "string") return no;
-  if (typeof no === "object" && "#text" in no) return String(no["#text"]);
+  if (typeof no === "object") {
+    // CDATA (raro em .xlsx) é texto literal: entra sem decodificar entidades.
+    const cdata: unknown[] = no[CDATA] === undefined ? [] : [no[CDATA]].flat();
+    return ("#text" in no ? String(no["#text"]) : "") + cdata.map((x) => textoDe(x)).join("");
+  }
   return "";
 }
 

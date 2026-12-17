@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [1.0.0-rc.5] - 2026-12-17 (correção QA-01, somente homologação)
+
+### Corrigido
+- Importação: planilha do modelo salva pelo openpyxl (e outros editores que gravam acentos como referência numérica, `C&#243;digo`) era recusada com "Faltam colunas obrigatórias do modelo: Código". O leitor agora decodifica as entidades do XML e as referências numéricas decimais e hexadecimais em textos, textos compartilhados, texto rico e nomes de abas, numa única passagem e sem tocar em CDATA. A validação dos cabeçalhos não mudou: nome errado ou referência inválida continuam recusados.
+
+### Adicionado
+- Testes de regressão com o modelo oficial salvo pelo openpyxl e pelo LibreOffice, cabeçalho acentuado com asterisco e casos de entidade inválida.
+
+### Inalterado
+- Motor financeiro, metodologia, banco de dados, RLS, permissões, IA e produção (v0.5.0).
+
 ## [1.0.0-rc.4] - 2026-12-16 (UX-3, somente homologação)
 
 ### Adicionado
