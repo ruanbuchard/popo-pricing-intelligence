@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Botao, classesBotao } from "@/components/ui/botao";
 import { AreaTexto, Entrada, Rotulo, Selecao } from "@/components/ui/campo";
+import { EntradaData } from "@/components/ui/entrada-data";
 import { salvarCapital, salvarInvestimento, type EstadoForm } from "@/modules/rentabilidade/acoes";
 import { CAMPOS_CAPITAL, CATEGORIAS, MOMENTOS } from "@/modules/rentabilidade/campos";
 
@@ -21,16 +22,26 @@ function Campo(p: { prefixo: string; nome: string; rotulo: string; v: V; e: V; t
   return (
     <div>
       <Rotulo htmlFor={id} obrigatorio={p.obrigatorio}>{p.rotulo}</Rotulo>
-      <Entrada
-        id={id}
-        name={p.nome}
-        type={p.tipo ?? "text"}
-        defaultValue={p.v[p.nome] ?? ""}
-        inputMode={p.decimal ? "decimal" : undefined}
-        autoComplete="off"
-        aria-invalid={p.e[p.nome] ? true : undefined}
-        aria-describedby={p.e[p.nome] || p.ajuda ? `${id}-ajuda` : undefined}
-      />
+      {p.tipo === "date" ? (
+        <EntradaData
+          id={id}
+          name={p.nome}
+          defaultValue={p.v[p.nome] ?? ""}
+          aria-invalid={p.e[p.nome] ? true : undefined}
+          aria-describedby={p.e[p.nome] || p.ajuda ? `${id}-ajuda` : undefined}
+        />
+      ) : (
+        <Entrada
+          id={id}
+          name={p.nome}
+          type={p.tipo ?? "text"}
+          defaultValue={p.v[p.nome] ?? ""}
+          inputMode={p.decimal ? "decimal" : undefined}
+          autoComplete="off"
+          aria-invalid={p.e[p.nome] ? true : undefined}
+          aria-describedby={p.e[p.nome] || p.ajuda ? `${id}-ajuda` : undefined}
+        />
+      )}
       {p.e[p.nome] ? (
         <p id={`${id}-ajuda`} className="mt-1 text-xs text-negativo">{p.e[p.nome]}</p>
       ) : p.ajuda ? (

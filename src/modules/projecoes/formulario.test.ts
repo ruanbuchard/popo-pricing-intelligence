@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerDuplicacao, lerFormularioProjecao } from "./formulario";
+import { lerDuplicacao, lerFormularioProjecao, somarParticipacoes } from "./formulario";
 
 const P1 = "00000000-0000-0000-0000-0000000000a1";
 const P2 = "00000000-0000-0000-0000-0000000000a2";
@@ -54,6 +54,29 @@ describe("F10-R01: formulário de projeções", () => {
     const r = lerFormularioProjecao(fd({ ...base, modo: "composicao", codigo: "MIX-T", competencia: "2027-03", [`q_${P1}`]: "10", m_PIX: "60", m_DEBITO: "30" }), [P1], ["PIX", "DEBITO"]);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.erros.modalidades).toContain("90%");
+  });
+
+  it("QA-02: 0% vale como modalidade não participante e não é gravado; negativo e acima de 100% são recusados", () => {
+    const r = lerFormularioProjecao(fd({ ...base, modo: "composicao", codigo: "MIX-T", competencia: "2027-03", [`q_${P1}`]: "10", m_PIX: "100", m_DEBITO: "0", "m_CREDITO-3X": "0,00" }), [P1], ["PIX", "DEBITO", "CREDITO-3X"]);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.dados.modalidades).toEqual([{ condicao_codigo: "PIX", participacao: "1" }]);
+    const so0 = lerFormularioProjecao(fd({ ...base, modo: "composicao", codigo: "MIX-T", competencia: "2027-03", [`q_${P1}`]: "10", m_PIX: "0" }), [P1], ["PIX"]);
+    expect(so0.ok).toBe(false);
+    if (!so0.ok) expect(so0.erros.modalidades).toContain("pelo menos uma");
+    const neg = lerFormularioProjecao(fd({ ...base, modo: "composicao", codigo: "MIX-T", competencia: "2027-03", [`q_${P1}`]: "10", m_PIX: "110", m_DEBITO: "-10" }), [P1], ["PIX", "DEBITO"]);
+    expect(neg.ok).toBe(false);
+    if (!neg.ok) {
+      expect(neg.erros.m_PIX).toContain("0% a 100%");
+      expect(neg.erros.m_DEBITO).toContain("0% a 100%");
+    }
+  });
+
+  it("QA-02: soma em tempo real das participações (em branco e 0 não contam; valor ilegível devolve null)", () => {
+    expect(somarParticipacoes(["60", "", "0", "40"])).toEqual({ total: "100", faltam: "0", completa: true });
+    expect(somarParticipacoes(["33,33", "33,33", "33,33"])).toEqual({ total: "99.99", faltam: "0.01", completa: false });
+    expect(somarParticipacoes(["", ""])).toEqual({ total: "0", faltam: "100", completa: false });
+    expect(somarParticipacoes(["12.5"])).toBeNull();
+    expect(somarParticipacoes(["70", "50"])).toEqual({ total: "120", faltam: "-20", completa: false });
   });
 
   it("aceita participações decimais que somam exatamente 100%", () => {

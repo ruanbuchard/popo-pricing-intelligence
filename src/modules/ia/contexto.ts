@@ -57,6 +57,9 @@ function exibir(valor: string | null, unidade: Unidade): string {
       return formatarPercentual(valor);
     case "multiplicador":
       return formatarMarkup(valor);
+    case "quantidade":
+      // QA-04: decimal em pt-BR ("1,67", não "1.67"), sem arredondar nem separar milhar.
+      return /^-?\d+\.\d+$/.test(valor) ? valor.replace(".", ",") : valor;
     default:
       return valor;
   }

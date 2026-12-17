@@ -112,7 +112,9 @@ export function lerFormularioProjecao(form: FormData, produtos: readonly string[
       if (!l.ok) { erros[`m_${c}`] = "Participação inválida."; continue; }
       if (l.valor === null) continue;
       const f = new Decimal(l.valor).div(100);
-      if (f.lte(0) || f.gt(1)) { erros[`m_${c}`] = "Use um percentual maior que 0% e até 100%."; continue; }
+      if (f.lt(0) || f.gt(1)) { erros[`m_${c}`] = "Use um percentual de 0% a 100%."; continue; }
+      // QA-02: 0% (como em branco) significa que a modalidade não participa; não grava contribuição zero.
+      if (f.isZero()) continue;
       soma = soma.plus(f);
       modalidades.push({ condicao_codigo: c, participacao: f.toFixed() });
     }
@@ -133,4 +135,20 @@ export function lerDuplicacao(form: FormData): { ok: true; origem: string; codig
   if (nome.length < 2 || nome.length > 80) return { ok: false, erro: "Nome do novo cenário: use de 2 a 80 caracteres." };
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(comp)) return { ok: false, erro: "Informe o mês de referência do novo cenário." };
   return { ok: true, origem, codigo, nome, competencia: `${comp}-01` };
+}
+
+/**
+ * QA-02: soma das participações digitadas, para mostrar em tempo real no
+ * formulário. Em branco e 0% não participam. Devolve o total em pontos
+ * percentuais (texto decimal) ou `null` se algum valor não puder ser lido.
+ * A validação que vale continua sendo a de `lerFormularioProjecao`.
+ */
+export function somarParticipacoes(textos: string[]): { total: string; faltam: string; completa: boolean } | null {
+  let soma = new Decimal(0);
+  for (const t of textos) {
+    const l = lerNumeroBR(t);
+    if (!l.ok) return null;
+    if (l.valor !== null) soma = soma.plus(l.valor);
+  }
+  return { total: soma.toFixed(), faltam: new Decimal(100).minus(soma).toFixed(), completa: soma.eq(100) };
 }

@@ -1,5 +1,6 @@
 import { listarProdutos } from "@/modules/analise/precificacao";
 import { hrefAnalise } from "@/modules/analise/contexto-navegacao";
+import { leituraMargemSeguranca } from "@/modules/analise/margem-seguranca";
 import Link from "next/link";
 import { CabecalhoPagina, AcessoRestrito } from "@/components/app/pagina";
 import { AvisoFicticio } from "@/components/app/aviso-ficticio";
@@ -37,7 +38,6 @@ const AJUDA: Record<string, string> = {
   resultadoOperacional: "Margem de contribuição menos despesas fixas. Não é lucro líquido.",
   margemOperacional: "Resultado operacional ÷ faturamento projetado.",
   pontoEquilibrio: "Faturamento mensal em que o resultado operacional é zero, mantida a composição de vendas.",
-  margemSeguranca: "Quanto o faturamento projetado pode cair antes do prejuízo operacional. Não é garantia.",
 };
 
 function linhaValor(d: DRETexto, chave: string) {
@@ -112,7 +112,7 @@ function Indicadores({ a }: { a: AnaliseDRE }) {
       <CartaoIndicador
         titulo="Margem de segurança"
         valor={percentual(i.margemSegurancaPercentual.valor)}
-        ajuda={`Folga sobre o equilíbrio: ${moeda(i.margemSeguranca.valor)}. ${i.margemSeguranca.motivo ?? AJUDA.margemSeguranca}`}
+        ajuda={((l) => (l.destaque ? `${l.destaque}. ${l.ajuda}` : l.ajuda))(leituraMargemSeguranca(i.margemSeguranca.valor, i.margemSeguranca.motivo))}
         qualidade={i.margemSegurancaPercentual.qualidade}
       />
     </section>
