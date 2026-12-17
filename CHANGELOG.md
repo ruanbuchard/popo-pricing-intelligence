@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+## [1.0.0-rc.6] - 2026-12-17 (UX-4, somente homologação)
+
+Achados QA-02 a QA-04 da validação independente da rc.4.
+
+### Alterado
+- QA-02: na composição da projeção, 0% numa modalidade passa a valer como "não participa", igual a deixar em branco, e não é gravado. A soma das participações aparece em tempo real, com quanto falta ou sobra para 100%. Negativo e acima de 100% continuam recusados.
+- QA-03: com margem de segurança negativa, os cards da visão executiva e da DRE dizem que a projeção já está abaixo do equilíbrio e mostram a distância em reais. Com margem zero, "exatamente no equilíbrio". A fórmula não mudou.
+- QA-04: evidências fracionárias da IA (ex.: Payback interpolado) aparecem com vírgula ("1,67"). Campos de data mostram a data escolhida em dd/mm/aaaa logo abaixo, porque o seletor nativo segue o idioma do navegador. O valor enviado continua o mesmo.
+
+### Inalterado
+- Motor financeiro, metodologia, banco de dados, RLS, permissões, texto do prompt da IA e produção (v0.5.0).
+
 ## [1.0.0-rc.5] - 2026-12-17 (correção QA-01, somente homologação)
 
 ### Corrigido

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Botao, classesBotao } from "@/components/ui/botao";
 import { AreaTexto, Entrada, Rotulo, Selecao } from "@/components/ui/campo";
+import { EntradaData } from "@/components/ui/entrada-data";
 import type { EstadoFormulario } from "@/modules/cadastros/acoes";
 import { type Campo, STATUS_QUALIDADE } from "@/modules/cadastros/entidades";
 
@@ -43,7 +44,7 @@ function CampoFormulario({ c, valor, erro, refs }: { c: Campo; valor?: string; e
         ))}
       </Selecao>
     );
-  } else if (c.tipo === "data") entrada = <Entrada {...comum} type="date" />;
+  } else if (c.tipo === "data") entrada = <EntradaData {...comum} />;
   else if (c.tipo === "inteiro") entrada = <Entrada {...comum} inputMode="numeric" />;
   else if (c.tipo === "moeda" || c.tipo === "percentual" || c.tipo === "decimal")
     entrada = <Entrada {...comum} inputMode="decimal" placeholder={c.tipo === "moeda" ? "0,00" : c.tipo === "percentual" ? "0,00" : ""} autoComplete="off" />;

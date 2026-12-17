@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { type FormEvent, useActionState, useState } from "react";
 import { Botao, classesBotao } from "@/components/ui/botao";
 import { AreaTexto, Entrada, Rotulo, Selecao } from "@/components/ui/campo";
+import { EntradaData } from "@/components/ui/entrada-data";
 import { duplicarProjecao, salvarProjecao, type EstadoProjecao } from "@/modules/projecoes/acoes";
 import { CAMPOS_AGREGADOS } from "@/modules/projecoes/campos";
+import { somarParticipacoes } from "@/modules/projecoes/formulario";
 
 export interface OpcaoProduto {
   id: string;
@@ -42,6 +44,15 @@ function Campo(p: { nome: string; rotulo: string; v: Record<string, string>; e: 
   return (
     <div>
       <Rotulo htmlFor={id} obrigatorio={p.obrigatorio}>{p.rotulo}</Rotulo>
+      {p.tipo === "date" ? (
+        <EntradaData
+          id={id}
+          name={p.nome}
+          defaultValue={p.v[p.nome] ?? ""}
+          aria-invalid={p.e[p.nome] ? true : undefined}
+          aria-describedby={p.e[p.nome] || p.ajuda ? `${id}-ajuda` : undefined}
+        />
+      ) : (
       <Entrada
         id={id}
         name={p.nome}
@@ -52,8 +63,39 @@ function Campo(p: { nome: string; rotulo: string; v: Record<string, string>; e: 
         aria-invalid={p.e[p.nome] ? true : undefined}
         aria-describedby={p.e[p.nome] || p.ajuda ? `${id}-ajuda` : undefined}
       />
+      )}
       <Mensagem id={id} erro={p.e[p.nome]} ajuda={p.ajuda} />
     </div>
+  );
+}
+
+/** QA-02: participações com soma em tempo real. 0% ou em branco = modalidade não participa. */
+function Participacoes({ condicoes, v, e }: { condicoes: OpcaoCondicao[]; v: Record<string, string>; e: Record<string, string> }) {
+  const [soma, setSoma] = useState(() => somarParticipacoes(condicoes.map((c) => v[`m_${c.codigo}`] ?? "")));
+  const atualizar = (ev: FormEvent<HTMLFieldSetElement>) => {
+    const campos = Array.from(ev.currentTarget.querySelectorAll<HTMLInputElement>("input[name^='m_']"));
+    setSoma(somarParticipacoes(campos.map((c) => c.value)));
+  };
+  const br = (x: string) => x.replace("-", "").replace(".", ",");
+  let texto: string;
+  if (!soma) texto = "Soma atual: há um valor que não pôde ser lido (use vírgula para decimais, ex.: 33,5).";
+  else if (soma.completa) texto = "Soma atual: 100%. Pronto para salvar.";
+  else if (soma.faltam.startsWith("-")) texto = `Soma atual: ${br(soma.total)}%, passa de 100% em ${br(soma.faltam)} ponto(s).`;
+  else texto = `Soma atual: ${br(soma.total)}%, faltam ${br(soma.faltam)} ponto(s) para 100%.`;
+  return (
+    <fieldset className="mt-4" onInput={atualizar}>
+      <legend className="text-sm font-medium">Participação das modalidades de recebimento (%)</legend>
+      <p className="text-xs text-suave">A soma precisa ser exatamente 100%. Modalidade que não participa pode ficar em branco ou com 0.</p>
+      {e.modalidades ? <p role="alert" className="mt-1 text-xs text-negativo">{e.modalidades}</p> : null}
+      <div className="mt-2 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {condicoes.map((c) => (
+          <Campo key={c.codigo} nome={`m_${c.codigo}`} rotulo={c.nome} v={v} e={e} decimal />
+        ))}
+      </div>
+      <p aria-live="polite" data-testid="soma-participacoes" className={`mt-2 text-xs font-medium ${soma?.completa ? "text-positivo" : "text-suave"}`}>
+        {texto}
+      </p>
+    </fieldset>
   );
 }
 
@@ -142,16 +184,7 @@ export function FormularioProjecao(p: Props) {
               </table>
             </div>
           </fieldset>
-          <fieldset className="mt-4">
-            <legend className="text-sm font-medium">Participação das modalidades de recebimento (%)</legend>
-            <p className="text-xs text-suave">A soma precisa ser exatamente 100%.</p>
-            {e.modalidades ? <p role="alert" className="mt-1 text-xs text-negativo">{e.modalidades}</p> : null}
-            <div className="mt-2 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              {p.condicoes.map((c) => (
-                <Campo key={c.codigo} nome={`m_${c.codigo}`} rotulo={c.nome} v={v} e={e} decimal />
-              ))}
-            </div>
-          </fieldset>
+          <Participacoes key={p.condicoes.map((c) => v[`m_${c.codigo}`] ?? "").join("|")} condicoes={p.condicoes} v={v} e={e} />
         </>
       )}
 

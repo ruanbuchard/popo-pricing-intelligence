@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import type { ProjecaoResumo } from "@/modules/dados/projecoes";
 import type { AnaliseDRE } from "@/modules/analise/resultado";
 import type { AnaliseRentabilidade } from "@/modules/analise/rentabilidade";
+import { leituraMargemSeguranca } from "@/modules/analise/margem-seguranca";
 
 const mes = (data: string) => dataBR(data.slice(0, 7) + "-01").slice(3);
 
@@ -125,8 +126,8 @@ export function VisaoExecutiva({
         <CartaoIndicador
           titulo="Margem de segurança"
           valor={percentual(i.margemSegurancaPercentual.valor)}
-          destaque={`Folga sobre o equilíbrio: ${moeda(i.margemSeguranca.valor)}`}
-          ajuda={i.margemSeguranca.motivo ?? "Quanto o faturamento pode cair antes do prejuízo operacional. Não é garantia."}
+          destaque={leituraMargemSeguranca(i.margemSeguranca.valor, i.margemSeguranca.motivo).destaque ?? undefined}
+          ajuda={leituraMargemSeguranca(i.margemSeguranca.valor, i.margemSeguranca.motivo).ajuda}
           qualidade={i.margemSegurancaPercentual.qualidade}
           href={`${dre}#sensibilidade`}
           acao="Ver sensibilidade"

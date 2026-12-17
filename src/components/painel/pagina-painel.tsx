@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EntradaData } from "@/components/ui/entrada-data";
 import { type DestinoAnalise, hrefAnalise } from "@/modules/analise/contexto-navegacao";
 import type { ReactNode } from "react";
 import { AvisoFicticio } from "@/components/app/aviso-ficticio";
@@ -6,7 +7,7 @@ import { CabecalhoPagina } from "@/components/app/pagina";
 import { Aviso, AvisoExpansivel, Nota, TOM_CLASSIFICACAO } from "@/components/analise/blocos";
 import { AUSENTE, ROTULO_BASE, dataBR, moeda, percentual } from "@/components/analise/formato";
 import { Botao } from "@/components/ui/botao";
-import { Rotulo, Selecao, Entrada } from "@/components/ui/campo";
+import { Rotulo, Selecao } from "@/components/ui/campo";
 import { Card, CabecalhoCard } from "@/components/ui/card";
 import { Selo, SeloQualidade } from "@/components/ui/selo";
 import { cn } from "@/lib/utils";
@@ -125,7 +126,7 @@ export function FiltrosDashboard({ f, p, opcoes }: { f: FiltrosPainel; p: Dashbo
       <form method="get" action="/" aria-label="Filtros do dashboard" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         <div>
           <Rotulo htmlFor="painel-data">Data de referência</Rotulo>
-          <Entrada id="painel-data" name="data" type="date" defaultValue={f.data} />
+          <EntradaData id="painel-data" name="data" defaultValue={f.data} />
         </div>
         <div>
           <Rotulo htmlFor="painel-condicao">Modalidade de recebimento</Rotulo>

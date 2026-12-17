@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { Botao } from "@/components/ui/botao";
 import { Entrada, Rotulo, Selecao } from "@/components/ui/campo";
+import { EntradaData } from "@/components/ui/entrada-data";
 import { Card } from "@/components/ui/card";
 import type { CondicaoResumo, ProdutoResumo } from "@/modules/analise/precificacao";
 import type { FiltrosAnalise } from "@/modules/analise/parametros-url";
@@ -56,7 +57,7 @@ export function FormularioFiltros({
         </div>
         <div>
           <Rotulo htmlFor="filtro-data">Data de referência</Rotulo>
-          <Entrada id="filtro-data" name="data" type="date" defaultValue={filtros.data} />
+          <EntradaData id="filtro-data" name="data" defaultValue={filtros.data} />
         </div>
         {simulador ? (
           <>
