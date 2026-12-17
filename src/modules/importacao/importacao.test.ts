@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { COLUNA_EXEMPLO, LIMITES, MODELOS, modeloPorId } from "./modelos";
 import { gerarModeloImportacao } from "./planilha-modelo";
 import { type Contexto, lerCelula, validarImportacao } from "./validacao";
-import { type Celula, gerarPlanilha, lerPlanilha } from "./xlsx";
+import { type Celula, decodificarEntidades, gerarPlanilha, lerPlanilha } from "./xlsx";
 
 const t = (valor: string): Celula => ({ valor, numerica: false, percentual: false, formula: false });
 const n = (valor: string, percentual = false): Celula => ({ valor, numerica: true, percentual, formula: false });
@@ -244,6 +245,101 @@ describe("duplicidades e registros existentes", () => {
     expect(p).toMatchObject({ ok: true, exemplos: 1, novos: 1, total: 1 });
   });
 });
+
+// QA-01 (validação independente rc.4): o mesmo texto pode vir serializado de
+// formas diferentes conforme o editor que salvou o arquivo.
+describe("compatibilidade entre editores (QA-01)", () => {
+  const fixture = (nome: string) => new Uint8Array(readFileSync(new URL(`./fixtures/${nome}`, import.meta.url)));
+  const fornecedores = modeloPorId("fornecedores")!;
+
+  it("decodifica entidades do XML e referências numéricas decimais e hexadecimais numa só passagem", () => {
+    expect(decodificarEntidades("C&#243;digo *")).toBe("Código *");
+    expect(decodificarEntidades("C&#xF3;digo &#xf3;")).toBe("Código ó");
+    expect(decodificarEntidades("Observa&#231;&#245;es")).toBe("Observações");
+    expect(decodificarEntidades("&lt;b&gt; &amp; &quot;x&quot; &apos;y&apos;")).toBe(`<b> & "x" 'y'`);
+    expect(decodificarEntidades("&#128267; bateria")).toBe("🔋 bateria");
+    // &amp;#243; é o texto literal "&#243;", não "ó" (sem decodificação dupla).
+    expect(decodificarEntidades("&amp;#243;")).toBe("&#243;");
+    // Referência a caractere proibido ou desconhecida fica como está.
+    expect(decodificarEntidades("a&#0;b &#xD800; &#1114112; &nbsp;")).toBe("a&#0;b &#xD800; &#1114112; &nbsp;");
+    expect(decodificarEntidades("sem entidades")).toBe("sem entidades");
+  });
+
+  it("cabeçalho acentuado com asterisco gravado como &#243; (texto embutido) é reconhecido", () => {
+    const partes = descompactar(gerarPlanilha([{ nome: "Fornecedores", linhas: [["x"]] }]));
+    partes["xl/worksheets/sheet1.xml"] = strToU8(
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' +
+        '<row r="1"><c r="A1" t="inlineStr"><is><t>Linha de exemplo (deixe vazio)</t></is></c><c r="B1" t="inlineStr"><is><t>C&#243;digo *</t></is></c><c r="C1" t="inlineStr"><is><t xml:space="preserve">Nome *</t></is></c><c r="D1" t="inlineStr"><is><t>Contato</t></is></c><c r="E1" t="inlineStr"><is><t>Observa&#xE7;&#xF5;es</t></is></c></row>' +
+        '<row r="2"><c r="B2" t="inlineStr"><is><t>F-1</t></is></c><c r="C2" t="inlineStr"><is><t>Fornecedor &amp; Filhos fict&#237;cio</t></is></c></row>' +
+        "</sheetData></worksheet>",
+    );
+    const r = lerPlanilha(zipSync(partes), "Fornecedores");
+    if (!r.ok) throw new Error(r.erro);
+    expect(r.linhas[0]!.map((c) => c?.valor)).toEqual(["Linha de exemplo (deixe vazio)", "Código *", "Nome *", "Contato", "Observações"]);
+    expect(r.linhas[1]![2]!.valor).toBe("Fornecedor & Filhos fictício");
+    const p = validarImportacao(fornecedores, r.linhas, vazio);
+    expect(p).toMatchObject({ ok: true, novos: 1, erros: 0 });
+  });
+
+  it("textos compartilhados, texto rico, CDATA e nome de aba com referências numéricas", () => {
+    const partes = descompactar(gerarPlanilha([{ nome: "X", linhas: [["x"]] }]));
+    const wb = strFromBytes(partes["xl/workbook.xml"]!).replace('name="X"', 'name="Despesas vari&#225;veis (%)"');
+    partes["xl/workbook.xml"] = strToU8(wb);
+    partes["xl/sharedStrings.xml"] = strToU8(
+      '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="3" uniqueCount="3">' +
+        "<si><t>C&#243;digo *</t></si>" +
+        "<si><r><t>Obse</t></r><r><rPr><b/></rPr><t>rva&#231;&#245;es</t></r></si>" +
+        "<si><t><![CDATA[&#243; literal]]></t></si>" +
+        "</sst>",
+    );
+    partes["xl/worksheets/sheet1.xml"] = strToU8(
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row></sheetData></worksheet>',
+    );
+    const r = lerPlanilha(zipSync(partes), "Despesas variáveis (%)");
+    if (!r.ok) throw new Error(r.erro);
+    expect(r.abas).toEqual(["Despesas variáveis (%)"]);
+    expect(r.linhas[0]!.map((c) => c?.valor)).toEqual(["Código *", "Observações", "&#243; literal"]);
+  });
+
+  it("a validação do cabeçalho continua exigente: entidade que não decodifica ou nome errado é recusado", () => {
+    const comCabecalho = (codigo: string) => {
+      const partes = descompactar(gerarPlanilha([{ nome: "Fornecedores", linhas: [["x"]] }]));
+      partes["xl/worksheets/sheet1.xml"] = strToU8(
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>${codigo}</t></is></c><c r="B1" t="inlineStr"><is><t>Nome *</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>F-1</t></is></c><c r="B2" t="inlineStr"><is><t>F</t></is></c></row></sheetData></worksheet>`,
+      );
+      const r = lerPlanilha(zipSync(partes), "Fornecedores");
+      if (!r.ok) throw new Error(r.erro);
+      return validarImportacao(fornecedores, r.linhas, vazio);
+    };
+    expect(comCabecalho("C&#243;digo *")).toMatchObject({ ok: true });
+    expect(comCabecalho("C&amp;#243;digo *")).toEqual({ ok: false, erro: "Faltam colunas obrigatórias do modelo: Código. Baixe o modelo atualizado." });
+    expect(comCabecalho("C&#0;digo *")).toMatchObject({ ok: false });
+    expect(comCabecalho("C&#243;dig *")).toMatchObject({ ok: false });
+  });
+
+  it.each([
+    ["modelo oficial salvo pelo openpyxl (texto embutido com &#243;)", "modelo-salvo-openpyxl.xlsx"],
+    ["modelo oficial salvo pelo LibreOffice (textos compartilhados)", "modelo-salvo-libreoffice.xlsx"],
+  ])("%s: abas, cabeçalhos e linhas novas são lidos", (_rotulo, arquivo) => {
+    const bytes = fixture(arquivo);
+    for (const m of MODELOS) {
+      const l = lerPlanilha(bytes, m.aba);
+      if (!l.ok) throw new Error(`${m.aba}: ${l.erro}`);
+      expect(l.abas.slice(0, 2), m.aba).toEqual(["Instruções", "Campos"]);
+      expect(l.linhas[1]![0]!.valor, m.aba).toBe("EXEMPLO FICTÍCIO");
+    }
+    const l = lerPlanilha(bytes, "Fornecedores");
+    if (!l.ok) throw new Error(l.erro);
+    const p = validarImportacao(fornecedores, l.linhas, vazio);
+    if (!p.ok) throw new Error(p.erro);
+    expect(p).toMatchObject({ novos: 2, erros: 0, exemplos: 1 });
+    expect(p.avisos).toEqual([]);
+  });
+});
+
+function strFromBytes(b: Uint8Array): string {
+  return new TextDecoder().decode(b);
+}
 
 function descompactar(bytes: Uint8Array): Record<string, Uint8Array> {
   return unzipSync(bytes);
